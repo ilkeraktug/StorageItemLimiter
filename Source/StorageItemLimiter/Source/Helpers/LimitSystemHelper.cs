@@ -166,6 +166,8 @@ public static class LimitSystemHelper
             MyDictionary.Add(thingDef, Limit);
             StorageLimitTracker.ThingLimitsByZone.Add(__instance.ID, new StorageLimitDictionary(MyDictionary));
         }
+
+        LimitEngine.Notify_LimitChanged(__instance);
     }
 
     public static int GetCurrentThingCountForAllLinkedStorages(Building_Storage __instance, ThingDef thingDef)
@@ -378,6 +380,8 @@ public static class LimitSystemHelper
                     UpdateThingLimit(member as Building_Storage, thingDef, Limit, false);
                 }
             }
+
+            LimitEngine.Notify_LimitChanged(__instance);
         }
     }
     

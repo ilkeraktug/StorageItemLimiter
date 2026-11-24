@@ -1,4 +1,4 @@
-﻿using Verse;
+using Verse;
 
 namespace StorageItemLimiterMod.Source.Core.Mod;
 
@@ -12,6 +12,9 @@ public class StorageItemLimiterModSettings : ModSettings
 
 	public static bool bShowClearLimitSettingsButton = true;
 	public static bool bShowWarningWhenClearLimitSettingsClicked = true;
+
+	/// <summary>When a storage holds more than its limit (e.g. the limit was lowered), colonists move the extra out.</summary>
+	public static bool bHaulExtraOut = true;
 	
 	public override void ExposeData()
 	{
@@ -23,5 +26,6 @@ public class StorageItemLimiterModSettings : ModSettings
 		Scribe_Values.Look(ref OpenMouseButton, "OpenMouseButton", 2, false);
 		Scribe_Values.Look(ref bShowClearLimitSettingsButton, "bShowClearLimitSettingsButton", true, false);
 		Scribe_Values.Look(ref bShowWarningWhenClearLimitSettingsClicked, "bShowWarningWhenClearLimitSettingsClicked", true, false);
+		Scribe_Values.Look(ref bHaulExtraOut, "bHaulExtraOut", true, false);
 	}
 }

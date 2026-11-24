@@ -21,6 +21,9 @@
 	<!-- Headlines -->
 	<inputHeadline>Input Settings</inputHeadline>
 	<storageBuildingsHeadline>Storage Buildings Settings</storageBuildingsHeadline>
+	<haulingHeadline>Hauling</haulingHeadline>
+	<bHaulExtraOutLabel>Haul extra items out when over the limit</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>When a storage holds more than its limit (for example after you lower it), colonists move only the extra to other storage that has room. Turn off to leave the extra where it is until it gets used.</bHaulExtraOutTooltip>
 	<clearLimitSettingsHeadline>Clear Button Settings</clearLimitSettingsHeadline>
 	<!-- Input Settings -->
 	<mouseInputButtonLabel>Thing Limiter Window Open Button</mouseInputButtonLabel>

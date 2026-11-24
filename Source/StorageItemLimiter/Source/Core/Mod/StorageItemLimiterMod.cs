@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using StorageItemLimiterMod.Source.Helpers;
@@ -25,7 +25,7 @@ namespace StorageItemLimiterMod.Source.Core.Mod
 
 		public override void DoSettingsWindowContents(Rect inRect)
 		{
-			int rowCount = 12;
+			int rowCount = 16;
 			Listing_Standard listing_Standard = new Listing_Standard();
 			Rect viewRect = new Rect(0f, 0f, inRect.width, rowCount * 26f);
 			viewRect.xMax *= 0.9f;
@@ -61,6 +61,12 @@ namespace StorageItemLimiterMod.Source.Core.Mod
 				Find.WindowStack.Add(new FloatMenu(list));
 			}
 			
+			listing_Standard.Gap();
+			listing_Standard.Gap();
+			listing_Standard.Label(StringHTMLHelper.GetBoldString("haulingHeadline".Translate()));
+			listing_Standard.GapLine();
+			listing_Standard.CheckboxLabeled("bHaulExtraOutLabel".Translate(), ref StorageItemLimiterModSettings.bHaulExtraOut, "bHaulExtraOutTooltip".Translate());
+
 			listing_Standard.Gap();
 			listing_Standard.Gap();
 			listing_Standard.Label(StringHTMLHelper.GetBoldString("clearLimitSettingsHeadline".Translate()));

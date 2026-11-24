@@ -21,6 +21,9 @@
 	<!-- Headlines -->
 	<inputHeadline>Girdi Ayarları</inputHeadline>
 	<storageBuildingsHeadline>Depolama Binaları Ayarları</storageBuildingsHeadline>
+	<haulingHeadline>Taşıma</haulingHeadline>
+	<bHaulExtraOutLabel>Limitin üstündeki eşyaları dışarı taşı</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>Bir depoda limitten fazla eşya varsa (örneğin limiti düşürdüğünüzde), sömürgeciler yalnızca fazlasını yeri olan başka bir depoya taşır. Kapalıyken fazlası kullanılana kadar yerinde kalır.</bHaulExtraOutTooltip>
 	<clearLimitSettingsHeadline>Clear Button Settings</clearLimitSettingsHeadline>
 	<!-- Input Settings -->
 	<mouseInputButtonLabel>Limitleme Penceresi Açma Tuşu</mouseInputButtonLabel>
