@@ -90,6 +90,11 @@ public static class StorageTypeTests
 		Zone_Stockpile overflow = Overflow(Steel);
 		Limits.Set(a, Steel, 10);
 		SpawnRow(Steel, 2, 75, 2, 8);
+		t.StartTrace();
+		t.Track("steel in A", () => Count(a, Steel));
+		t.Track("steel in B", () => Count(b, Steel));
+		t.Track("steel in overflow", () => Count(overflow, Steel));
+		t.Track("loose steel", () => CountLoose(Steel));
 		yield return Wait.Settle(() => Count(a, Steel) + Count(b, Steel) * 1000 + Count(overflow, Steel) * 1000000);
 		t.ExpectEq(10, Count(a, Steel), "steel in shelf A");
 		t.ExpectEq(10, Count(b, Steel), "steel in shelf B");

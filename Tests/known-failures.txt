@@ -1,9 +1,1 @@
 # Tests expected to fail until the bug they describe is fixed. Update with: Tests/run-tests.sh --update-baseline
-lifecycle.copy_paste_zone_to_shelf
-linked.clear_limits_clears_whole_group
-linked.new_member_gets_group_limits
-linked.per_shelf_count_when_not_one_storage
-linked.share_off_does_not_copy_limits
-linked.unlink_drops_limit_by_default
-linked.unrelated_selected_shelf_untouched
-zone.shelf_inside_stockpile_not_counted

@@ -11,8 +11,9 @@ namespace StorageItemLimiterMod.Source.Patches;
 /// Size of a haul to a storage cell:
 /// - into a limited storage: no more than the room left (counting what other colonists are already bringing);
 /// - out of a storage that holds more than its limit: no more than the extra, so the rest stays.
-/// The job is never cancelled here (the game starts it without checking for "no job"); if a race leaves no room,
-/// the delivery check (<see cref="Pawn_CarryTracker_TryDropCarriedThing_Patch"/>) takes the items elsewhere.
+/// The job is never cancelled here (the game starts it without checking for "no job") and never sized below 1;
+/// if a race leaves no room, the delivery check (<see cref="Pawn_CarryTracker_TryDropCarriedThing_Patch"/>)
+/// takes the items elsewhere.
 /// </summary>
 [HarmonyPatch(typeof(HaulAIUtility), nameof(HaulAIUtility.HaulToCellStorageJob))]
 public static class HaulAIUtility_HaulToCellStorageJob_Patches
@@ -37,6 +38,10 @@ public static class HaulAIUtility_HaulToCellStorageJob_Patches
 				if (extra > 0 && extra < __result.count) __result.count = extra;
 			}
 		}
+
+		// The game sizes the haul by the cells IsGoodStoreCell accepts; when a race just filled the storage that
+		// is 0, and a haul of 0 items logs an error and fails. Keep 1: the delivery check keeps it out.
+		if (__result.count < 1) __result.count = 1;
 	}
 }
 
@@ -84,6 +89,26 @@ public static class Pawn_CarryTracker_TryDropCarriedThing_Patch
 		}
 		__result = false; // the rest is still carried: let the game find it another storage
 		return false;
+	}
+}
+
+/// <summary>
+/// "Merge stacks" moves a partial stack onto another partial stack of the same storage. For linked shelves that are
+/// counted one by one, that other stack can sit on a different shelf with its own limit: the merge must respect its
+/// room (or not happen), otherwise colonists carry the stack back and forth forever.
+/// </summary>
+[HarmonyPatch(typeof(WorkGiver_Merge), nameof(WorkGiver_Merge.JobOnThing))]
+public static class WorkGiver_Merge_JobOnThing_Patch
+{
+	public static void Postfix(ref Job __result, Pawn pawn, Thing t)
+	{
+		if (__result == null || t == null || pawn?.Map == null || !__result.targetB.IsValid) return;
+		ISlotGroupParent destination = LimitEngine.StorageAt(__result.targetB.Cell, pawn.Map);
+		if (destination == null || !LimitEngine.IsLimited(destination, t.def)) return;
+		if (t.Spawned && LimitEngine.SameScope(destination, LimitEngine.StorageAt(t.Position, t.Map))) return;
+		int room = LimitEngine.RoomFor(destination, t.def, pawn);
+		if (room <= 0) __result = null;
+		else if (__result.count > room) __result.count = room;
 	}
 }
 

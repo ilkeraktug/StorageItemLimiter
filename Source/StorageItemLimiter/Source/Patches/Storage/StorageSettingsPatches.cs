@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using StorageItemLimiterMod.Source.Helpers;
@@ -14,7 +14,20 @@ public static class StorageSettingsPatches_CopyFrom_Patches
 {
 	public static void Postfix(StorageSettings s)
 	{
-		StorageCopyTracker.LastCopiedObject = s.owner;
+		StorageCopyTracker.LastCopiedObject = Owner(s);
+	}
+
+	/// <summary>The stockpile or shelf a settings object belongs to. Linked shelves keep their settings in the
+	/// group; any member stands for the group (they share limits).</summary>
+	public static object Owner(StorageSettings s)
+	{
+		if (s?.owner is StorageGroup group)
+		{
+			foreach (IStorageGroupMember member in group.members)
+				if (member is Building_Storage building) return building;
+			return null;
+		}
+		return s?.owner;
 	}
 }
 
@@ -23,14 +36,7 @@ public static class StorageSettingsPatches_PasteInto_Patches
 {
 	public static void Postfix(StorageSettings s)
 	{
-		if (StorageCopyTracker.LastCopiedObject is Zone_Stockpile copiedObjectStockpile)
-		{
-			StorageSettingsHelper.PasteFromObject(copiedObjectStockpile, s.owner as Zone_Stockpile);
-		}
-		else if (StorageCopyTracker.LastCopiedObject is Building_Storage copiedObjectStorage)
-		{
-			StorageSettingsHelper.PasteFromObject(copiedObjectStorage, s.owner as Building_Storage);
-		}
+		StorageSettingsHelper.PasteFromObject(StorageCopyTracker.LastCopiedObject, StorageSettingsPatches_CopyFrom_Patches.Owner(s));
 	}
 }
 

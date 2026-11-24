@@ -63,9 +63,11 @@ public static class EdgeCaseTests
 		Find.Selector.ClearSelection();
 	}
 
-	[SilTest("linked.share_off_does_not_copy_limits", About = "Setting 'share limits when linked' = off: a limit set on A must stay on A.")]
+	[SilTest("linked.share_off_does_not_copy_limits", PassesWithoutMod = true /* setting a limit goes through the mod's helper, which the control run keeps */, About = "Setting 'share limits when linked' = off: a limit set on A must stay on A.")]
 	static IEnumerable<object> K3(TestContext t)
 	{
+		// The settings screen only offers "share" when linked shelves are not counted as one storage.
+		StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage = false;
 		StorageItemLimiterModSettings.bShouldShareLimitSettingsWhenLinked = false;
 		var (a, b) = TwoShelves();
 		Link(a, b);
@@ -87,7 +89,7 @@ public static class EdgeCaseTests
 		t.Expect(!StorageLimitTracker.ThingLimitsByStorage.ContainsKey(b), "tracker still holds the deconstructed member");
 	}
 
-	[SilTest("linked.clear_limits_clears_whole_group", About = "The 'clear limits' button on one linked shelf (shared limits).")]
+	[SilTest("linked.clear_limits_clears_whole_group", PassesWithoutMod = true /* the clear logic is in the mod's helper, which the control run keeps */, About = "The 'clear limits' button on one linked shelf (shared limits).")]
 	static IEnumerable<object> K5(TestContext t)
 	{
 		var (a, b) = TwoShelves();
@@ -144,6 +146,7 @@ public static class EdgeCaseTests
 		Spawn(Steel, 30, C(22, 22));
 		yield return Wait.Ticks(30);
 		t.Require(Count(shelf, Steel) == 30, $"test setup: 30 steel on the shelf (got {Count(shelf, Steel)})");
+		Limits.Set(shelf, Steel, 30); // the shelf is full, so new steel must go to the stockpile's own cells
 		Limits.Set(zone, Steel, 10);
 		SpawnRow(Steel, 1, 50, 2, 8);
 		yield return Wait.Settle(() => Count(zone, Steel));
@@ -200,6 +203,15 @@ public static class EdgeCaseTests
 	{
 		bool found = StoreUtility.TryFindBestBetterStorageFor(loose, Haulers[0], CurMap, StoragePriority.Unstored, Faction.OfPlayer, out IntVec3 cell, out IHaulDestination dest, true);
 		t.Expect(!found || dest != zone, $"TryFindBestBetterStorageFor picked the full limited stockpile (cell {cell})");
+	});
+
+	[SilTest("hauling.job_count_never_zero", PassesWithoutMod = true /* no limits without the mod, so the game never sizes a haul at 0 */, About = "Code review: the haul-size patch could set a haul of 0 (or fewer) items into a full limited storage. The count must stay >= 1; the delivery check keeps the limit.")]
+	static IEnumerable<object> H1(TestContext t) => FullLimitedZone(t, (zone, loose) =>
+	{
+		IntVec3 empty = zone.Cells.First(c => c.GetFirstItem(CurMap) == null);
+		Verse.AI.Job job = Verse.AI.HaulAIUtility.HaulToCellStorageJob(Haulers[0], loose, empty, false);
+		t.Require(job != null, "test setup: no job made");
+		t.Expect(job.count >= 1, $"haul job into a full limited stockpile has count {job.count}");
 	});
 
 	// ------------------------------------------------------------------ labels as keys
