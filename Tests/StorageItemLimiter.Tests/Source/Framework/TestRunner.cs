@@ -154,6 +154,8 @@ public static class TestRunner
 			.Where(c => filter.NullOrEmpty() || filter.Split(',').Any(f => c.Name.StartsWith(f, StringComparison.OrdinalIgnoreCase)))
 			// "fixture." tests write reference saves; they only run when the filter names them explicitly
 			.Where(c => !c.Name.StartsWith("fixture.") || (!filter.NullOrEmpty() && filter.Split(',').Any(f => f.StartsWith("fixture."))))
+			// "demo." scenes are for looking at the mod by hand (Tests/open-demo.bat); same rule
+			.Where(c => !c.Name.StartsWith("demo.") || (!filter.NullOrEmpty() && filter.Split(',').Any(f => f.StartsWith("demo."))))
 			.ToList();
 
 		if (GenCommandLine.CommandLineArgPassed("siltestreverse")) cases.Reverse();
@@ -266,6 +268,9 @@ public static class TestRunner
 		}
 		Write($"Total time {totalTimer?.Elapsed.TotalSeconds:F0}s");
 		Write("SILTEST-DONE");
+		// Game stays open (--keep-open): hand it back at normal speed.
+		if (GenCommandLine.CommandLineArgPassed("siltestkeepopen") && Find.TickManager != null)
+			Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
 		results?.Flush();
 		results?.Dispose();
 		results = null;
