@@ -1,0 +1,233 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using StorageItemLimiterMod.Source.Helpers;
+using StorageItemLimiterMod.Source.Trackers.LimitTrackers;
+using StorageItemLimiterTests.Framework;
+using Verse;
+using static StorageItemLimiterTests.Cases.Scenario;
+using static StorageItemLimiterTests.Framework.Arena;
+
+namespace StorageItemLimiterTests.Cases;
+
+/// <summary>Creating, deleting, moving, copying storages; save / load.</summary>
+public static class LifecycleTests
+{
+	[SilTest("lifecycle.zone_delete_forgets_limits", About = "Deleted zone's limits must not stay in the static tracker (they'd attach to a future zone / other save).")]
+	static IEnumerable<object> Z1(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		int id = zone.ID;
+		Limits.Set(zone, Steel, 4);
+		zone.Delete();
+		yield return Wait.Ticks(1);
+		t.Expect(!StorageLimitTracker.ThingLimitsByZone.ContainsKey(id), $"tracker still holds limits for deleted zone #{id}");
+	}
+
+	[SilTest("lifecycle.zone_resize_keeps_limits")]
+	static IEnumerable<object> Z2(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		Limits.Set(zone, Steel, 4);
+		foreach (IntVec3 c in R(26, 22, 2, 4)) zone.AddCell(c);
+		zone.RemoveCell(C(22, 22));
+		yield return Wait.Ticks(1);
+		t.ExpectEq(4, Limits.Get(zone, Steel), "limit after growing and shrinking the zone");
+		foreach (object o in ExpectEnforced(t, zone, Steel, 4, "resized zone")) yield return o;
+	}
+
+	[SilTest("lifecycle.shelf_deconstruct_forgets_limits")]
+	static IEnumerable<object> B1(TestContext t)
+	{
+		Building_Storage shelf = Storage("Shelf", C(22, 24), StoragePriority.Important, Steel);
+		Limits.Set(shelf, Steel, 4);
+		shelf.Destroy(DestroyMode.Deconstruct);
+		yield return Wait.Ticks(1);
+		t.Expect(!StorageLimitTracker.ThingLimitsByStorage.ContainsKey(shelf), "tracker still holds the destroyed shelf");
+	}
+
+	[SilTest("lifecycle.shelf_reinstall_keeps_limits", About = "Uninstall + reinstall (or minify mods) should keep limits like vanilla keeps the filter.")]
+	static IEnumerable<object> B2(TestContext t)
+	{
+		Building_Storage shelf = Storage("Shelf", C(22, 24), StoragePriority.Important, Steel);
+		Limits.Set(shelf, Steel, 4);
+		MinifiedThing package = MinifyUtility.Uninstall(shelf);
+		yield return Wait.Ticks(1);
+		t.Require(package != null, "uninstall produced no package");
+		Thing inner = package.InnerThing;
+		package.GetDirectlyHeldThings().Remove(inner);
+		package.Destroy();
+		GenSpawn.Spawn(inner, C(16, 24), CurMap, Rot4.North);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(4, Limits.Get((Building_Storage)inner, Steel), "limit after reinstalling the shelf");
+		t.Expect(((Building_Storage)inner).settings.filter.Allows(Steel), "vanilla filter kept (sanity)");
+		foreach (object o in ExpectEnforced(t, (Building_Storage)inner, Steel, 4, "reinstalled shelf")) yield return o;
+	}
+
+	[SilTest("lifecycle.copy_paste_zone_limits")]
+	static IEnumerable<object> C1(TestContext t)
+	{
+		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		Zone_Stockpile b = Stockpile(R(22, 27, 3, 3), StoragePriority.Important, Steel);
+		Limits.Set(a, Steel, 6);
+		StorageSettingsClipboard.Copy(a.settings);
+		StorageSettingsClipboard.PasteInto(b.settings);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(6, Limits.Get(b, Steel), "pasted limit");
+		Limits.Set(a, Steel, 2);
+		t.ExpectEq(6, Limits.Get(b, Steel), "pasted zone must not change when the source changes later (shared dictionary)");
+		Limits.Set(b, Steel, 9);
+		t.ExpectEq(2, Limits.Get(a, Steel), "source must not change when the pasted zone changes");
+	}
+
+	[SilTest("lifecycle.copy_paste_shelf_limits")]
+	static IEnumerable<object> C2(TestContext t)
+	{
+		Building_Storage a = Storage("Shelf", C(22, 24), StoragePriority.Important, Steel);
+		Building_Storage b = Storage("Shelf", C(22, 28), StoragePriority.Important, Steel);
+		Limits.Set(a, Steel, 6);
+		StorageSettingsClipboard.Copy(a.settings);
+		StorageSettingsClipboard.PasteInto(b.settings);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(6, Limits.Get(b, Steel), "pasted limit");
+		Limits.Set(a, Steel, 2);
+		t.ExpectEq(6, Limits.Get(b, Steel), "pasted shelf must not change when the source changes later");
+	}
+
+	[SilTest("lifecycle.copy_paste_zone_to_shelf")]
+	static IEnumerable<object> C3(TestContext t)
+	{
+		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		Building_Storage b = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
+		Limits.Set(a, Steel, 6);
+		StorageSettingsClipboard.Copy(a.settings);
+		StorageSettingsClipboard.PasteInto(b.settings);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(6, Limits.Get(b, Steel), "limit pasted from a stockpile onto a shelf");
+	}
+
+	[SilTest("lifecycle.copy_limits_toggle_off")]
+	static IEnumerable<object> C4(TestContext t)
+	{
+		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		Zone_Stockpile b = Stockpile(R(22, 27, 3, 3), StoragePriority.Important, Steel);
+		Limits.Set(a, Steel, 6);
+		// positive control: with the toggle ON the paste does copy (so OFF below is meaningful)
+		Zone_Stockpile c = Stockpile(R(28, 22, 3, 3), StoragePriority.Important, Steel);
+		StorageSettingsClipboard.Copy(a.settings);
+		StorageSettingsClipboard.PasteInto(c.settings);
+		t.Require(Limits.Get(c, Steel) == 6, "precondition: paste copies limits while the toggle is on");
+		StorageSettingsHelper.ToggleShouldCopyLimitSettings(a.settings);
+		t.Require(!StorageSettingsHelper.GetShouldCopyLimitSettings(a.settings), "toggle did not switch copying off");
+		StorageSettingsClipboard.Copy(a.settings);
+		StorageSettingsClipboard.PasteInto(b.settings);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(Limits.Unlimited, Limits.Get(b, Steel), "limit must not be pasted when 'copy limits' is off");
+	}
+
+	// ------------------------------------------------------------------ save / load
+
+	static IEnumerable<object> SaveAndLoad(TestContext t, string file, bool loadOnly = false)
+	{
+		Game old = Current.Game;
+		if (!loadOnly)
+		{
+			GameDataSaveLoader.SaveGame(file);
+			yield return Wait.Frames(5);
+		}
+		GameDataSaveLoader.LoadGame(file);
+		yield return Wait.NewGame(old);
+		Bind();
+		t.Info($"loaded '{file}'");
+	}
+
+	[SilTest("persistence.save_load_keeps_limits")]
+	static IEnumerable<object> P1(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		Building_Storage shelf = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
+		int zoneId = zone.ID;
+		IntVec3 shelfPos = shelf.Position;
+		Limits.Set(zone, Steel, 12);
+		Limits.Set(shelf, Steel, 7);
+
+		foreach (object o in SaveAndLoad(t, "siltest_limits")) yield return o;
+
+		Zone_Stockpile zone2 = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().FirstOrDefault(z => z.ID == zoneId);
+		Building_Storage shelf2 = CurMap.thingGrid.ThingAt<Building_Storage>(shelfPos);
+		t.Require(zone2 != null && shelf2 != null, "zone/shelf missing after load");
+		t.ExpectEq(12, Limits.Get(zone2, Steel), "stockpile limit after load");
+		t.ExpectEq(7, Limits.Get(shelf2, Steel), "shelf limit after load");
+
+		UseHaulers(1); // races are covered by *.concurrent_haulers
+		SpawnRow(Steel, 2, 75, 2, 8);
+		yield return Wait.Settle(() => Count(zone2, Steel) * 1000 + Count(shelf2, Steel));
+		t.ExpectEq(12, Count(zone2, Steel), "steel hauled into stockpile after load");
+		t.ExpectEq(7, Count(shelf2, Steel), "steel hauled onto shelf after load");
+	}
+
+	[SilTest("persistence.limits_do_not_leak_into_other_save", About = "Static trackers are never cleared on load: a zone with the same ID in another save inherits limits.")]
+	static IEnumerable<object> P2(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		int zoneId = zone.ID;
+		foreach (object o in Save(t, "siltest_clean")) yield return o;
+
+		// limit set AFTER the save → must not exist when that save is loaded again
+		Limits.Set(CurMap.zoneManager.AllZones.First(z => z.ID == zoneId), Steel, 3);
+
+		foreach (object o in SaveAndLoad(t, "siltest_clean", loadOnly: true)) yield return o;
+		Zone_Stockpile zone2 = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().FirstOrDefault(z => z.ID == zoneId);
+		t.Require(zone2 != null, "zone missing after load");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(zone2, Steel), "limit on zone in a save that never had one");
+	}
+
+	static IEnumerable<object> Save(TestContext t, string file)
+	{
+		GameDataSaveLoader.SaveGame(file);
+		yield return Wait.Frames(5);
+		t.Info($"saved '{file}'");
+	}
+
+	[SilTest("persistence.no_stale_shelves_after_load", About = "Shelf limits are keyed by object; after load the old objects should be gone from the tracker.")]
+	static IEnumerable<object> P3(TestContext t)
+	{
+		Building_Storage shelf = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
+		Limits.Set(shelf, Steel, 7);
+		foreach (object o in SaveAndLoad(t, "siltest_stale")) yield return o;
+		int stale = StorageLimitTracker.ThingLimitsByStorage.Keys.Count(b => b.Map == null || b.Destroyed || !b.Spawned);
+		t.ExpectEq(0, stale, "tracker entries for shelves that no longer exist");
+	}
+
+	[SilTest("persistence.linked_shelves_after_load")]
+	static IEnumerable<object> P4(TestContext t)
+	{
+		Building_Storage a = Storage("Shelf", C(22, 24), StoragePriority.Important, Steel);
+		Building_Storage b = Storage("Shelf", C(22, 27), StoragePriority.Important, Steel);
+		StorageGroup group = CurMap.storageGroups.NewGroup("siltest");
+		group.InitFrom(a);
+		StorageGroupUtility.SetStorageGroup(a, group);
+		StorageGroupUtility.SetStorageGroup(b, group);
+		Limits.Set(a, Steel, 8);
+		IntVec3 pa = a.Position, pb = b.Position;
+		foreach (object o in SaveAndLoad(t, "siltest_linked")) yield return o;
+		Building_Storage a2 = CurMap.thingGrid.ThingAt<Building_Storage>(pa), b2 = CurMap.thingGrid.ThingAt<Building_Storage>(pb);
+		t.Require(a2 != null && b2 != null, "shelves missing after load");
+		t.ExpectEq(8, Limits.Get(a2, Steel), "limit on A after load");
+		t.ExpectEq(8, Limits.Get(b2, Steel), "limit on B after load");
+		Limits.Set(a2, Steel, 3);
+		t.ExpectEq(3, Limits.Get(b2, Steel), "changing A after load still updates linked B");
+	}
+
+	[SilTest("persistence.copy_toggle_saved")]
+	static IEnumerable<object> P5(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		int id = zone.ID;
+		StorageSettingsHelper.ToggleShouldCopyLimitSettings(zone.settings);
+		t.Require(!StorageSettingsHelper.GetShouldCopyLimitSettings(zone.settings), "toggle did not switch copying off");
+		foreach (object o in SaveAndLoad(t, "siltest_toggle")) yield return o;
+		Zone_Stockpile zone2 = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().First(z => z.ID == id);
+		t.Expect(!StorageSettingsHelper.GetShouldCopyLimitSettings(zone2.settings), "'copy limits' switched back on after load");
+	}
+}
