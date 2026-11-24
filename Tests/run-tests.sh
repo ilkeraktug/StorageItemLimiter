@@ -8,6 +8,7 @@
 #   Tests/run-tests.sh --update-baseline    accept the current failures as the new baseline
 #   Tests/run-tests.sh --keep-open x.       leave the game running afterwards (look at the map)
 #   Tests/run-tests.sh --seed 7             different random seed
+#   Tests/run-tests.sh --make-fixtures      write reference saves (fixture.* tests) into Tests/Fixtures
 #
 # Exit code: 0 = no new failures (and nothing flaky / no control suspects), 1 = something needs attention.
 set -u
@@ -20,7 +21,8 @@ RESULTS="$OUT/results.txt"
 BASELINE="$ROOT/Tests/known-failures.txt"
 TIMEOUT="${TIMEOUT:-1800}"
 
-FILTER=""; REPEAT=1; CONTROL=0; UPDATE_BASELINE=0; KEEP_OPEN=0; SEED=1
+FILTER=""; REPEAT=1; CONTROL=0; UPDATE_BASELINE=0; KEEP_OPEN=0; SEED=1; MAKE_FIXTURES=0
+FIXTURES="$ROOT/Tests/Fixtures"
 while [ $# -gt 0 ]; do
   case "$1" in
     --repeat) REPEAT="$2"; shift ;;
@@ -28,6 +30,7 @@ while [ $# -gt 0 ]; do
     --update-baseline) UPDATE_BASELINE=1 ;;
     --keep-open) KEEP_OPEN=1 ;;
     --seed) SEED="$2"; shift ;;
+    --make-fixtures) MAKE_FIXTURES=1 ;;
     -*) echo "unknown option $1"; exit 2 ;;
     *) FILTER="$1" ;;
   esac
@@ -50,6 +53,8 @@ if [ -f "$P" ]; then
   sed -i -E "s#<runInBackground>[^<]*#<runInBackground>True#; s#<fullscreen>[^<]*#<fullscreen>False#; s#<screenWidth>[^<]*#<screenWidth>1280#; s#<screenHeight>[^<]*#<screenHeight>720#; s#<gravshipCutscenes>[^<]*#<gravshipCutscenes>False#; s#<autosaveIntervalDays>[^<]*#<autosaveIntervalDays>1000#; s#<resetModsConfigOnCrash>[^<]*#<resetModsConfigOnCrash>False#; s#<pauseOnLoad>[^<]*#<pauseOnLoad>False#; s#<automaticPauseMode>[^<]*#<automaticPauseMode>Never#" "$P"
 fi
 mkdir -p "$PROFILE/Config"; cp "$ROOT/Tests/ModsConfig.test.xml" "$PROFILE/Config/ModsConfig.xml"
+# reference saves the persistence tests load
+mkdir -p "$PROFILE/Saves"; for f in "$FIXTURES"/*.rws.gz; do [ -f "$f" ] && gunzip -c "$f" > "$PROFILE/Saves/$(basename "$f" .gz)"; done
 
 if ! tasklist //FI "IMAGENAME eq steam.exe" 2>/dev/null | grep -qi steam.exe; then
   echo "!! Steam is not running. Workshop mods (Harmony, Adaptive Storage) only load through Steam. Start Steam and run again."
@@ -87,6 +92,15 @@ run_once() {
 statuses() { sed -n '/^=== SUMMARY/,$p' "$1" | grep -E "^(PASS|FAIL|ERROR|SKIP) " | awk '{print $1, $2}'; }
 
 ATTENTION=0
+
+if [ "$MAKE_FIXTURES" = 1 ]; then
+  FILTER="fixture."
+  run_once fixtures || exit 1
+  sed -n '/^=== \[/,/^=== SUMMARY/p' "$OUT/fixtures.txt"
+  mkdir -p "$FIXTURES"
+  for f in "$PROFILE"/Saves/siltest_fixture_*.rws; do gzip -9c "$f" > "$FIXTURES/$(basename "$f").gz" && echo "== fixture: Tests/Fixtures/$(basename "$f").gz"; done
+  exit 0
+fi
 
 if [ "$CONTROL" = 1 ]; then
   run_once control -siltestcontrol || exit 1

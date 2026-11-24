@@ -230,4 +230,74 @@ public static class LifecycleTests
 		Zone_Stockpile zone2 = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().First(z => z.ID == id);
 		t.Expect(!StorageSettingsHelper.GetShouldCopyLimitSettings(zone2.settings), "'copy limits' switched back on after load");
 	}
+
+	[SilTest("persistence.label_save_converts_to_ids", About = "A save written by the label-keyed version (Tests/Fixtures) must keep all limits, re-keyed by item ID (defName), and keep them through another save/load.")]
+	static IEnumerable<object> P6(TestContext t)
+	{
+		if (!System.IO.File.Exists(System.IO.Path.Combine(GenFilePaths.SavedGamesFolderPath, FixtureTests.LabelFormatSave + ".rws")))
+			t.Skip("fixture save missing (Tests/Fixtures not unpacked)");
+		// The fixture is a different game: come back to the run's game afterwards so later tests are unaffected.
+		foreach (object o in Save(t, ResumeSave)) yield return o;
+		foreach (object o in SaveAndLoad(t, FixtureTests.LabelFormatSave, loadOnly: true)) yield return o;
+
+		ThingDef rifle = Def("Gun_AssaultRifle"), cow = Def("Meat_Cow"), meal = ThingDefOf.MealSimple;
+		Zone_Stockpile zoneA = FixtureTests.ZoneA.CenterCell.GetZone(CurMap) as Zone_Stockpile;
+		Zone_Stockpile zoneB = FixtureTests.ZoneB.CenterCell.GetZone(CurMap) as Zone_Stockpile;
+		Building_Storage shelf = CurMap.thingGrid.ThingAt<Building_Storage>(FixtureTests.ShelfPos);
+		Building_Storage la = CurMap.thingGrid.ThingAt<Building_Storage>(FixtureTests.LinkedA);
+		Building_Storage lb = CurMap.thingGrid.ThingAt<Building_Storage>(FixtureTests.LinkedB);
+		t.Require(zoneA != null && zoneB != null && shelf != null && la != null && lb != null, "fixture layout not found after load");
+
+		void CheckAll(string when)
+		{
+			t.ExpectEq(12, Limits.Get(zoneA, Steel), $"{when}: stockpile A steel");
+			t.ExpectEq(2, Limits.Get(zoneA, rifle), $"{when}: stockpile A assault rifle");
+			t.ExpectEq(7, Limits.Get(shelf, Steel), $"{when}: shelf steel");
+			t.ExpectEq(5, Limits.Get(la, Steel), $"{when}: linked shelf A steel");
+			t.ExpectEq(5, Limits.Get(lb, Steel), $"{when}: linked shelf B steel");
+			t.ExpectEq(3, Limits.Get(zoneB, meal), $"{when}: stockpile B simple meal");
+			t.ExpectEq(4, Limits.Get(zoneB, cow), $"{when}: stockpile B cow meat (label 'Beef')");
+			var keys = StorageLimitTracker.ThingLimitsByZone[zoneA.ID].m_DataHolder.Keys.OrderBy(k => k).ToList();
+			t.Expect(keys.SequenceEqual(new[] { "Gun_AssaultRifle", "Steel" }), $"{when}: stockpile A is keyed by item ID, got [{string.Join(", ", keys)}]");
+		}
+		CheckAll("after loading the label-format save");
+
+		int zoneAId = zoneA.ID;
+		foreach (object o in SaveAndLoad(t, "siltest_converted")) yield return o;
+		zoneA = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().First(z => z.ID == zoneAId);
+		zoneB = FixtureTests.ZoneB.CenterCell.GetZone(CurMap) as Zone_Stockpile;
+		shelf = CurMap.thingGrid.ThingAt<Building_Storage>(FixtureTests.ShelfPos);
+		la = CurMap.thingGrid.ThingAt<Building_Storage>(FixtureTests.LinkedA);
+		lb = CurMap.thingGrid.ThingAt<Building_Storage>(FixtureTests.LinkedB);
+		CheckAll("after saving and loading again in the new format");
+
+		foreach (object o in ExpectEnforced(t, zoneA, Steel, 12, "converted stockpile")) yield return o;
+		foreach (object o in SaveAndLoad(t, ResumeSave, loadOnly: true)) yield return o;
+	}
+
+	const string ResumeSave = "siltest_resume";
+
+	[SilTest("persistence.other_game_does_not_inherit_limits", About = "Zone limits live in a static table keyed by zone ID that is never cleared on load. Another game numbers its zones from 1 again, so its new stockpiles inherit the previous game's limits.")]
+	static IEnumerable<object> P7(TestContext t)
+	{
+		if (!System.IO.File.Exists(System.IO.Path.Combine(GenFilePaths.SavedGamesFolderPath, FixtureTests.LabelFormatSave + ".rws")))
+			t.Skip("fixture save missing (Tests/Fixtures not unpacked)");
+		// Leave limited stockpiles behind in this game (low and high zone IDs).
+		for (int i = 0; i < 20; i++)
+		{
+			Zone_Stockpile z = Stockpile(R(2 + i, 30, 1, 1), StoragePriority.Important, Steel);
+			Limits.Set(z, Steel, 1);
+		}
+		foreach (object o in Save(t, ResumeSave)) yield return o;
+		foreach (object o in SaveAndLoad(t, FixtureTests.LabelFormatSave, loadOnly: true)) yield return o;
+
+		var fresh = new List<Zone_Stockpile>();
+		for (int i = 0; i < 20; i++) fresh.Add(Stockpile(R(2 + i, 36, 1, 1), StoragePriority.Important, Steel));
+		var inherited = fresh.Where(z => Limits.Get(z, Steel) != Limits.Unlimited).ToList();
+		t.Info($"new stockpiles in the other game: IDs {fresh.First().ID}..{fresh.Last().ID}");
+		t.ExpectEq(0, inherited.Count, $"new stockpiles that came with a limit (e.g. #{inherited.FirstOrDefault()?.ID})");
+		int stale = StorageLimitTracker.ThingLimitsByZone.Keys.Count(id => !CurMap.zoneManager.AllZones.Any(z => z.ID == id) && StorageLimitTracker.ThingLimitsByZone[id].m_DataHolder?.Count > 0);
+		t.ExpectEq(0, stale, "limit entries for zones that don't exist in the loaded game");
+		foreach (object o in SaveAndLoad(t, ResumeSave, loadOnly: true)) yield return o;
+	}
 }

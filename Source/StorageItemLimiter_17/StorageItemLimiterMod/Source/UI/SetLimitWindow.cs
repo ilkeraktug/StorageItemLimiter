@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using RimWorld;
 using StorageItemLimiterMod.Source.Core.Mod;
 using StorageItemLimiterMod.Source.Helpers;
@@ -15,7 +15,10 @@ public class SetLimitWindow : Window
 
 	private int startAcceptingInputAtFrame;
 
+	/// <summary>Limit key (defName) of the item this window edits.</summary>
 	protected readonly string thingType;
+
+	protected readonly ThingDef thingDef;
 
 	private bool AcceptsInput => startAcceptingInputAtFrame <= Time.frameCount;
 	
@@ -26,9 +29,10 @@ public class SetLimitWindow : Window
 	public override Vector2 InitialSize => new Vector2(280f, 175f);
 
 	private bool bFirstTime = true;
-	public SetLimitWindow(string InThingType)
+	public SetLimitWindow(ThingDef InThingDef)
 	{
-		thingType = InThingType;
+		thingDef = InThingDef;
+		thingType = LimitKeys.Of(InThingDef);
 		currentValue = int.MaxValue;
 		doCloseX = true;
 		forcePause = true;
@@ -71,7 +75,7 @@ public class SetLimitWindow : Window
 		Text.Font = GameFont.Small;
 		rect.height = Text.LineHeight + 10f;
 
-		string SetLimitThingString = (string)("setLimit".Translate()) + StringHTMLHelper.GetColoredString(thingType, HTMLColors.Cyan, true);
+		string SetLimitThingString = (string)("setLimit".Translate()) + StringHTMLHelper.GetColoredString(thingDef.LabelCap, HTMLColors.Cyan, true);
 		
 		Widgets.Label(rect, SetLimitThingString);
 		Rect stackInfoRect = new Rect(rect.xMin, rect.yMin + rect.height - 5, rect.width, rect.height - 5.0f);

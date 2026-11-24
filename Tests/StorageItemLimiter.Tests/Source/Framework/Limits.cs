@@ -10,8 +10,8 @@ public static class Limits
 {
 	public const int Unlimited = int.MaxValue;
 
-	/// <summary>The key the UI uses: the label of the row in the storage tab's thing tree.</summary>
-	public static string Key(ThingDef def) => def.LabelCap;
+	/// <summary>The key the mod stores limits under (item defName since the 1.7 fix; was the translated label before).</summary>
+	public static string Key(ThingDef def) => LimitKeys.Of(def);
 
 	/// <summary>Same effect as typing <paramref name="limit"/> in the limit window and pressing OK (-1 = unlimited).</summary>
 	public static void Set(object storage, ThingDef def, int limit)

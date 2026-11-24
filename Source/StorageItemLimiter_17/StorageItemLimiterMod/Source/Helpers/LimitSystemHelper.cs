@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using StorageItemLimiterMod.Source.Core.Mod;
@@ -35,7 +35,7 @@ public static class LimitSystemHelper
     //
     //     return ThingCount;
     // }
-    public static int GetCurrentThingCount(Zone_Stockpile __instance, string thingLabel)
+    public static int GetCurrentThingCount(Zone_Stockpile __instance, string thingKey)
     {
         if (__instance == null)
         {
@@ -50,7 +50,7 @@ public static class LimitSystemHelper
             List<Thing> thingList = thingGrid.ThingsListAt(__instance.cells[index]);
             foreach (var thing in thingList)
             {
-                if (thing.LabelNoCount.Equals(thingLabel, StringComparison.OrdinalIgnoreCase))
+                if (thing.def.defName == thingKey)
                 {
                     ThingCount += thing.stackCount;
                 }
@@ -59,7 +59,7 @@ public static class LimitSystemHelper
 
         return ThingCount;
     }
-    public static int GetThingLimit(Zone_Stockpile __instance, string thingLabel)
+    public static int GetThingLimit(Zone_Stockpile __instance, string thingKey)
     {
         if (__instance == null)
         {
@@ -70,9 +70,9 @@ public static class LimitSystemHelper
         
         if (StorageLimitTracker.ThingLimitsByZone.ContainsKey(__instance.ID))
         {
-            if(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder.ContainsKey(thingLabel))
+            if(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder.ContainsKey(thingKey))
             {
-                LimitSize = StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder[thingLabel];
+                LimitSize = StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder[thingKey];
             }
         }
 
@@ -89,9 +89,9 @@ public static class LimitSystemHelper
     //     
     //     if (StorageLimitTracker.ThingLimitsByZone.ContainsKey(__instance))
     //     {
-    //         if(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder.ContainsKey(thingDef.LabelCap))
+    //         if(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder.ContainsKey(LimitKeys.Of(thingDef)))
     //         {
-    //             LimitSize = StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder[thingDef.LabelCap];
+    //             LimitSize = StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder[LimitKeys.Of(thingDef)];
     //         }
     //     }
     //
@@ -114,9 +114,9 @@ public static class LimitSystemHelper
         
         if (StorageLimitTracker.ThingLimitsByZone.ContainsKey(__instance.ID))
         {
-            if(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder.ContainsKey(thingDef.LabelCap))
+            if(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder.ContainsKey(LimitKeys.Of(thingDef)))
             {
-                LimitSize = StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder[thingDef.LabelCap];
+                LimitSize = StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder[LimitKeys.Of(thingDef)];
             }
         }
 
@@ -145,7 +145,7 @@ public static class LimitSystemHelper
     }
     public static void UpdateThingLimit(Zone_Stockpile __instance, ThingDef thingDef, int Limit)
     {
-        UpdateThingLimit(__instance, thingDef.LabelCap, Limit);
+        UpdateThingLimit(__instance, LimitKeys.Of(thingDef), Limit);
     }
     public static void UpdateThingLimit(Zone_Stockpile __instance, string thingDef, int Limit)
     {
@@ -192,7 +192,7 @@ public static class LimitSystemHelper
         return ThingCount;
     }
 
-    public static int GetCurrentThingCountForAllLinkedStorages(Building_Storage __instance, string thingLabel)
+    public static int GetCurrentThingCountForAllLinkedStorages(Building_Storage __instance, string thingKey)
     {
         int ThingCount = 0;
 
@@ -205,12 +205,12 @@ public static class LimitSystemHelper
         {
             foreach (object member in __instance?.storageGroup?.members)
             {
-                ThingCount += GetCurrentThingCount(member as Building_Storage, thingLabel);
+                ThingCount += GetCurrentThingCount(member as Building_Storage, thingKey);
             }
         }
         else
         {
-            ThingCount = GetCurrentThingCount(__instance as Building_Storage, thingLabel);
+            ThingCount = GetCurrentThingCount(__instance as Building_Storage, thingKey);
         }
         
         return ThingCount;
@@ -244,7 +244,7 @@ public static class LimitSystemHelper
         
         return ThingCount;
     }
-    public static int GetCurrentThingCount(Building_Storage __instance, string thingLabel)
+    public static int GetCurrentThingCount(Building_Storage __instance, string thingKey)
     {
         int ThingCount = 0;
         
@@ -262,7 +262,7 @@ public static class LimitSystemHelper
             {
                 foreach (var thing in thingList)
                 {
-                    if (thing.LabelNoCount.Equals(thingLabel, StringComparison.OrdinalIgnoreCase))
+                    if (thing.def.defName == thingKey)
                     {
                         ThingCount += thing.stackCount;
                     }
@@ -272,7 +272,7 @@ public static class LimitSystemHelper
         
         return ThingCount;
     }
-    public static int GetThingLimit(Building_Storage __instance, string thingLabel)
+    public static int GetThingLimit(Building_Storage __instance, string thingKey)
     {
         int LimitSize = int.MaxValue;
         
@@ -283,9 +283,9 @@ public static class LimitSystemHelper
 
         if (StorageLimitTracker.ThingLimitsByStorage.ContainsKey(__instance))
         {
-            if(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder.ContainsKey(thingLabel))
+            if(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder.ContainsKey(thingKey))
             {
-                LimitSize = StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder[thingLabel];
+                LimitSize = StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder[thingKey];
             }
         }
 
@@ -302,9 +302,9 @@ public static class LimitSystemHelper
 
         if (StorageLimitTracker.ThingLimitsByStorage.ContainsKey(__instance))
         {
-            if(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder.ContainsKey(thingDef.LabelCap))
+            if(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder.ContainsKey(LimitKeys.Of(thingDef)))
             {
-                LimitSize = StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder[thingDef.LabelCap];
+                LimitSize = StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder[LimitKeys.Of(thingDef)];
             }
         }
 
@@ -346,7 +346,7 @@ public static class LimitSystemHelper
     }
     // public static void UpdateThingLimit(Building_Storage __instance, ThingDef thingDef, int Limit)
     // {
-    //     UpdateThingLimit(__instance, thingDef.LabelCap, Limit);
+    //     UpdateThingLimit(__instance, LimitKeys.Of(thingDef), Limit);
     // }
     public static void UpdateThingLimit(Building_Storage __instance, string thingDef, int Limit, bool bFirstTime = true)
     {

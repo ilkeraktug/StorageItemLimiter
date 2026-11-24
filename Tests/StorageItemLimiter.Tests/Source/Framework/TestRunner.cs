@@ -148,6 +148,8 @@ public static class TestRunner
 			.Select(x => new TestCase { Name = x.a.Name, About = x.a.About, PassesWithoutMod = x.a.PassesWithoutMod, Method = x.m })
 			.OrderBy(c => c.Name, StringComparer.Ordinal)
 			.Where(c => filter.NullOrEmpty() || filter.Split(',').Any(f => c.Name.StartsWith(f, StringComparison.OrdinalIgnoreCase)))
+			// "fixture." tests write reference saves; they only run when the filter names them explicitly
+			.Where(c => !c.Name.StartsWith("fixture.") || (!filter.NullOrEmpty() && filter.Split(',').Any(f => f.StartsWith("fixture."))))
 			.ToList();
 
 		if (GenCommandLine.CommandLineArgPassed("siltestreverse")) cases.Reverse();

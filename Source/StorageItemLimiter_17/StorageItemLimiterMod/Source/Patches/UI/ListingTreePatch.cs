@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using StorageItemLimiterMod.Source.Core.Mod;
 using StorageItemLimiterMod.Source.UI;
 using UnityEngine;
@@ -58,11 +58,23 @@ public class LeftLabel_Patched
 
     int controlId = GUIUtility.GetControlID(FocusType.Passive, rect);
     
-    if (Input.GetMouseButtonDown(StorageItemLimiterModSettings.OpenMouseButton) && Mouse.IsOver(limitWindowRect) && IsThingRow(label, tipText))
+    ThingDef rowDef = Listing_TreeThingFilter_DoThingDef_Patch.CurrentRowDef;
+    if (rowDef != null && Input.GetMouseButtonDown(StorageItemLimiterModSettings.OpenMouseButton) && Mouse.IsOver(limitWindowRect))
     {
-      Find.WindowStack.Add(new SetLimitWindow(label));
+      Find.WindowStack.Add(new SetLimitWindow(rowDef));
     }
 
     return false;
   }
+}
+
+/// <summary>Remembers which item a tree row is drawing so the row's label click opens the right limit window.</summary>
+[HarmonyPatch(typeof(Listing_TreeThingFilter), "DoThingDef")]
+public static class Listing_TreeThingFilter_DoThingDef_Patch
+{
+  public static ThingDef CurrentRowDef;
+
+  public static void Prefix(ThingDef tDef) => CurrentRowDef = tDef;
+
+  public static void Finalizer() => CurrentRowDef = null;
 }

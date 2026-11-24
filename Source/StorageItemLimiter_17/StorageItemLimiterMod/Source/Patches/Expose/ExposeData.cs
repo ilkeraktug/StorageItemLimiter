@@ -1,5 +1,6 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RimWorld;
+using StorageItemLimiterMod.Source.Helpers;
 using StorageItemLimiterMod.Source.Trackers.CopyTrackers;
 using StorageItemLimiterMod.Source.Trackers.LimitTrackers;
 using UnityEngine;
@@ -22,6 +23,8 @@ public static class StockpileZone_ExposeData_Patcher
 		}
 		
 		Scribe_Collections.Look(ref StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder, "ThingLimitsByZone", LookMode.Value, LookMode.Value);
+		if (Scribe.mode == LoadSaveMode.LoadingVars)
+			StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder = LimitKeys.ConvertLegacyKeys(StorageLimitTracker.ThingLimitsByZone[__instance.ID].m_DataHolder);
 	}
 }
 
@@ -40,6 +43,8 @@ public static class Building_Storage_ExposeData_Patcher
 		}
 		
 		Scribe_Collections.Look(ref StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder, "ThingLimitsByStorage", LookMode.Value, LookMode.Value);
+		if (Scribe.mode == LoadSaveMode.LoadingVars)
+			StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder = LimitKeys.ConvertLegacyKeys(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder);
 	}
 }
 
