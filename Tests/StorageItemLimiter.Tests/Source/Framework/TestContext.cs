@@ -11,6 +11,10 @@ public class TestContext
 	public readonly List<string> Notes = new();
 	/// <summary>Errors the game logged while this test ran (Log.Error). Any of them makes the test ERROR.</summary>
 	public readonly List<string> GameErrors = new();
+	/// <summary>Known errors of other mods (or of a test-built game object) this test tolerates (text fragments). Matching errors are counted and
+	/// reported as a note instead of failing the test. Never use this for errors of Storage Item Limiter.</summary>
+	public readonly List<string> ToleratedErrors = new();
+	public int ToleratedErrorCount;
 	private readonly int startTick;
 	private readonly List<(string name, Func<int> fn, int last)> trackers = new();
 

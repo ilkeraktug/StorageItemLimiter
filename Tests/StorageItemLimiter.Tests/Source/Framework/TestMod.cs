@@ -111,6 +111,8 @@ static class CaptureGameErrors
 	{
 		TestContext t = TestRunner.Current;
 		if (t == null || text == null || text.StartsWith("[SILTest]")) return;
+		foreach (string known in t.ToleratedErrors)
+			if (text.Contains(known)) { t.ToleratedErrorCount++; return; }
 		string first = text.Split(new[] { '\r', '\n' })[0];
 		t.GameErrors.Add(first.Length > 300 ? first.Substring(0, 300) : first);
 	}
