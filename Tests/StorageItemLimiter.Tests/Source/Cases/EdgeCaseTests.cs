@@ -214,6 +214,36 @@ public static class EdgeCaseTests
 		t.Expect(job.count >= 1, $"haul job into a full limited stockpile has count {job.count}");
 	});
 
+	[SilTest("ui.limit_input_parsing", PassesWithoutMod = true /* only calls the window's parser, patches play no part */, About = "Code review: the limit window used int.Parse, so an empty box, \"5-\" or a huge number threw an exception.")]
+	static IEnumerable<object> U1(TestContext t)
+	{
+		void Check(string input, bool ok, int expected)
+		{
+			bool parsed;
+			int value;
+			string error;
+			try { parsed = StorageItemLimiterMod.Source.UI.SetLimitWindow.TryParseLimit(input, out value, out error); }
+			catch (Exception e) { t.Expect(false, $"'{input}' threw {e.GetType().Name}"); return; }
+			t.Expect(parsed == ok, $"'{input}': accepted={parsed}, expected {ok}");
+			if (ok && parsed) t.ExpectEq(expected, value, $"'{input}' value");
+			if (!ok) t.Expect(!string.IsNullOrEmpty(error), $"'{input}' rejected without a reason");
+		}
+		Check("", false, 0);
+		Check("   ", false, 0);
+		Check("5-", false, 0);
+		Check("abc", false, 0);
+		Check("1.5", false, 0);
+		Check("99999999999", false, 0);
+		Check("2147483647", false, 0);
+		Check("0", true, 0);
+		Check("12", true, 12);
+		Check(" 12 ", true, 12);
+		Check("-1", true, Limits.Unlimited);
+		Check("-", true, Limits.Unlimited);
+		Check("∞", true, Limits.Unlimited);
+		yield break;
+	}
+
 	// ------------------------------------------------------------------ labels as keys
 
 	[SilTest("labels.translation_keeps_limits", About = "Limits are keyed by the translated label. Simulate a language change by renaming the def.")]

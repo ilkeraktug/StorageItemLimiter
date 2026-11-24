@@ -12,6 +12,12 @@
 	<currentLimitPrefix>Şuan / Limit </currentLimitPrefix>
 	<setLimitWindowTip>Limitsiz yapmak için -1 veya ∞ işaretini giriniz</setLimitWindowTip>
 	<setLimitWindowInvalidText>Lütfen sadece rakamlar giriniz (veya '-', '∞')</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Bir sayı yazın ya da limitsiz için ∞</setLimitWindowEmpty>
+	<setLimitWindowTooBig>Bu sayı çok büyük</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(tüm bağlı raflar)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>Limitsiz</setLimitNoLimitButton>
+	<rowLimitHint>{0}: bu eşya için depo limiti belirle</rowLimitHint>
+	<rowLimitStatus>Depoda {0}, limit {1}</rowLimitStatus>
 
 	<!-- Storage Gizmos -->
 	<setShouldCopyLimitSettings>Limit Kopyalamaya İzin Ver</setShouldCopyLimitSettings>

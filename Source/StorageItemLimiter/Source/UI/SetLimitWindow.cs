@@ -1,187 +1,147 @@
-using System.Linq;
 using RimWorld;
 using StorageItemLimiterMod.Source.Core.Mod;
 using StorageItemLimiterMod.Source.Helpers;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace StorageItemLimiterMod.Source.UI;
 
+/// <summary>Edits one item's limit in one stockpile or storage building.</summary>
 public class SetLimitWindow : Window
 {
-	protected int currentValue;
+	private const string ControlName = "SetLimitControlName";
+	private const string Infinity = "∞";
 
-	private bool focusedRenameField;
+	private readonly ISlotGroupParent storage;
+	private readonly ThingDef thingDef;
+	private readonly string thingKey;
 
-	private int startAcceptingInputAtFrame;
+	private string text;
+	private bool focused;
 
-	/// <summary>Limit key (defName) of the item this window edits.</summary>
-	protected readonly string thingType;
+	public override Vector2 InitialSize => new Vector2(320f, 210f);
 
-	protected readonly ThingDef thingDef;
-
-	private bool AcceptsInput => startAcceptingInputAtFrame <= Time.frameCount;
-	
-	private string textFieldText;
-	protected virtual int MaxNameLength => 28;
-	
-	private string infinity = "\u221E";
-	public override Vector2 InitialSize => new Vector2(280f, 175f);
-
-	private bool bFirstTime = true;
-	public SetLimitWindow(ThingDef InThingDef)
+	public SetLimitWindow(ISlotGroupParent storage, ThingDef thingDef)
 	{
-		thingDef = InThingDef;
-		thingType = LimitKeys.Of(InThingDef);
-		currentValue = int.MaxValue;
+		this.storage = storage;
+		this.thingDef = thingDef;
+		thingKey = LimitKeys.Of(thingDef);
 		doCloseX = true;
 		forcePause = true;
 		closeOnAccept = false;
 		closeOnClickedOutside = true;
 		absorbInputAroundWindow = true;
-		
-		if (Find.Selector.SelectedZone is Zone_Stockpile stockpileZone)
-		{
-			currentValue = LimitSystemHelper.GetThingLimit(stockpileZone, thingType);
-		}
-		else if(Find.Selector.FirstSelectedObject is Building_Storage selectedStorage)
-		{
-			currentValue = LimitSystemHelper.GetThingLimit(selectedStorage, thingType);
-		}
-	}
-	public void WasOpenedByHotkey()
-	{
-		startAcceptingInputAtFrame = Time.frameCount + 1;
+
+		int limit = LimitEngine.LimitOf(storage, thingDef);
+		text = limit == LimitEngine.Unlimited ? Infinity : limit.ToString();
 	}
 
-	protected AcceptanceReport ValueIsValid(int value)
+	/// <summary>
+	/// Reads what the player typed. Unlimited: "∞", "-", or a negative number such as "-1". A limit: a whole number
+	/// from 0 up. Anything else ("", "5-", "abc", a number too large) is rejected with a reason.
+	/// </summary>
+	public static bool TryParseLimit(string input, out int limit, out string error)
 	{
-		return value >= 0;
+		limit = LimitEngine.Unlimited;
+		error = null;
+		string s = input?.Trim() ?? "";
+		if (s.Length == 0)
+		{
+			error = "setLimitWindowEmpty".Translate();
+			return false;
+		}
+		if (s == Infinity || s == "-")
+			return true;
+
+		bool negative = s[0] == '-';
+		string digits = negative ? s.Substring(1) : s;
+		foreach (char c in digits)
+		{
+			if (c < '0' || c > '9')
+			{
+				error = "setLimitWindowInvalidText".Translate();
+				return false;
+			}
+		}
+		if (negative) return true; // -1, -5 ...: no limit
+
+		if (!int.TryParse(digits, out int value) || value == LimitEngine.Unlimited)
+		{
+			error = "setLimitWindowTooBig".Translate();
+			return false;
+		}
+		limit = value;
+		return true;
 	}
-	
+
 	public override void DoWindowContents(Rect inRect)
 	{
+		bool enter = Event.current.type == EventType.KeyDown &&
+		             (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+		if (enter) Event.current.Use();
+
 		Text.Font = GameFont.Small;
-		bool flag = false;
-		if (Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter))
-		{
-			flag = true;
-			Event.current.Use();
-		}
+		var listing = new Listing_Standard();
+		listing.Begin(inRect);
 
-		string ControlName = "SetLimitControlName";
-		
-		Rect rect = new Rect(inRect);
-		Text.Font = GameFont.Small;
-		rect.height = Text.LineHeight + 10f;
+		listing.Label("setLimit".Translate() + StringHTMLHelper.GetColoredString(thingDef.LabelCap, HTMLColors.Cyan, true));
 
-		string SetLimitThingString = (string)("setLimit".Translate()) + StringHTMLHelper.GetColoredString(thingDef.LabelCap, HTMLColors.Cyan, true);
-		
-		Widgets.Label(rect, SetLimitThingString);
-		Rect stackInfoRect = new Rect(rect.xMin, rect.yMin + rect.height - 5, rect.width, rect.height - 5.0f);
-		
-		int CurrentNumber = 0;
-		int MaxNumber = int.MaxValue;
+		int stored = LimitEngine.StoredCount(storage, thingDef);
+		int limit = LimitEngine.LimitOf(storage, thingDef);
+		string limitText = limit == LimitEngine.Unlimited ? Infinity : limit.ToString();
+		string countLine = "currentLimitPrefix".Translate() + "  " +
+		                   StringHTMLHelper.GetColoredString(stored.ToString(), StringHTMLHelper.GetColorByCurrentNum(stored, limit)) +
+		                   " / " + StringHTMLHelper.GetBoldString(limitText);
+		if (StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage && storage is Building_Storage { storageGroup: not null })
+			countLine += "  " + "setLimitWindowLinkedNote".Translate();
+		listing.Label(countLine);
 
-		if (Find.Selector.SelectedZone is Zone_Stockpile selectedZone)
-		{
-			CurrentNumber = LimitSystemHelper.GetCurrentThingCount(selectedZone, thingType);
-			MaxNumber = LimitSystemHelper.GetThingLimit(selectedZone, thingType);
-		}
-		else if (Find.Selector.FirstSelectedObject is Building_Storage selectedStorage)
-		{
-			if (StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage)
-			{
-				CurrentNumber = LimitSystemHelper.GetCurrentThingCountForAllLinkedStorages(selectedStorage, thingType);
-			}
-			else
-			{
-				CurrentNumber = LimitSystemHelper.GetCurrentThingCount(selectedStorage, thingType);
-			}
-			
-			MaxNumber = LimitSystemHelper.GetThingLimit(selectedStorage, thingType);
-		}
-
-		string CurrentNumColor = StringHTMLHelper.GetColorByCurrentNum(CurrentNumber, MaxNumber);
-		
-		string CurrentCountInfoString = (string)("currentLimitPrefix".Translate()) + "\t" + StringHTMLHelper.GetColoredString(CurrentNumber.ToString(), CurrentNumColor) + " / " + StringHTMLHelper.GetBoldString(MaxNumber == int.MaxValue ? infinity : MaxNumber.ToString());
-		Widgets.Label(stackInfoRect, CurrentCountInfoString);
-		
-		Text.Font = GameFont.Small;
 		GUI.SetNextControlName(ControlName);
-
-		if (textFieldText.NullOrEmpty() && bFirstTime)
-		{
-			textFieldText = currentValue == int.MaxValue ? infinity : currentValue.ToString();
-		}
-		
-		textFieldText = Widgets.TextField(new Rect(0.0f, rect.height + stackInfoRect.height, inRect.width, 30f), textFieldText);
-		
-		bFirstTime = false;
-		
-		if (!focusedRenameField)
+		text = listing.TextEntry(text);
+		if (!focused)
 		{
 			Verse.UI.FocusControl(ControlName, this);
-			focusedRenameField = true;
+			focused = true;
 		}
-		
-		bool bTextFieldOnlyContainsDigits = textFieldText.All(c => char.IsDigit(c) || c == '-' || c == infinity[0]);
 
+		using (new TextBlock(GameFont.Tiny, ColoredText.SubtleGrayColor))
+			listing.Label("setLimitWindowTip".Translate());
 
-		Rect ButtonRect = new Rect(15f, stackInfoRect.height + inRect.height - 35.0f - 10.0f - 15.0f,inRect.width - 15.0f - 15.0f, 30.0f);
+		listing.Gap(6f);
+		Rect buttons = listing.GetRect(32f);
+		Rect noLimit = buttons.LeftHalf().ContractedBy(2f, 0f);
+		Rect ok = buttons.RightHalf().ContractedBy(2f, 0f);
+		listing.End();
 
-		string tipText = (string)("setLimitWindowTip".Translate());
-		if (!tipText.NullOrEmpty())
+		if (Widgets.ButtonText(noLimit, "setLimitNoLimitButton".Translate()))
 		{
-			TooltipHandler.TipRegion(ButtonRect, (TipSignal)tipText);
-		}
-		
-		if (!(Widgets.ButtonText(ButtonRect, "OK") || flag))
-		{
+			Apply(LimitEngine.Unlimited);
 			return;
 		}
 
-		if (!bTextFieldOnlyContainsDigits)
+		if (!Widgets.ButtonText(ok, "OK".Translate()) && !enter) return;
+
+		if (!TryParseLimit(text, out int value, out string error))
 		{
-			Messages.Message((string) (string)("setLimitWindowInvalidText".Translate()), MessageTypeDefOf.RejectInput, false);
+			Messages.Message(error, MessageTypeDefOf.RejectInput, false);
 			return;
 		}
-		
-		if (!textFieldText.NullOrEmpty() && (textFieldText[0] == '-' || textFieldText[0] == infinity[0]))
-		{
-			currentValue = int.MaxValue;
-		}
-		else if (AcceptsInput && textFieldText.Length < MaxNameLength)
-		{
-			currentValue = int.Parse(textFieldText);
-		}
-		else if (!AcceptsInput)
-		{
-			((TextEditor)GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl)).SelectAll();
-		}
+		Apply(value);
+	}
 
-		int SetNum = ValueIsValid(currentValue) ? currentValue : int.MaxValue;
-		
-		if (Find.Selector.SelectedZone is Zone_Stockpile ZoneAsStockpile)
+	private void Apply(int value)
+	{
+		switch (storage)
 		{
-			LimitSystemHelper.UpdateThingLimit(ZoneAsStockpile, thingType, SetNum);
+			case Zone_Stockpile zone:
+				LimitSystemHelper.UpdateThingLimit(zone, thingKey, value);
+				break;
+			case Building_Storage building:
+				LimitSystemHelper.UpdateThingLimit(building, thingKey, value);
+				break;
 		}
-		else if (Find.Selector.FirstSelectedObject is Building_Storage SelectedObjectAsStorage)
-		{
-			LimitSystemHelper.UpdateThingLimit(SelectedObjectAsStorage, thingType, SetNum);
-
-			if (StorageItemLimiterModSettings.bShouldShareLimitSettingsWhenLinked)
-			{
-				if (SelectedObjectAsStorage?.storageGroup?.members != null)
-				{
-					foreach (object member in SelectedObjectAsStorage?.storageGroup?.members)
-					{
-						StorageSettingsHelper.PasteFromObject(SelectedObjectAsStorage, member as Building_Storage, true);
-					}
-				}
-			}
-		}
-
-		Find.WindowStack.TryRemove(this);
+		SoundDefOf.Tick_High.PlayOneShotOnCamera();
+		Close();
 	}
 }

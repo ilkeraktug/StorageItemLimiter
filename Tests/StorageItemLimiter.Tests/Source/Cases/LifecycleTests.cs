@@ -231,6 +231,41 @@ public static class LifecycleTests
 		t.Expect(!StorageSettingsHelper.GetShouldCopyLimitSettings(zone2.settings), "'copy limits' switched back on after load");
 	}
 
+	[SilTest("persistence.mod_added_to_existing_save", About = "Code review: adding the mod to a running colony. A save without any of the mod's data must load without errors, and limits set afterwards must work.")]
+	static IEnumerable<object> P8(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		Building_Storage shelf = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
+		int zoneId = zone.ID;
+		IntVec3 shelfPos = shelf.Position;
+		const string file = "siltest_without_mod_data";
+		GameDataSaveLoader.SaveGame(file);
+		yield return Wait.Frames(5);
+
+		// Remove everything the mod writes, as if the save was made before the mod was added.
+		string path = GenFilePaths.FilePathForSavedGame(file);
+		var doc = System.Xml.Linq.XDocument.Load(path);
+		var modData = doc.Descendants().Where(e =>
+			e.Name.LocalName == "ThingLimitsByStorage" || e.Name.LocalName == "bShouldCopyLimitSettings" ||
+			(e.Name.LocalName == "li" && ((string)e.Attribute("Class") ?? "").EndsWith("GameComponent_StorageLimits"))).ToList();
+		t.Require(modData.Count > 0, "test setup: no mod data found in the save");
+		t.Info($"removed {modData.Count} mod nodes from the save");
+		foreach (var e in modData) e.Remove();
+		doc.Save(path);
+
+		foreach (object o in SaveAndLoad(t, file, loadOnly: true)) yield return o;
+
+		zone = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().FirstOrDefault(z => z.ID == zoneId);
+		shelf = CurMap.thingGrid.ThingAt<Building_Storage>(shelfPos);
+		t.Require(zone != null && shelf != null, "zone/shelf missing after load");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(zone, Steel), "stockpile limit in a save without mod data");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(shelf, Steel), "shelf limit in a save without mod data");
+		Limits.Set(zone, Steel, 6);
+		Limits.Set(shelf, Steel, 4);
+		foreach (object o in ExpectEnforced(t, zone, Steel, 6, "stockpile limit set after adding the mod")) yield return o;
+		foreach (object o in ExpectEnforced(t, shelf, Steel, 4, "shelf limit set after adding the mod")) yield return o;
+	}
+
 	[SilTest("persistence.label_save_converts_to_ids", About = "A save written by the label-keyed version (Tests/Fixtures) must keep all limits, re-keyed by item ID (defName), and keep them through another save/load.")]
 	static IEnumerable<object> P6(TestContext t)
 	{

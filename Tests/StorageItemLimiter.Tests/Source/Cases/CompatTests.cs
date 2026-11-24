@@ -238,7 +238,16 @@ public static class CompatTests
 		// A real flight is a Gravship world object travelling on the planet; that's what gets saved.
 		// Destination must be a different, far tile: if it equals the current tile the ship "arrives" at once and
 		// the game opens the interactive landing screen (waits for a click forever).
+		// A random tile can be close enough to arrive within the first ticks after loading: take the farthest of many.
 		PlanetTile destination = TileFinder.RandomSettlementTileFor(Faction.OfPlayer, false, null);
+		float farthest = Find.WorldGrid.ApproxDistanceInTiles(CurMap.Tile, destination);
+		for (int i = 0; i < 40; i++)
+		{
+			PlanetTile candidate = TileFinder.RandomSettlementTileFor(Faction.OfPlayer, false, null);
+			float d = Find.WorldGrid.ApproxDistanceInTiles(CurMap.Tile, candidate);
+			if (d > farthest) { farthest = d; destination = candidate; }
+		}
+		t.Info($"flight destination {farthest:F0} tiles away");
 		flight.Ship.Tile = CurMap.Tile;
 		HarmonyLib.AccessTools.Field(typeof(Gravship), "initialTile")?.SetValue(flight.Ship, CurMap.Tile);
 		HarmonyLib.AccessTools.Field(typeof(Gravship), "destinationTile")?.SetValue(flight.Ship, destination);

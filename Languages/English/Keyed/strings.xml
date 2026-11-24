@@ -12,6 +12,12 @@
 	<currentLimitPrefix>Current / Limit </currentLimitPrefix>
 	<setLimitWindowTip>Type -1 or ∞ to set unlimited</setLimitWindowTip>
 	<setLimitWindowInvalidText>Text should contain only digits (or '-', '∞')</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Type a number, or ∞ for no limit</setLimitWindowEmpty>
+	<setLimitWindowTooBig>That number is too big</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(all linked shelves)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>No limit</setLimitNoLimitButton>
+	<rowLimitHint>{0}: set a storage limit for this item</rowLimitHint>
+	<rowLimitStatus>Stored {0} of limit {1}</rowLimitStatus>
 
 	<!-- Storage Gizmos -->
 	<setShouldCopyLimitSettings>Allow Copying Limit Settings</setShouldCopyLimitSettings>
