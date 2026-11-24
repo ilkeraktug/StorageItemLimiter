@@ -44,7 +44,7 @@ dotnet build -c Release -v q -nologo "$ROOT/Tests/StorageItemLimiter.Tests/Sourc
 echo "== deploy"
 MOD="$GAME_DIR/Mods/StorageItemLimiter"; TMOD="$GAME_DIR/Mods/StorageItemLimiterTests"
 rm -rf "$MOD" "$TMOD"; mkdir -p "$MOD" "$TMOD"
-cp -r "$ROOT/About" "$ROOT/Languages" "$ROOT/1.7" "$MOD/"
+cp -r "$ROOT/About" "$ROOT/Languages" "$ROOT/Textures" "$ROOT/1.7" "$MOD/"
 cp -r "$ROOT/Tests/StorageItemLimiter.Tests/About" "$ROOT/Tests/StorageItemLimiter.Tests/1.7" "$TMOD/"
 
 # Test-friendly prefs: keep running when unfocused, small window, no cutscenes/autosaves/auto-pause

@@ -18,6 +18,8 @@
 	<setLimitNoLimitButton>No limit</setLimitNoLimitButton>
 	<rowLimitHint>{0}: set a storage limit for this item</rowLimitHint>
 	<rowLimitStatus>Stored {0} of limit {1}</rowLimitStatus>
+	<limitsOverlayTip>Show storage limits on the map</limitsOverlayTip>
+	<limitsOverlayMore>+{0} more</limitsOverlayMore>
 
 	<!-- Storage Gizmos -->
 	<setShouldCopyLimitSettings>Allow Copying Limit Settings</setShouldCopyLimitSettings>

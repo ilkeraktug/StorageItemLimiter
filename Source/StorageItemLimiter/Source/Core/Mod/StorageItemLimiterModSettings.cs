@@ -15,6 +15,9 @@ public class StorageItemLimiterModSettings : ModSettings
 
 	/// <summary>When a storage holds more than its limit (e.g. the limit was lowered), colonists move the extra out.</summary>
 	public static bool bHaulExtraOut = true;
+
+	/// <summary>Map overlay showing every limited storage's limits (toggle in the bottom-right overlay row).</summary>
+	public static bool bShowLimitsOverlay = false;
 	
 	public override void ExposeData()
 	{
@@ -27,5 +30,6 @@ public class StorageItemLimiterModSettings : ModSettings
 		Scribe_Values.Look(ref bShowClearLimitSettingsButton, "bShowClearLimitSettingsButton", true, false);
 		Scribe_Values.Look(ref bShowWarningWhenClearLimitSettingsClicked, "bShowWarningWhenClearLimitSettingsClicked", true, false);
 		Scribe_Values.Look(ref bHaulExtraOut, "bHaulExtraOut", true, false);
+		Scribe_Values.Look(ref bShowLimitsOverlay, "bShowLimitsOverlay", false, false);
 	}
 }

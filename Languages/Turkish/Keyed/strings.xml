@@ -18,6 +18,8 @@
 	<setLimitNoLimitButton>Limitsiz</setLimitNoLimitButton>
 	<rowLimitHint>{0}: bu eşya için depo limiti belirle</rowLimitHint>
 	<rowLimitStatus>Depoda {0}, limit {1}</rowLimitStatus>
+	<limitsOverlayTip>Depo limitlerini haritada göster</limitsOverlayTip>
+	<limitsOverlayMore>+{0} daha</limitsOverlayMore>
 
 	<!-- Storage Gizmos -->
 	<setShouldCopyLimitSettings>Limit Kopyalamaya İzin Ver</setShouldCopyLimitSettings>
