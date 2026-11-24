@@ -166,7 +166,7 @@ public static class LifecycleTests
 		t.ExpectEq(7, Count(shelf2, Steel), "steel hauled onto shelf after load");
 	}
 
-	[SilTest("persistence.limits_do_not_leak_into_other_save", About = "Static trackers are never cleared on load: a zone with the same ID in another save inherits limits.")]
+	[SilTest("persistence.limits_do_not_leak_into_other_save", PassesWithoutMod = true /* per-game limit table (GameComponent, not a Harmony patch) is what is tested */, About = "Static trackers are never cleared on load: a zone with the same ID in another save inherits limits.")]
 	static IEnumerable<object> P2(TestContext t)
 	{
 		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
@@ -189,7 +189,7 @@ public static class LifecycleTests
 		t.Info($"saved '{file}'");
 	}
 
-	[SilTest("persistence.no_stale_shelves_after_load", About = "Shelf limits are keyed by object; after load the old objects should be gone from the tracker.")]
+	[SilTest("persistence.no_stale_shelves_after_load", PassesWithoutMod = true /* per-game limit table (GameComponent, not a Harmony patch) is what is tested */, About = "Shelf limits are keyed by object; after load the old objects should be gone from the tracker.")]
 	static IEnumerable<object> P3(TestContext t)
 	{
 		Building_Storage shelf = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
@@ -277,7 +277,7 @@ public static class LifecycleTests
 
 	const string ResumeSave = "siltest_resume";
 
-	[SilTest("persistence.other_game_does_not_inherit_limits", About = "Zone limits live in a static table keyed by zone ID that is never cleared on load. Another game numbers its zones from 1 again, so its new stockpiles inherit the previous game's limits.")]
+	[SilTest("persistence.other_game_does_not_inherit_limits", PassesWithoutMod = true /* per-game limit table (GameComponent, not a Harmony patch) is what is tested */, About = "Zone limits live in a static table keyed by zone ID that is never cleared on load. Another game numbers its zones from 1 again, so its new stockpiles inherit the previous game's limits.")]
 	static IEnumerable<object> P7(TestContext t)
 	{
 		if (!System.IO.File.Exists(System.IO.Path.Combine(GenFilePaths.SavedGamesFolderPath, FixtureTests.LabelFormatSave + ".rws")))

@@ -49,6 +49,16 @@ public static class Arena
 	}
 
 	/// <summary>Re-acquire the map after a save was loaded.</summary>
+	/// <summary>
+	/// Point the arena helpers (C, R, Count, Settle…) at another map, e.g. where a gravship landed.
+	/// Keeps the hauler list. Call Bind() to return to the current map.
+	/// </summary>
+	public static void BindTo(Map map, IntVec3 lowerLeft)
+	{
+		CurMap = map;
+		Rect = new CellRect(lowerLeft.x, lowerLeft.z, Size, Size).ClipInsideMap(map);
+	}
+
 	public static void Bind()
 	{
 		CurMap = Find.CurrentMap;

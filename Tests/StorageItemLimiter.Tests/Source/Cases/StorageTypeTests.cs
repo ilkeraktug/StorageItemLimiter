@@ -106,7 +106,7 @@ public static class StorageTypeTests
 		t.ExpectEq(10, Limits.Get(a, Steel), "limit on shelf that stayed in the group");
 	}
 
-	[SilTest("linked.unlink_keeps_limit_when_enabled")]
+	[SilTest("linked.unlink_keeps_limit_when_enabled", PassesWithoutMod = true /* keeping is the untouched behaviour; the patch only removes limits when the setting is off */)]
 	static IEnumerable<object> L4(TestContext t)
 	{
 		StorageItemLimiterModSettings.bShouldKeepLimitSettingsWhenUnlinked = true;

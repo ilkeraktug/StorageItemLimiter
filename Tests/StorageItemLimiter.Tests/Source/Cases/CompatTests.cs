@@ -41,21 +41,36 @@ public static class CompatTests
 		return (Building_GravEngine)engine;
 	}
 
-	/// <summary>Take off and land the ship 18 cells north on the same map (the real capture + placement code).</summary>
-	static IEnumerable<object> Fly(TestContext t, Building_GravEngine engine, params Thing[] mustBeAboard)
+	public class Flight { public Gravship Ship; }
+
+	/// <summary>Real takeoff: captures everything on the ship floor (the original stockpiles are deleted).</summary>
+	static IEnumerable<object> TakeOff(TestContext t, Building_GravEngine engine, Flight flight, params Thing[] mustBeAboard)
 	{
 		yield return Wait.Ticks(2);
 		engine.ForceSubstructureDirty();
 		var launchInfo = HarmonyLib.AccessTools.Field(typeof(Building_GravEngine), "launchInfo");
 		if (launchInfo.GetValue(engine) == null) launchInfo.SetValue(engine, System.Activator.CreateInstance(launchInfo.FieldType));
-		Gravship ship = GravshipUtility.GenerateGravship(engine);
-		t.Require(ship?.Things != null, "GenerateGravship returned nothing");
-		t.Info($"gravship took off with {ship.Things.Count()} things: {string.Join(", ", ship.Things.Select(x => x.def.defName).Distinct())}");
+		flight.Ship = GravshipUtility.GenerateGravship(engine);
+		t.Require(flight.Ship?.Things != null, "GenerateGravship returned nothing");
+		t.Info($"gravship took off with {flight.Ship.Things.Count()} things: {string.Join(", ", flight.Ship.Things.Select(x => x.def.defName).Distinct())}");
 		foreach (Thing th in mustBeAboard)
-			t.Require(ship.Things.Contains(th), $"test setup: {th.LabelCap} was not taken aboard");
+			t.Require(flight.Ship.Things.Contains(th), $"test setup: {th.LabelCap} was not taken aboard");
 		yield return Wait.Ticks(2);
-		GravshipPlacementUtility.PlaceGravshipInMap(ship, C(9, 27), CurMap, out List<Thing> _);
+	}
+
+	/// <summary>Real landing: the engine ends up at <paramref name="engineCell"/> on <paramref name="map"/>.</summary>
+	static IEnumerable<object> Land(Gravship ship, Map map, IntVec3 engineCell)
+	{
+		GravshipPlacementUtility.PlaceGravshipInMap(ship, engineCell, map, out List<Thing> _);
 		yield return Wait.Ticks(2);
+	}
+
+	/// <summary>Take off and land the ship 18 cells north on the same map.</summary>
+	static IEnumerable<object> Fly(TestContext t, Building_GravEngine engine, params Thing[] mustBeAboard)
+	{
+		var flight = new Flight();
+		foreach (object o in TakeOff(t, engine, flight, mustBeAboard)) yield return o;
+		foreach (object o in Land(flight.Ship, CurMap, C(9, 9) + ShipOffset)) yield return o;
 	}
 
 	static readonly IntVec3 ShipOffset = new IntVec3(0, 0, 18);
@@ -111,6 +126,138 @@ public static class CompatTests
 		Spawn(Steel, 30, C(30, 37));
 		yield return Wait.Settle(() => Count(a, Steel) * 1000 + Count(b, Steel));
 		t.ExpectEq(2, Count(a, Steel) + Count(b, Steel), "linked group (limit 2) after landing: limit enforced by colonists");
+	}
+
+	/// <summary>A stockpile, a shelf and a linked shelf pair on the ship, all limited, plus a hauler aboard.</summary>
+	class ShipCargo
+	{
+		public int ZoneId;
+		public Building_Storage Shelf, LinkedA, LinkedB;
+		public string HaulerId;
+	}
+
+	static ShipCargo LoadShip(TestContext t)
+	{
+		var c = new ShipCargo();
+		Zone_Stockpile zone = Stockpile(R(12, 11, 3, 3), StoragePriority.Important, Steel);
+		c.ZoneId = zone.ID;
+		Limits.Set(zone, Steel, 6);
+		c.Shelf = Storage("Shelf", C(14, 7), StoragePriority.Important, Steel);
+		Limits.Set(c.Shelf, Steel, 4);
+		c.LinkedA = Storage("Shelf", C(5, 7), StoragePriority.Important, Steel);
+		c.LinkedB = Storage("Shelf", C(5, 9), StoragePriority.Important, Steel);
+		StorageGroup group = CurMap.storageGroups.NewGroup("siltest");
+		group.InitFrom(c.LinkedA);
+		StorageGroupUtility.SetStorageGroup(c.LinkedA, group);
+		StorageGroupUtility.SetStorageGroup(c.LinkedB, group);
+		Limits.Set(c.LinkedA, Steel, 3);
+		Pawn hauler = UseHaulers(1)[0];
+		Teleport(hauler, C(8, 13)); // on the ship floor: flies along
+		c.HaulerId = hauler.ThingID;
+		return c;
+	}
+
+	/// <summary>After landing with the engine at <paramref name="engine"/> on <paramref name="map"/>: limits are there and the colonist who flew along obeys them.</summary>
+	static IEnumerable<object> CheckLanded(TestContext t, ShipCargo c, Map map, IntVec3 engine)
+	{
+		IntVec3 offset = engine - C(9, 9);
+		Zone_Stockpile zone = (C(13, 12) + offset).GetZone(map) as Zone_Stockpile;
+		Building_Storage shelf = map.thingGrid.ThingAt<Building_Storage>(C(14, 7) + offset);
+		Building_Storage la = map.thingGrid.ThingAt<Building_Storage>(C(5, 7) + offset);
+		Building_Storage lb = map.thingGrid.ThingAt<Building_Storage>(C(5, 9) + offset);
+		t.Require(zone != null && shelf != null && la != null && lb != null, "test setup: ship contents not found at the landing spot");
+		t.Info($"stockpile #{c.ZoneId} landed as #{zone.ID}");
+		t.ExpectEq(6, Limits.Get(zone, Steel), "stockpile limit after landing");
+		t.ExpectEq(4, Limits.Get(shelf, Steel), "shelf limit after landing");
+		t.ExpectEq(3, Limits.Get(la, Steel), "linked shelf A limit after landing");
+		t.ExpectEq(3, Limits.Get(lb, Steel), "linked shelf B limit after landing");
+
+		Pawn hauler = map.mapPawns.FreeColonistsSpawned.FirstOrDefault(p => p.ThingID == c.HaulerId);
+		t.Require(hauler != null, "test setup: the colonist who flew along is not on the landing map");
+
+		Map homeMap = CurMap;
+		CellRect homeRect = Rect;
+		var homeHaulers = Haulers.ToList();
+		try
+		{
+			BindTo(map, C(0, 0) + offset);
+			Haulers.Clear();
+			Haulers.Add(hauler);
+			Spawn(Steel, 30, C(30, 37));
+			yield return Wait.Settle(() => Count(zone, Steel) * 10000 + Count(shelf, Steel) * 100 + Count(la, Steel) + Count(lb, Steel));
+			t.ExpectEq(6, Count(zone, Steel), "steel hauled into the landed stockpile");
+			t.ExpectEq(4, Count(shelf, Steel), "steel hauled onto the landed shelf");
+			t.ExpectEq(3, Count(la, Steel) + Count(lb, Steel), "steel hauled onto the landed linked shelves");
+		}
+		finally
+		{
+			CurMap = homeMap;
+			Rect = homeRect;
+			Haulers.Clear();
+			Haulers.AddRange(homeHaulers);
+		}
+	}
+
+	[SilTest("compat.gravship_to_other_map_keeps_limits", About = "Takeoff deletes the stockpiles; landing on ANOTHER map recreates them with the same ID. Limits of stockpiles, shelves and linked shelves must come along.")]
+	static IEnumerable<object> G4(TestContext t)
+	{
+		Building_GravEngine engine = BuildShip(t);
+		ShipCargo cargo = LoadShip(t);
+		var flight = new Flight();
+		foreach (object o in TakeOff(t, engine, flight, cargo.Shelf, cargo.LinkedA, cargo.LinkedB)) yield return o;
+
+		Map home = CurMap;
+		PlanetTile tile = TileFinder.RandomSettlementTileFor(Faction.OfPlayer, false, null);
+		Settlement settlement = SettleUtility.AddNewHome(tile, Faction.OfPlayer);
+		Map other = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(100, 1, 100), null, null, false);
+		Current.Game.CurrentMap = home;
+		t.Require(other != null && other != home, "test setup: no second map");
+		t.Info($"second map {other.Size.x}x{other.Size.z} at tile {tile}");
+		try
+		{
+			IntVec3 engineCell = other.Center;
+			foreach (object o in Land(flight.Ship, other, engineCell)) yield return o;
+			foreach (object o in CheckLanded(t, cargo, other, engineCell)) yield return o;
+		}
+		finally
+		{
+			Current.Game.CurrentMap = home;
+			if (Find.Maps.Contains(other)) Current.Game.DeinitAndRemoveMap(other, false);
+			if (settlement != null && !settlement.Destroyed) settlement.Destroy();
+		}
+	}
+
+	[SilTest("compat.gravship_save_midflight_keeps_limits", About = "Save and load while the ship is in the air (stockpiles exist only inside the ship), then land.")]
+	static IEnumerable<object> G5(TestContext t)
+	{
+		Building_GravEngine engine = BuildShip(t);
+		ShipCargo cargo = LoadShip(t);
+		var flight = new Flight();
+		foreach (object o in TakeOff(t, engine, flight, cargo.Shelf, cargo.LinkedA, cargo.LinkedB)) yield return o;
+
+		// A real flight is a Gravship world object travelling on the planet; that's what gets saved.
+		// Destination must be a different, far tile: if it equals the current tile the ship "arrives" at once and
+		// the game opens the interactive landing screen (waits for a click forever).
+		PlanetTile destination = TileFinder.RandomSettlementTileFor(Faction.OfPlayer, false, null);
+		flight.Ship.Tile = CurMap.Tile;
+		HarmonyLib.AccessTools.Field(typeof(Gravship), "initialTile")?.SetValue(flight.Ship, CurMap.Tile);
+		HarmonyLib.AccessTools.Field(typeof(Gravship), "destinationTile")?.SetValue(flight.Ship, destination);
+		if (!Find.WorldObjects.Contains(flight.Ship)) Find.WorldObjects.Add(flight.Ship);
+		Game old = Current.Game;
+		GameDataSaveLoader.SaveGame("siltest_midflight");
+		yield return Wait.Frames(5);
+		GameDataSaveLoader.LoadGame("siltest_midflight");
+		yield return Wait.NewGame(old);
+		Bind();
+		t.Info("saved and loaded while in flight");
+
+		Gravship ship = Find.WorldObjects.AllWorldObjects.OfType<Gravship>().FirstOrDefault() ?? Current.Game.Gravship;
+		t.Require(ship != null, "test setup: no gravship in flight after loading");
+		t.Info($"gravship in flight after load: {ship.Things.Count()} things");
+		IntVec3 engineCell = C(9, 9) + ShipOffset;
+		foreach (object o in Land(ship, CurMap, engineCell)) yield return o;
+		if (Find.WorldObjects.Contains(ship)) Find.WorldObjects.Remove(ship);
+		foreach (object o in CheckLanded(t, cargo, CurMap, engineCell)) yield return o;
 	}
 
 	// ------------------------------------------------------------------ Adaptive Storage

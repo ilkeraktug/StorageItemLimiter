@@ -45,6 +45,7 @@ public static class TestRunner
 	public static bool Enabled => GenCommandLine.CommandLineArgPassed("siltest") || GenCommandLine.TryGetCommandLineArg("siltest", out _);
 
 	public static float SpeedMultiplier = 60f;
+	public const int CaseTimeoutSeconds = 180;
 
 	private enum Phase { WaitingForMap, Running, Finished, Quitting }
 
@@ -118,6 +119,9 @@ public static class TestRunner
 					Arena.KeepGameRunning();
 					// Only waits that span a game reload (no ticks happen meanwhile) are driven from frames.
 					if (currentWait is Wait.UpdateOnly) Step();
+					// Watchdog: a game stuck in a modal state (e.g. a landing screen waiting for a click) stops ticking.
+					else if (routine != null && caseTimer != null && caseTimer.Elapsed.TotalSeconds > CaseTimeoutSeconds)
+						EndCase(new Exception($"test ran longer than {CaseTimeoutSeconds}s real time (game stuck or paused? waiting for: {currentWait?.Describe ?? "-"})"));
 					break;
 				case Phase.Finished:
 					if (GenCommandLine.CommandLineArgPassed("siltestkeepopen")) return;

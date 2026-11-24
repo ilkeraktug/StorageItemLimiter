@@ -415,11 +415,11 @@ public static class StorageSettingsHelper
         }
         if(StorageLimitTracker.ThingLimitsByZone.ContainsKey(targetObject.ID))
         {
-            StorageLimitTracker.ThingLimitsByZone[targetObject.ID] = StorageLimitTracker.ThingLimitsByZone[sourceObject.ID];
+            StorageLimitTracker.ThingLimitsByZone[targetObject.ID] = StorageLimitTracker.ThingLimitsByZone[sourceObject.ID].Copy();
         }
         else
         {
-            StorageLimitTracker.ThingLimitsByZone.Add(targetObject.ID, StorageLimitTracker.ThingLimitsByZone[sourceObject.ID]);
+            StorageLimitTracker.ThingLimitsByZone.Add(targetObject.ID, StorageLimitTracker.ThingLimitsByZone[sourceObject.ID].Copy());
         }
     }
     
@@ -447,11 +447,11 @@ public static class StorageSettingsHelper
         
         if(StorageLimitTracker.ThingLimitsByStorage.ContainsKey(targetObject))
         {
-            StorageLimitTracker.ThingLimitsByStorage[targetObject] = StorageLimitTracker.ThingLimitsByStorage[sourceObject];
+            StorageLimitTracker.ThingLimitsByStorage[targetObject] = StorageLimitTracker.ThingLimitsByStorage[sourceObject].Copy();
         }
         else
         {
-            StorageLimitTracker.ThingLimitsByStorage.Add(targetObject, StorageLimitTracker.ThingLimitsByStorage[sourceObject]);
+            StorageLimitTracker.ThingLimitsByStorage.Add(targetObject, StorageLimitTracker.ThingLimitsByStorage[sourceObject].Copy());
         }
     }
 
