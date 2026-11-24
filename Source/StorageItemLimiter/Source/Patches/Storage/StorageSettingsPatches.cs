@@ -40,23 +40,4 @@ public static class StorageSettingsPatches_PasteInto_Patches
 	}
 }
 
-[HarmonyPatch(typeof(StorageSettingsClipboard), "CopyPasteGizmosFor")]
-public static class StorageSettingsPatches_CopyPasteGizmosFor_Patches
-{
-	public static void Postfix(ref IEnumerable<Gizmo> __result, StorageSettings s)
-	{
-		Command_Toggle command_Toggle = new Command_Toggle();
-		command_Toggle.defaultLabel = "setShouldCopyLimitSettings".Translate();
-		command_Toggle.defaultDesc = "setShouldCopyLimitSettingsDesc".Translate();
-		command_Toggle.hotKey = KeyBindingDefOf.Command_ItemForbid;
-		command_Toggle.icon = (Texture) ContentFinder<Texture2D>.Get("UI/Commands/CopySettings");;
-		command_Toggle.isActive = () => StorageSettingsHelper.GetShouldCopyLimitSettings(s);
-		command_Toggle.toggleAction = delegate
-		{
-			SoundDefOf.Tick_High.PlayOneShotOnCamera();
-			StorageSettingsHelper.ToggleShouldCopyLimitSettings(s);
-		};
-
-		__result = __result.AddItem(command_Toggle);
-	}
-}
+// The "copy limits with copy/paste" switch lives in the Limits tab now (was a gizmo next to Copy/Paste).

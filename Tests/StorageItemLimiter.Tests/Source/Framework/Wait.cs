@@ -30,6 +30,17 @@ public abstract class Wait
 	/// <summary>Waits that must be polled per rendered frame because no game ticks happen meanwhile (loading).</summary>
 	public abstract class UpdateOnly : Wait { }
 
+	/// <summary>Wait for <paramref name="n"/> rendered frames (UI tests: the game must actually draw).</summary>
+	public static Wait DrawnFrames(int n) => new DrawnFrameWait(n);
+
+	private class DrawnFrameWait : UpdateOnly
+	{
+		private int left;
+		public DrawnFrameWait(int n) { left = n; }
+		public override string Describe => $"{left} drawn frames";
+		public override bool IsDone(TestContext t) => --left <= 0;
+	}
+
 	private static int Now => Find.TickManager?.TicksGame ?? 0;
 
 	private class FrameWait : Wait

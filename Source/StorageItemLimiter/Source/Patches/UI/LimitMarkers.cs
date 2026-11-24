@@ -16,6 +16,13 @@ namespace StorageItemLimiterMod.Source.Patches.UI;
 public static class LimitTextures
 {
 	public static readonly Texture2D Overlay = ContentFinder<Texture2D>.Get("UI/StorageItemLimiter/LimitsOverlay", false) ?? BaseContent.BadTex;
+	public static readonly Texture2D Gizmo = ContentFinder<Texture2D>.Get("UI/StorageItemLimiter/LimitsGizmo", false) ?? BaseContent.BadTex;
+	public static readonly Texture2D[] Mouse =
+	{
+		ContentFinder<Texture2D>.Get("UI/StorageItemLimiter/MouseLeft", false) ?? BaseContent.BadTex,
+		ContentFinder<Texture2D>.Get("UI/StorageItemLimiter/MouseRight", false) ?? BaseContent.BadTex,
+		ContentFinder<Texture2D>.Get("UI/StorageItemLimiter/MouseMiddle", false) ?? BaseContent.BadTex,
+	};
 }
 
 /// <summary>"Show storage limits" toggle in the bottom-right overlay row, next to the game's own overlays.</summary>
@@ -33,10 +40,11 @@ public static class PlaySettings_LimitsOverlay_Patch
 	}
 }
 
+/// <summary>Drawn first (prefix), so colonist names, gizmos and windows drawn afterwards cover the markers.</summary>
 [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceOnGUI_BeforeMainTabs))]
 public static class MapInterface_LimitMarkers_Patch
 {
-	public static void Postfix() => LimitMarkers.OnGUI();
+	public static void Prefix() => LimitMarkers.OnGUI();
 }
 
 /// <summary>
@@ -59,6 +67,7 @@ public static class LimitMarkers
 	}
 
 	private static readonly List<Marker> markers = new();
+	private static readonly List<Rect> drawnLabels = new();
 	private static int refreshedFrame = -9999;
 	private static Map refreshedMap;
 
@@ -78,6 +87,7 @@ public static class LimitMarkers
 
 		if (map != refreshedMap || Time.frameCount - refreshedFrame >= RefreshFrames) Refresh(map);
 
+		drawnLabels.Clear();
 		CellRect view = Find.CameraDriver.CurrentViewRect;
 		bool showText = Find.CameraDriver.CurrentZoom < CameraZoomRange.Furthest;
 		foreach (Marker m in markers)
@@ -158,6 +168,14 @@ public static class LimitMarkers
 
 			Vector2 corner = TopLeft(m.rect);
 			var back = new Rect(corner.x, corner.y - rows * lineHeight - 4f, width + 8f, rows * lineHeight + 4f);
+			// Storages next to each other: move this label up until it no longer covers an earlier one.
+			for (int guard = 0; guard < 20; guard++)
+			{
+				Rect hit = drawnLabels.FirstOrDefault(r => r.Overlaps(back));
+				if (hit.width <= 0f) break;
+				back.y = hit.y - back.height - 2f;
+			}
+			drawnLabels.Add(back);
 			Widgets.DrawBoxSolid(back, LabelBack);
 			for (int i = 0; i < rows; i++)
 			{

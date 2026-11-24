@@ -20,6 +20,7 @@ public class SilTestGameComponent : GameComponent
 	public SilTestGameComponent(Game game) { }
 	public override void GameComponentUpdate() => TestRunner.Update();
 	public override void GameComponentTick() => TestRunner.Tick();
+	public override void GameComponentOnGUI() => Arena.OnGui?.Invoke();
 }
 
 // ---------------------------------------------------------------- quiet, fast world (only patched when -siltest)

@@ -72,6 +72,10 @@ public static class Arena
 		if (CurMap != Find.CurrentMap) Bind();
 
 		foreach (var kv in defaultModSettings) kv.Key.SetValue(null, kv.Value);
+		KeepModWindows = false;
+		OnGui = null;
+		foreach (Window w in Find.WindowStack.Windows.ToList())
+			if (w.GetType().Namespace?.StartsWith("StorageItemLimiterMod") == true) Find.WindowStack.TryRemove(w, false);
 		Find.Selector.ClearSelection();
 
 		foreach (Pawn p in CurMap.mapPawns.FreeColonistsSpawned)
@@ -171,10 +175,17 @@ public static class Arena
 
 	// ------------------------------------------------------------------ keep the sim running
 
+	/// <summary>UI tests: keep the mod's own windows open so the game draws them (normally pausing windows are closed).</summary>
+	public static bool KeepModWindows;
+
+	/// <summary>UI tests: code to run in the game's GUI pass every frame (e.g. popups that only show on hover).</summary>
+	public static System.Action OnGui;
+
 	public static void KeepGameRunning()
 	{
 		if (Find.TickManager == null) return;
 		foreach (Window w in Find.WindowStack.Windows.ToList())
+			if (!(KeepModWindows && w.GetType().Namespace?.StartsWith("StorageItemLimiterMod") == true))
 			if (w.forcePause || w is Dialog_MessageBox || w is Dialog_NodeTree)
 				Find.WindowStack.TryRemove(w, false);
 		if (Find.TickManager.CurTimeSpeed != TimeSpeed.Ultrafast)

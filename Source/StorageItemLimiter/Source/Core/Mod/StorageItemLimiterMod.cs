@@ -25,7 +25,7 @@ namespace StorageItemLimiterMod.Source.Core.Mod
 
 		public override void DoSettingsWindowContents(Rect inRect)
 		{
-			int rowCount = 16;
+			int rowCount = 18;
 			Listing_Standard listing_Standard = new Listing_Standard();
 			Rect viewRect = new Rect(0f, 0f, inRect.width, rowCount * 26f);
 			viewRect.xMax *= 0.9f;
@@ -60,6 +60,7 @@ namespace StorageItemLimiterMod.Source.Core.Mod
 				
 				Find.WindowStack.Add(new FloatMenu(list));
 			}
+			listing_Standard.CheckboxLabeled("bShowMouseHintLabel".Translate(), ref StorageItemLimiterModSettings.bShowMouseHint, "bShowMouseHintTooltip".Translate());
 			
 			listing_Standard.Gap();
 			listing_Standard.Gap();
@@ -72,23 +73,9 @@ namespace StorageItemLimiterMod.Source.Core.Mod
 			listing_Standard.Label(StringHTMLHelper.GetBoldString("clearLimitSettingsHeadline".Translate()));
 			listing_Standard.GapLine();
 			
-			listing_Standard.CheckboxLabeled("bShowClearLimitSettingsButton".Translate(), ref StorageItemLimiterModSettings.bShowClearLimitSettingsButton, "bShowClearLimitSettingsButtonTooltip".Translate());
-			if (StorageItemLimiterModSettings.bShowClearLimitSettingsButton)
-			{
-				listing_Standard.CheckboxLabeled("bShowWarningWhenClearLimitSettingsClicked".Translate(), ref StorageItemLimiterModSettings.bShowWarningWhenClearLimitSettingsClicked, "bShowWarningWhenClearLimitSettingsClickedTooltip".Translate());
-			}
-			else
-			{
-				StorageItemLimiterModSettings.bShowWarningWhenClearLimitSettingsClicked = true;
-				Rect newRect = new Rect(0, listing_Standard.CurHeight, inRect.width * 0.9f, 21.0f);
-				if (Mouse.IsOver(newRect))
-				{
-					GUI.DrawTexture(newRect, (Texture)TexUI.HighlightTex);
-				}
+			// "Clear all" lives in the Limits tab; only the warning is optional.
+			listing_Standard.CheckboxLabeled("bShowWarningWhenClearLimitSettingsClicked".Translate(), ref StorageItemLimiterModSettings.bShowWarningWhenClearLimitSettingsClicked, "bShowWarningWhenClearLimitSettingsClickedTooltip".Translate());
 
-				listing_Standard.Label("bShowWarningWhenClearLimitSettingsClickedFalse".Translate());
-			}
-			
 			listing_Standard.Gap();
 			listing_Standard.Gap();
 			listing_Standard.Label(StringHTMLHelper.GetBoldString("storageBuildingsHeadline".Translate()));

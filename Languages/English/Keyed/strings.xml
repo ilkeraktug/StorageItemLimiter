@@ -58,4 +58,32 @@
 	<shouldKeepLimitSettingsWhenUnlinkedFalse>Keep limit settings (Hint : Share limit settings should be allowed)</shouldKeepLimitSettingsWhenUnlinkedFalse>
 	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>You should allow share limits settings.</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
 
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Limits</limitsTabLabel>
+	<limitsTabTitle>Limits ({0})</limitsTabTitle>
+	<limitsTabClearAll>Clear all</limitsTabClearAll>
+	<limitsTabCopyWithSettings>Copy limits with Copy/Paste settings</limitsTabCopyWithSettings>
+	<limitsTabEmpty>No limits yet.
+
+Use "Add limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
+	<limitsTabAdd>Add limits</limitsTabAdd>
+	<limitsTabEditTip>Click to change this limit</limitsTabEditTip>
+	<limitsTabRemoveTip>Remove the limit on {0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>Shared and counted together by {0} linked shelves</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Copied to all {0} linked shelves</limitsTabSharedSettings>
+	<addLimitsTitle>Add limits</addLimitsTitle>
+	<addLimitsHelp>Tick items or whole categories, type one number: every ticked item gets that limit.</addLimitsHelp>
+	<addLimitsLimit>Limit</addLimitsLimit>
+	<addLimitsEach>for each ticked item</addLimitsEach>
+	<addLimitsApply>Set {0} limits</addLimitsApply>
+	<addLimitsNothingPicked>Tick at least one item</addLimitsNothingPicked>
+	<limitsGizmoLabel>Limits</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Limits ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Open the Limits tab: see, change or add item limits for this storage.</limitsGizmoDesc>
+	<limitsInspectLine>Limits: </limitsInspectLine>
+	<rowTagTipUnlimited>No limit. Click to set one.</rowTagTipUnlimited>
+	<rowTagTip>Click to change the limit.</rowTagTip>
+	<mouseHint>{0}: set a limit</mouseHint>
+	<bShowMouseHintLabel>Show a mouse hint over items in the Storage tab</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>Hovering an item in a Storage tab shows which mouse button opens its limit window.</bShowMouseHintTooltip>
 </LanguageData>

@@ -94,6 +94,36 @@ public static class LimitSystemHelper
         LimitEngine.Notify_LimitChanged(storage as ISlotGroupParent);
     }
 
+    /// <summary>Sets the same limit on several items at once (the "Add limits" picker; "each", not a combined total).</summary>
+    public static void SetLimits(object storage, IEnumerable<ThingDef> defs, int limit)
+    {
+        if (storage == null || defs == null) return;
+        foreach (ThingDef def in defs)
+            if (def != null) SetLimit(storage, LimitKeys.Of(def), limit);
+    }
+
+    /// <summary>Removes one item's limit (the × in the Limits tab).</summary>
+    public static void RemoveLimit(object storage, ThingDef def)
+    {
+        if (storage != null && def != null) SetLimit(storage, LimitKeys.Of(def), int.MaxValue);
+    }
+
+    /// <summary>The storage's limits as (item, limit), sorted by item name; unknown items (mod removed) left out.</summary>
+    public static List<(ThingDef def, int limit)> LimitsOf(object storage)
+    {
+        var result = new List<(ThingDef, int)>();
+        Dictionary<string, int> table = TableOf(storage)?.m_DataHolder;
+        if (table == null) return result;
+        foreach (KeyValuePair<string, int> entry in table)
+        {
+            if (entry.Value == int.MaxValue) continue;
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.Key);
+            if (def != null) result.Add((def, entry.Value));
+        }
+        result.Sort((a, b) => string.Compare(a.Item1.label, b.Item1.label, System.StringComparison.OrdinalIgnoreCase));
+        return result;
+    }
+
     /// <summary>The "Clear limit settings" button: a linked shelf that shares limits clears its whole group.</summary>
     public static void RemoveLimitSettings(object __instance)
     {

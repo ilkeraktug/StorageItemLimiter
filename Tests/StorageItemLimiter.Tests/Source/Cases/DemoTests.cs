@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using StorageItemLimiterTests.Framework;
 using Verse;
@@ -60,8 +61,27 @@ public static class DemoTests
 		Limits.Set(overLimit, silver, 50);
 
 		Find.Selector.ClearSelection();
-		Find.Selector.Select(limited, false, false);
+		Find.Selector.Select(shelf, false, false);
+		RimWorld.InspectPaneUtility.OpenTab(typeof(StorageItemLimiterMod.Source.UI.ITab_Limits));
 		Find.CameraDriver.JumpToCurrentMapLoc(C(18, 18));
-		t.Info("scene ready: limited stockpile, shelf, linked shelves, over-limit stockpile, overflow; 3 haulers");
+		t.Info("scene ready: limited stockpile, shelf (Limits tab open), linked shelves, over-limit stockpile, overflow; 3 haulers");
+	}
+
+	[SilTest("demo.add_limits_window", PassesWithoutMod = true, About = "The storage scene with the 'Add limits' picker open on the stockpile.")]
+	static IEnumerable<object> Picker(TestContext t)
+	{
+		foreach (object o in Scene(t)) yield return o;
+		Zone_Stockpile zone = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().First(z => z.label == "Limited stockpile");
+		Find.Selector.ClearSelection();
+		Find.Selector.Select(zone, false, false);
+		Find.WindowStack.Add(new StorageItemLimiterMod.Source.UI.AddLimitsWindow(zone));
+	}
+
+	[SilTest("demo.storage_tab", PassesWithoutMod = true, About = "The storage scene with the shelf's Storage tab open (limit tags on item rows).")]
+	static IEnumerable<object> StorageTab(TestContext t)
+	{
+		foreach (object o in Scene(t)) yield return o;
+		RimWorld.InspectPaneUtility.OpenTab(typeof(ITab_Storage));
+		StorageItemLimiterTests.Framework.Arena.OnGui = StorageItemLimiterMod.Source.Patches.UI.MouseHint.Show;
 	}
 }

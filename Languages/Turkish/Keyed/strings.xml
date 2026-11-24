@@ -58,4 +58,32 @@
 	<shouldKeepLimitSettingsWhenUnlinkedFalse>Bağlantı koparıldığında limit ayarlarını sakla (İpucu : Öncelikle limit ayarlarını paylaşmaya izin ver)</shouldKeepLimitSettingsWhenUnlinkedFalse>
 	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>Öncelikle limit ayarlarını paylaşmaya izin ver</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
 
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Limitler</limitsTabLabel>
+	<limitsTabTitle>Limitler ({0})</limitsTabTitle>
+	<limitsTabClearAll>Hepsini temizle</limitsTabClearAll>
+	<limitsTabCopyWithSettings>Kopyala/Yapıştır ile limitleri de kopyala</limitsTabCopyWithSettings>
+	<limitsTabEmpty>Henüz limit yok.
+
+Aşağıdaki "Limit ekle" düğmesini kullanın ya da Depo sekmesinde bir eşyada {0} yapın.</limitsTabEmpty>
+	<limitsTabAdd>Limit ekle</limitsTabAdd>
+	<limitsTabEditTip>Bu limiti değiştirmek için tıklayın</limitsTabEditTip>
+	<limitsTabRemoveTip>{0} limitini kaldır</limitsTabRemoveTip>
+	<limitsTabSharedCounted>{0} bağlı raf tarafından paylaşılır ve birlikte sayılır</limitsTabSharedCounted>
+	<limitsTabSharedSettings>{0} bağlı rafın hepsine kopyalanır</limitsTabSharedSettings>
+	<addLimitsTitle>Limit ekle</addLimitsTitle>
+	<addLimitsHelp>Eşyaları ya da tüm kategorileri işaretleyin, bir sayı yazın: işaretli her eşya bu limiti alır.</addLimitsHelp>
+	<addLimitsLimit>Limit</addLimitsLimit>
+	<addLimitsEach>işaretli her eşya için</addLimitsEach>
+	<addLimitsApply>{0} limit belirle</addLimitsApply>
+	<addLimitsNothingPicked>En az bir eşya işaretleyin</addLimitsNothingPicked>
+	<limitsGizmoLabel>Limitler</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Limitler ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Limitler sekmesini açar: bu deponun eşya limitlerini görün, değiştirin ya da ekleyin.</limitsGizmoDesc>
+	<limitsInspectLine>Limitler: </limitsInspectLine>
+	<rowTagTipUnlimited>Limit yok. Belirlemek için tıklayın.</rowTagTipUnlimited>
+	<rowTagTip>Limiti değiştirmek için tıklayın.</rowTagTip>
+	<mouseHint>{0}: limit belirle</mouseHint>
+	<bShowMouseHintLabel>Depo sekmesinde eşyaların üstünde fare ipucu göster</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>Depo sekmesinde bir eşyanın üstüne gelince limit penceresini hangi fare tuşunun açtığını gösterir.</bShowMouseHintTooltip>
 </LanguageData>
