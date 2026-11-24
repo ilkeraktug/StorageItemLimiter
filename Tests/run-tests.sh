@@ -38,7 +38,7 @@ while [ $# -gt 0 ]; do
 done
 
 echo "== build"
-dotnet build -c Release -v q -nologo "$ROOT/Source/StorageItemLimiter_17/StorageItemLimiterMod" | grep -E "error|Warn|Build succeeded" || exit 1
+"$ROOT/build.sh" 1.6 1.7 || exit 1   # both versions must compile; tests run on 1.7
 dotnet build -c Release -v q -nologo "$ROOT/Tests/StorageItemLimiter.Tests/Source" | grep -E "error|Warn|Build succeeded" || exit 1
 
 echo "== deploy"

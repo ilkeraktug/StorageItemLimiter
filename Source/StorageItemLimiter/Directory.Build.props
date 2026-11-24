@@ -1,0 +1,7 @@
+<Project>
+    <!-- Which RimWorld version to build. Set before the SDK loads so restore/obj files don't clash between versions. -->
+    <PropertyGroup>
+        <GameVersion Condition="'$(GameVersion)' == ''">1.7</GameVersion>
+        <BaseIntermediateOutputPath>obj\$(GameVersion)\</BaseIntermediateOutputPath>
+    </PropertyGroup>
+</Project>
