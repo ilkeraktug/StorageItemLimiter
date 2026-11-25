@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using StorageItemLimiterMod.Source.Core.Mod;
@@ -29,7 +30,11 @@ public static class StorageGroupUtility_SetStorageGroup_Patches
 		foreach (IStorageGroupMember other in newGroup.members)
 		{
 			if (other == member || other is not Building_Storage source) continue;
+			int own = LinkedLimits.CountOf(joining);
+			bool differs = own > 0 && !LinkedLimits.SameTable(source, joining);
 			LinkedLimits.CopyTable(source, joining);
+			if (differs && LinkedLimits.ShouldTell(joining))
+				LinkedLimits.Tell("linkReplacedLimits".Translate(joining.LabelCap, own, LinkedLimits.CountOf(joining)), joining);
 			return;
 		}
 		// First member of a new group: the group starts with this shelf's limits.
@@ -59,8 +64,11 @@ public static class StorageGroup_RemoveMember_Patches
 		if (StorageItemLimiterModSettings.bShouldKeepLimitSettingsWhenUnlinked) return;
 		if (member is not Building_Storage storage || !storage.Spawned || Building_Storage_SpawnSetup_Patch.InProgress) return;
 		if (Gravship_TransferZones_Patch.InProgress || Gravship_CopyStorageGroups_Patch.InProgress) return;
+		int had = LinkedLimits.CountOf(storage);
 		StorageLimitTracker.ThingLimitsByStorage.Remove(storage);
 		LimitEngine.Invalidate();
+		if (had > 0 && LinkedLimits.ShouldTell(storage))
+			LinkedLimits.Tell("unlinkDroppedLimits".Translate(storage.LabelCap, had), storage);
 	}
 
 	public static void Finalizer() => depth--;
@@ -93,6 +101,36 @@ public static class LinkedLimits
 	/// "share limit settings when linked" is on.</summary>
 	public static bool Shared =>
 		StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage || StorageItemLimiterModSettings.bShouldShareLimitSettingsWhenLinked;
+
+	public static int CountOf(Building_Storage storage) =>
+		StorageLimitTracker.ThingLimitsByStorage.TryGetValue(storage, out StorageLimitDictionary t) && t?.m_DataHolder != null
+			? t.m_DataHolder.Count(e => e.Value != int.MaxValue)
+			: 0;
+
+	public static bool SameTable(Building_Storage a, Building_Storage b)
+	{
+		StorageLimitTracker.ThingLimitsByStorage.TryGetValue(a, out StorageLimitDictionary ta);
+		StorageLimitTracker.ThingLimitsByStorage.TryGetValue(b, out StorageLimitDictionary tb);
+		var da = ta?.m_DataHolder?.Where(e => e.Value != int.MaxValue).ToDictionary(e => e.Key, e => e.Value) ?? new();
+		var db = tb?.m_DataHolder?.Where(e => e.Value != int.MaxValue).ToDictionary(e => e.Key, e => e.Value) ?? new();
+		return da.Count == db.Count && da.All(e => db.TryGetValue(e.Key, out int v) && v == e.Value);
+	}
+
+	private static int toldTick = -1;
+
+	/// <summary>Only for what the player does on a map in play (not loading, spawning, gravship moves), once per frame.</summary>
+	public static bool ShouldTell(Building_Storage storage)
+	{
+		if (Current.ProgramState != ProgramState.Playing || !storage.Spawned) return false;
+		if (Building_Storage_SpawnSetup_Patch.InProgress || Gravship_TransferZones_Patch.InProgress || Gravship_CopyStorageGroups_Patch.InProgress) return false;
+		int tick = UnityEngine.Time.frameCount;
+		if (tick == toldTick) return false;
+		toldTick = tick;
+		return true;
+	}
+
+	public static void Tell(string text, Building_Storage storage) =>
+		Messages.Message(text, storage, MessageTypeDefOf.NeutralEvent, false);
 
 	public static void CopyTable(Building_Storage source, Building_Storage target)
 	{

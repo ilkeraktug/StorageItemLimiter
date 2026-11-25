@@ -22,8 +22,6 @@
 	<limitsOverlayMore>+{0} daha</limitsOverlayMore>
 
 	<!-- Storage Gizmos -->
-	<setShouldCopyLimitSettings>Limit Kopyalamaya İzin Ver</setShouldCopyLimitSettings>
-	<setShouldCopyLimitSettingsDesc>İzin verildiğinde, limit ayarları da kopyalanır</setShouldCopyLimitSettingsDesc>
 
 	<!-- Settings -->
 	<!-- Headlines -->
@@ -62,21 +60,16 @@
 	<limitsTabLabel>Limitler</limitsTabLabel>
 	<limitsTabTitle>Limitler ({0})</limitsTabTitle>
 	<limitsTabClearAll>Hepsini temizle</limitsTabClearAll>
-	<limitsTabCopyWithSettings>Kopyala/Yapıştır ile limitleri de kopyala</limitsTabCopyWithSettings>
 	<limitsTabEmpty>Henüz limit yok.
 
-Aşağıdaki "Limit ekle" düğmesini kullanın ya da Depo sekmesinde bir eşyada {0} yapın.</limitsTabEmpty>
-	<limitsTabAdd>Limit ekle</limitsTabAdd>
+Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eşyada {0} yapın.</limitsTabEmpty>
+	<limitsTabAdd>Limit belirle</limitsTabAdd>
 	<limitsTabEditTip>Bu limiti değiştirmek için tıklayın</limitsTabEditTip>
 	<limitsTabRemoveTip>{0} limitini kaldır</limitsTabRemoveTip>
-	<limitsTabSharedCounted>{0} bağlı raf tarafından paylaşılır ve birlikte sayılır</limitsTabSharedCounted>
-	<limitsTabSharedSettings>{0} bağlı rafın hepsine kopyalanır</limitsTabSharedSettings>
-	<addLimitsTitle>Limit ekle</addLimitsTitle>
-	<addLimitsHelp>Eşyaları ya da tüm kategorileri işaretleyin, bir sayı yazın: işaretli her eşya bu limiti alır.</addLimitsHelp>
-	<addLimitsLimit>Limit</addLimitsLimit>
-	<addLimitsEach>işaretli her eşya için</addLimitsEach>
-	<addLimitsApply>{0} limit belirle</addLimitsApply>
-	<addLimitsNothingPicked>En az bir eşya işaretleyin</addLimitsNothingPicked>
+	<limitsTabSharedCounted>{0} bağlı raf paylaşır. Eşyalar hepsinde birlikte sayılır. Seçmek için tıklayın.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>{0} bağlı rafın hepsine kopyalanır. Her raf yalnızca kendi eşyalarını sayar. Seçmek için tıklayın.</limitsTabSharedSettings>
+	<addLimitsTitle>Limit belirle: {0}</addLimitsTitle>
+	<addLimitsHelp>Herhangi bir eşyanın yanına limit yazın. Aynı sayıyı vermek için eşyaları ya da tüm kategorileri işaretleyin. Boş kutu limitsiz demektir.</addLimitsHelp>
 	<limitsGizmoLabel>Limitler</limitsGizmoLabel>
 	<limitsGizmoLabelCount>Limitler ({0})</limitsGizmoLabelCount>
 	<limitsGizmoDesc>Limitler sekmesini açar: bu deponun eşya limitlerini görün, değiştirin ya da ekleyin.</limitsGizmoDesc>
@@ -86,4 +79,38 @@ Aşağıdaki "Limit ekle" düğmesini kullanın ya da Depo sekmesinde bir eşyad
 	<mouseHint>{0}: limit belirle</mouseHint>
 	<bShowMouseHintLabel>Depo sekmesinde eşyaların üstünde fare ipucu göster</bShowMouseHintLabel>
 	<bShowMouseHintTooltip>Depo sekmesinde bir eşyanın üstüne gelince limit penceresini hangi fare tuşunun açtığını gösterir.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>Bağlı rafların limitleri her zaman aynıdır. Bağlı gruba katılan raf grubun limitlerini alır; kendi limitleri değiştirilir.</limitsTabSharedTip>
+	<limitsTabThisShelf>(bu raf)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}: {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Diğer</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Yalnızca izin verilenler</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>Yalnızca limitliler</addLimitsOnlyLimited>
+	<addLimitsColItem>Eşya</addLimitsColItem>
+	<addLimitsColStored>Depoda / şimdiki limit</addLimitsColStored>
+	<addLimitsColLimit>Limit</addLimitsColLimit>
+	<addLimitsNothingFound>Eşleşen eşya yok.</addLimitsNothingFound>
+	<addLimitsHeaderCount>{1} eşyadan {0} limitli</addLimitsHeaderCount>
+	<addLimitsNotAllowed>(burada izinli değil)</addLimitsNotAllowed>
+	<addLimitsNotAllowedTip>Bu depo şu an bu eşyayı kabul etmiyor. Limit kaydederken izin verilip verilmeyeceği sorulur.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>Bu deponun tutacağı en fazla miktar. Boş = limit yok.</addLimitsFieldTip>
+	<addLimitsSetTicked>İşaretli {0} eşyanın hepsine</addLimitsSetTicked>
+	<addLimitsApplyTicked>Doldur</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Bu sayıyı işaretli her eşyanın kutusuna yazar. Kaydedene kadar hiçbir şey değişmez.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Önce birkaç eşya işaretleyin</addLimitsNothingTicked>
+	<addLimitsNoChanges>Kapat</addLimitsNoChanges>
+	<addLimitsSave>Değişiklikleri kaydet ({0})</addLimitsSave>
+	<addLimitsAllowAsk>{1} şu an bu eşyalara izin vermiyor:
+
+{0}
+
+Limit işe yarasın diye onlara da izin verilsin mi?</addLimitsAllowAsk>
+	<addLimitsAllowYes>İzin ver ve limitle</addLimitsAllowYes>
+	<addLimitsAllowNo>Yalnızca limiti belirle</addLimitsAllowNo>
+	<copyLimitsGizmoLabel>Limitleri kopyala</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>Açıkken Ayarları kopyala/yapıştır bu deponun eşya limitlerini de kopyalar.</copyLimitsGizmoDesc>
+	<limitsOverlaySummaryOk>{0} limit, hepsi tamam</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} limit, {1} tanesi aşıldı</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Limitler sekmesini açmak için tıklayın.</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} artık bağlı grubunun limitlerini kullanıyor ({2}). Kendi {1} limiti değiştirildi.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0} bağlantısı kaldırıldı ve {1} limiti silindi. Saklamak için mod ayarlarında "Bağlantı koparıldığında limit ayarlarını sakla" seçeneğini açın.</unlinkDroppedLimits>
 </LanguageData>

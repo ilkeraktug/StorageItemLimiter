@@ -87,7 +87,8 @@ public static class LimitEngine
 		return count;
 	}
 
-	private static int StoredCountOwnCells(ISlotGroupParent storage, ThingDef def)
+	/// <summary>Items of <paramref name="def"/> on this storage's own cells only (one shelf of a linked group).</summary>
+	public static int StoredCountOwnCells(ISlotGroupParent storage, ThingDef def)
 	{
 		Map map = storage.Map;
 		SlotGroup group = storage.GetSlotGroup();

@@ -22,8 +22,6 @@
 	<limitsOverlayMore>+{0} more</limitsOverlayMore>
 
 	<!-- Storage Gizmos -->
-	<setShouldCopyLimitSettings>Allow Copying Limit Settings</setShouldCopyLimitSettings>
-	<setShouldCopyLimitSettingsDesc>When disabled, limit settings will not be copied</setShouldCopyLimitSettingsDesc>
 
 	<!-- Settings -->
 	<!-- Headlines -->
@@ -62,21 +60,16 @@
 	<limitsTabLabel>Limits</limitsTabLabel>
 	<limitsTabTitle>Limits ({0})</limitsTabTitle>
 	<limitsTabClearAll>Clear all</limitsTabClearAll>
-	<limitsTabCopyWithSettings>Copy limits with Copy/Paste settings</limitsTabCopyWithSettings>
 	<limitsTabEmpty>No limits yet.
 
-Use "Add limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
-	<limitsTabAdd>Add limits</limitsTabAdd>
+Use "Set limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
+	<limitsTabAdd>Set limits</limitsTabAdd>
 	<limitsTabEditTip>Click to change this limit</limitsTabEditTip>
 	<limitsTabRemoveTip>Remove the limit on {0}</limitsTabRemoveTip>
-	<limitsTabSharedCounted>Shared and counted together by {0} linked shelves</limitsTabSharedCounted>
-	<limitsTabSharedSettings>Copied to all {0} linked shelves</limitsTabSharedSettings>
-	<addLimitsTitle>Add limits</addLimitsTitle>
-	<addLimitsHelp>Tick items or whole categories, type one number: every ticked item gets that limit.</addLimitsHelp>
-	<addLimitsLimit>Limit</addLimitsLimit>
-	<addLimitsEach>for each ticked item</addLimitsEach>
-	<addLimitsApply>Set {0} limits</addLimitsApply>
-	<addLimitsNothingPicked>Tick at least one item</addLimitsNothingPicked>
+	<limitsTabSharedCounted>Shared by {0} linked shelves. Items are counted across all of them. Click to select them.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Copied to all {0} linked shelves. Each shelf counts only its own items. Click to select them.</limitsTabSharedSettings>
+	<addLimitsTitle>Set limits: {0}</addLimitsTitle>
+	<addLimitsHelp>Type a limit next to any item. Tick items or whole categories to give them all the same number. An empty box means no limit.</addLimitsHelp>
 	<limitsGizmoLabel>Limits</limitsGizmoLabel>
 	<limitsGizmoLabelCount>Limits ({0})</limitsGizmoLabelCount>
 	<limitsGizmoDesc>Open the Limits tab: see, change or add item limits for this storage.</limitsGizmoDesc>
@@ -86,4 +79,38 @@ Use "Add limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
 	<mouseHint>{0}: set a limit</mouseHint>
 	<bShowMouseHintLabel>Show a mouse hint over items in the Storage tab</bShowMouseHintLabel>
 	<bShowMouseHintTooltip>Hovering an item in a Storage tab shows which mouse button opens its limit window.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>Linked shelves always have the same limits. A shelf that joins a linked group takes the group's limits; its own are replaced.</limitsTabSharedTip>
+	<limitsTabThisShelf>(this one)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}: {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Other</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Only allowed here</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>Only limited</addLimitsOnlyLimited>
+	<addLimitsColItem>Item</addLimitsColItem>
+	<addLimitsColStored>Stored / limit now</addLimitsColStored>
+	<addLimitsColLimit>Limit</addLimitsColLimit>
+	<addLimitsNothingFound>No items match.</addLimitsNothingFound>
+	<addLimitsHeaderCount>{0} of {1} limited</addLimitsHeaderCount>
+	<addLimitsNotAllowed>(not allowed here)</addLimitsNotAllowed>
+	<addLimitsNotAllowedTip>This storage doesn't accept this item right now. Saving a limit for it asks whether to allow it too.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>Maximum this storage keeps. Empty = no limit.</addLimitsFieldTip>
+	<addLimitsSetTicked>Set all {0} ticked to</addLimitsSetTicked>
+	<addLimitsApplyTicked>Fill in</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Puts this number in the box of every ticked item. Nothing changes until you save.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Tick some items first</addLimitsNothingTicked>
+	<addLimitsNoChanges>Close</addLimitsNoChanges>
+	<addLimitsSave>Save changes ({0})</addLimitsSave>
+	<addLimitsAllowAsk>{1} doesn't allow these items right now:
+
+{0}
+
+Allow them too, so the limit can be used?</addLimitsAllowAsk>
+	<addLimitsAllowYes>Allow and limit</addLimitsAllowYes>
+	<addLimitsAllowNo>Only set the limit</addLimitsAllowNo>
+	<copyLimitsGizmoLabel>Copy limits</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>When on, Copy/Paste settings also copies this storage's item limits.</copyLimitsGizmoDesc>
+	<limitsOverlaySummaryOk>{0} limits, all ok</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} limits, {1} over</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Click to open its Limits tab.</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} now uses its linked group's limits ({2}). Its own {1} limits were replaced.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0} was unlinked and its {1} limits were removed. Turn on "Keep limit settings when unlinked" in the mod settings to keep them.</unlinkDroppedLimits>
 </LanguageData>

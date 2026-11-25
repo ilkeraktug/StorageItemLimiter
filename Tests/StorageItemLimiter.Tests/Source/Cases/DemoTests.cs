@@ -82,6 +82,78 @@ public static class DemoTests
 	{
 		foreach (object o in Scene(t)) yield return o;
 		RimWorld.InspectPaneUtility.OpenTab(typeof(ITab_Storage));
-		StorageItemLimiterTests.Framework.Arena.OnGui = StorageItemLimiterMod.Source.Patches.UI.MouseHint.Show;
+	}
+
+	[SilTest("demo.screenshots", PassesWithoutMod = false, About = "The storage scene plus a stockpile with 24 limits; saves screenshots of the overlay, badges, Limits tabs and the Set limits window to SILTests/shots.")]
+	static IEnumerable<object> Shots(TestContext t)
+	{
+		foreach (object o in Scene(t)) yield return o;
+		ThingDef wood = ThingDefOf.WoodLog;
+
+		// A stockpile with 24 limits, 2 of them over.
+		var many = DefDatabase<ThingDef>.AllDefsListForReading
+			.Where(d => d.EverStorable(false) && d.category == ThingCategory.Item && d.FirstThingCategory != null && !d.IsCorpse && d != Steel && d != wood)
+			.OrderBy(d => d.defName).Take(22).ToList();
+		Zone_Stockpile big = Stockpile(R(4, 14, 6, 6), StoragePriority.Critical, many.Concat(new[] { Steel, wood }).ToArray());
+		big.label = "Big stockpile (24 limits)";
+		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bHaulExtraOut = false; // keep it over its limits for the pictures
+		Spawn(Steel, 75, C(4, 14));
+		Spawn(wood, 60, C(5, 14));
+		yield return Wait.Ticks(2);
+		StorageItemLimiterMod.Source.Helpers.LimitSystemHelper.SetLimits(big, many, 25);
+		Limits.Set(big, Steel, 50);
+		Limits.Set(big, wood, 30);
+		Find.TickManager.Pause();
+
+		string dir = System.IO.Path.Combine(TestRunner.OutputDir, "shots");
+		System.IO.Directory.CreateDirectory(dir);
+		KeepModWindows = true;
+		Find.CameraDriver.JumpToCurrentMapLoc(C(14, 20));
+
+		// 2. Overlay off, a storage selected: red "!" on over-limit storages only.
+		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bShowLimitsOverlay = false;
+		Building_Storage shelf = CurMap.listerBuildings.AllBuildingsColonistOfClass<Building_Storage>().First(b => b.Position == C(14, 26));
+		Find.Selector.Select(shelf, false, false);
+		foreach (object o in Shot(dir, "2_badges")) yield return o;
+
+		// 3. The big stockpile's Limits tab (grouped).
+		Find.Selector.ClearSelection();
+		Find.Selector.Select(big, false, false);
+		RimWorld.InspectPaneUtility.OpenTab(typeof(StorageItemLimiterMod.Source.UI.ITab_Limits));
+		foreach (object o in Shot(dir, "3_tab_grouped")) yield return o;
+
+		// 4. A linked shelf's Limits tab (strip).
+		Building_Storage linked = CurMap.listerBuildings.AllBuildingsColonistOfClass<Building_Storage>().First(b => b.Position == C(20, 26));
+		Find.Selector.ClearSelection();
+		Find.Selector.Select(linked, false, false);
+		RimWorld.InspectPaneUtility.OpenTab(typeof(StorageItemLimiterMod.Source.UI.ITab_Limits));
+		foreach (object o in Shot(dir, "4_tab_linked")) yield return o;
+
+		// 5. The Set limits window on the limited stockpile, a few boxes edited and rows ticked.
+		Zone_Stockpile zone = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().First(z => z.label == "Limited stockpile");
+		Find.Selector.ClearSelection();
+		Find.Selector.Select(zone, false, false);
+		var w = new StorageItemLimiterMod.Source.UI.AddLimitsWindow(zone) { forcePause = false };
+		w.Tick(ThingDefOf.ComponentIndustrial);
+		w.Tick(ThingDefOf.Plasteel);
+		w.SetText(ThingDefOf.ComponentIndustrial, "40");
+		Find.WindowStack.Add(w);
+		foreach (object o in Shot(dir, "5_set_limits")) yield return o;
+		w.Close(false);
+
+		// 1. Overlay on, nothing selected (taken last, so the big stockpile's label is there).
+		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bShowLimitsOverlay = true;
+		Find.Selector.ClearSelection();
+		foreach (object o in Shot(dir, "1_overlay")) yield return o;
+		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bShowLimitsOverlay = false;
+		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bHaulExtraOut = true;
+		t.Info("screenshots in " + dir);
+	}
+
+	static IEnumerable<object> Shot(string dir, string name)
+	{
+		yield return Wait.DrawnFrames(40);
+		UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, name + ".png"));
+		yield return Wait.DrawnFrames(5);
 	}
 }

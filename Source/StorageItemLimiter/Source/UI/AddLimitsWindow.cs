@@ -9,33 +9,143 @@ using Verse.Sound;
 namespace StorageItemLimiterMod.Source.UI;
 
 /// <summary>
-/// Pick several items (search, whole categories) and give them all the same limit in one go: "50 each".
-/// The tree is the game's own item filter, showing only what this storage allows.
+/// "Set limits": every item this storage can hold, grouped by category, each row with its own limit box.
+/// Tick rows (or whole categories) and "Set all ticked to N" fills their boxes in one go; "Save" applies every box
+/// that changed (an empty box removes the limit). Items the storage doesn't allow right now are listed greyed out;
+/// saving a limit on one asks whether to allow it too.
 /// </summary>
 public class AddLimitsWindow : Window
 {
-	private readonly ISlotGroupParent storage;
-	private readonly ThingFilter picked = new();
-	private readonly ThingFilterUI.UIState treeState = new();
-	private string text = "10";
+	private const float RowHeight = 26f;
+	private const float IndentWidth = 14f;
+	private const float FieldWidth = 64f;
+	private const float StatusWidth = 96f;
 
-	public override Vector2 InitialSize => new Vector2(380f, 620f);
+	private class Node
+	{
+		public ThingCategoryDef cat;
+		public readonly List<Node> children = new();
+		public readonly List<ThingDef> defs = new();
+		public readonly List<ThingDef> allDefs = new(); // this node and every node below it
+	}
+
+	private struct Row
+	{
+		public Node node;     // a category header, or
+		public ThingDef def;  // an item
+		public int depth;
+	}
+
+	private readonly ISlotGroupParent storage;
+	private readonly StorageSettings settings;
+	private readonly List<Node> roots = new();
+	private readonly HashSet<ThingCategoryDef> open = new();
+	private readonly HashSet<ThingDef> ticked = new();
+	private readonly Dictionary<ThingDef, string> original = new();
+	private readonly Dictionary<ThingDef, string> text = new();
+	private readonly QuickSearchWidget search = new();
+	private readonly List<Row> rows = new();
+	private bool onlyAllowed;
+	private bool onlyLimited;
+	private string bulkText = "";
+	private Vector2 scroll;
+	private bool rowsDirty = true;
+	private string lastSearch = "";
+
+	public override Vector2 InitialSize => new Vector2(580f, 720f);
 
 	public AddLimitsWindow(ISlotGroupParent storage)
 	{
 		this.storage = storage;
-		picked.SetDisallowAll();
+		settings = (storage as IStoreSettingsParent)?.GetStoreSettings();
 		doCloseX = true;
 		forcePause = true;
 		absorbInputAroundWindow = true;
-		closeOnClickedOutside = true;
+		closeOnClickedOutside = false;
 		closeOnAccept = false;
+		BuildTree();
 	}
 
-	/// <summary>Items the player ticked (and the storage allows).</summary>
-	public List<ThingDef> PickedDefs => picked.AllowedThingDefs.Where(d => Parent?.Allows(d) ?? true).ToList();
+	// ---------------------------------------------------------------- model
 
-	private ThingFilter Parent => (storage as IStoreSettingsParent)?.GetStoreSettings()?.filter;
+	private void BuildTree()
+	{
+		ThingFilter canHold = (storage as IStoreSettingsParent)?.GetParentStoreSettings()?.filter;
+		var seen = new HashSet<ThingDef>();
+		foreach (TreeNode_ThingCategory child in ThingCategoryNodeDatabase.RootNode.ChildCategoryNodes)
+		{
+			Node node = Build(child, canHold, seen);
+			if (node != null) roots.Add(node);
+		}
+		foreach (ThingDef def in seen)
+		{
+			int limit = LimitEngine.LimitOf(storage, def);
+			string s = limit == LimitEngine.Unlimited ? "" : limit.ToString();
+			original[def] = s;
+			text[def] = s;
+		}
+		// Start with the categories that already hold limits unfolded.
+		foreach (Node root in roots) OpenLimited(root);
+	}
+
+	private static Node Build(TreeNode_ThingCategory tree, ThingFilter canHold, HashSet<ThingDef> seen)
+	{
+		var node = new Node { cat = tree.catDef };
+		foreach (TreeNode_ThingCategory child in tree.ChildCategoryNodes)
+		{
+			Node c = Build(child, canHold, seen);
+			if (c == null) continue;
+			node.children.Add(c);
+			node.allDefs.AddRange(c.allDefs);
+		}
+		foreach (ThingDef def in tree.catDef.childThingDefs.OrderBy(d => d.label))
+		{
+			if (!def.EverStorable(false) || (canHold != null && !canHold.Allows(def))) continue;
+			node.defs.Add(def);
+			node.allDefs.Add(def);
+			seen.Add(def);
+		}
+		return node.allDefs.Count == 0 ? null : node;
+	}
+
+	private bool OpenLimited(Node node)
+	{
+		bool any = node.defs.Any(d => original[d].Length > 0);
+		foreach (Node c in node.children) any |= OpenLimited(c);
+		if (any) open.Add(node.cat);
+		return any;
+	}
+
+	private bool Allowed(ThingDef def) => settings?.filter == null || settings.filter.Allows(def);
+
+	private bool Changed(ThingDef def) => text[def].Trim() != original[def];
+
+	private bool Shown(ThingDef def)
+	{
+		if (onlyAllowed && !Allowed(def)) return false;
+		if (onlyLimited && original[def].Length == 0 && text[def].Trim().Length == 0) return false;
+		return search.filter.Matches(def.label);
+	}
+
+	private void RebuildRows()
+	{
+		rows.Clear();
+		bool searching = search.filter.Active;
+		foreach (Node root in roots) AddRows(root, 0, searching);
+		rowsDirty = false;
+	}
+
+	private void AddRows(Node node, int depth, bool searching)
+	{
+		if (!node.allDefs.Any(Shown)) return;
+		rows.Add(new Row { node = node, depth = depth });
+		if (!searching && !open.Contains(node.cat)) return;
+		foreach (Node c in node.children) AddRows(c, depth + 1, searching);
+		foreach (ThingDef def in node.defs)
+			if (Shown(def)) rows.Add(new Row { def = def, depth = depth + 1 });
+	}
+
+	// ---------------------------------------------------------------- drawing
 
 	public override void DoWindowContents(Rect inRect)
 	{
@@ -43,44 +153,280 @@ public class AddLimitsWindow : Window
 		             (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
 		if (enter) Event.current.Use();
 
+		float y = inRect.y;
 		using (new TextBlock(GameFont.Medium))
-			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 32f), "addLimitsTitle".Translate());
+			Widgets.Label(new Rect(inRect.x, y, inRect.width - 30f, 34f), "addLimitsTitle".Translate(StorageName(storage)).Truncate(inRect.width - 30f));
+		y += 34f;
 		using (new TextBlock(GameFont.Tiny, ColoredText.SubtleGrayColor))
-			Widgets.Label(new Rect(inRect.x, inRect.y + 32f, inRect.width, 34f), "addLimitsHelp".Translate());
+			Widgets.Label(new Rect(inRect.x, y, inRect.width, 32f), "addLimitsHelp".Translate());
+		y += 36f;
 
-		const float bottomHeight = 74f;
-		Rect tree = new Rect(inRect.x, inRect.y + 68f, inRect.width, inRect.height - 68f - bottomHeight);
-		ThingFilterUI.DoThingFilterConfigWindow(tree, treeState, picked, Parent, 1, null, null, true, true);
+		// Search and filters.
+		search.OnGUI(new Rect(inRect.x, y, inRect.width * 0.38f, 26f), () => rowsDirty = true);
+		if (search.filter.Text != lastSearch) { lastSearch = search.filter.Text; rowsDirty = true; }
+		float fx = inRect.x + inRect.width * 0.38f + 12f;
+		float fw = (inRect.xMax - fx) / 2f;
+		if (TickLabeled(new Rect(fx, y, fw - 8f, 26f), "addLimitsOnlyAllowed".Translate(), ref onlyAllowed)) rowsDirty = true;
+		if (TickLabeled(new Rect(fx + fw, y, fw, 26f), "addLimitsOnlyLimited".Translate(), ref onlyLimited)) rowsDirty = true;
+		y += 32f;
 
-		Rect bottom = new Rect(inRect.x, inRect.yMax - bottomHeight + 6f, inRect.width, bottomHeight - 6f);
-		int count = PickedDefs.Count;
-		Rect label = new Rect(bottom.x, bottom.y, 70f, 30f);
-		Rect field = new Rect(label.xMax, bottom.y, 90f, 30f);
-		Rect each = new Rect(field.xMax + 6f, bottom.y, bottom.width - field.xMax - 6f, 30f);
+		// Column titles.
+		using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft, ColoredText.SubtleGrayColor))
+		{
+			float right = inRect.xMax - 16f;
+			Widgets.Label(new Rect(inRect.x + 52f, y, 200f, 18f), "addLimitsColItem".Translate());
+			Widgets.Label(new Rect(right - FieldWidth - StatusWidth - 8f, y, StatusWidth, 18f), "addLimitsColStored".Translate());
+			Widgets.Label(new Rect(right - FieldWidth, y, FieldWidth, 18f), "addLimitsColLimit".Translate());
+		}
+		y += 20f;
+
+		const float footer = 82f;
+		Rect list = new Rect(inRect.x, y, inRect.width, inRect.yMax - footer - y);
+		Widgets.DrawMenuSection(list);
+		if (rowsDirty) RebuildRows();
+		DrawList(list.ContractedBy(2f));
+
+		DrawFooter(new Rect(inRect.x, inRect.yMax - footer + 8f, inRect.width, footer - 8f), enter);
+	}
+
+	private void DrawList(Rect list)
+	{
+		var view = new Rect(0f, 0f, list.width - 16f, rows.Count * RowHeight);
+		Widgets.BeginScrollView(list, ref scroll, view);
+		int first = Mathf.Max(0, (int)(scroll.y / RowHeight));
+		int last = Mathf.Min(rows.Count - 1, (int)((scroll.y + list.height) / RowHeight) + 1);
+		for (int i = first; i <= last; i++)
+		{
+			var rect = new Rect(0f, i * RowHeight, view.width, RowHeight);
+			if (i % 2 == 1) Widgets.DrawLightHighlight(rect);
+			if (rows[i].node != null) DrawHeader(rect, rows[i]);
+			else DrawItem(rect, rows[i]);
+		}
+		if (rows.Count == 0)
+			using (new TextBlock(TextAnchor.MiddleCenter, ColoredText.SubtleGrayColor))
+				Widgets.Label(new Rect(0f, 0f, view.width, 60f), "addLimitsNothingFound".Translate());
+		Widgets.EndScrollView();
+	}
+
+	private void DrawHeader(Rect rect, Row row)
+	{
+		Node node = row.node;
+		float x = rect.x + row.depth * IndentWidth;
+		bool isOpen = search.filter.Active || open.Contains(node.cat);
+
+		Rect fold = new Rect(x, rect.y + 5f, 16f, 16f);
+		Rect labelRect = new Rect(x + 20f + 26f, rect.y, rect.width - (x + 46f) - 140f, rect.height);
+		Widgets.DrawHighlightIfMouseover(new Rect(x, rect.y, labelRect.xMax - x, rect.height));
+		GUI.DrawTexture(fold, isOpen ? TexButton.Collapse : TexButton.Reveal);
+		if (Widgets.ButtonInvisible(new Rect(x, rect.y, 20f, rect.height)) || Widgets.ButtonInvisible(labelRect))
+		{
+			if (!open.Remove(node.cat)) open.Add(node.cat);
+			rowsDirty = true;
+			(isOpen ? SoundDefOf.TabClose : SoundDefOf.TabOpen).PlayOneShotOnCamera();
+		}
+
+		// Tick / untick every shown item below.
+		List<ThingDef> shown = node.allDefs.Where(Shown).Distinct().ToList();
+		int tickedCount = shown.Count(ticked.Contains);
+		MultiCheckboxState state = tickedCount == 0 ? MultiCheckboxState.Off : tickedCount == shown.Count ? MultiCheckboxState.On : MultiCheckboxState.Partial;
+		if (Tick(new Rect(x + 22f, rect.y + 3f, 20f, 20f), state))
+		{
+			if (state == MultiCheckboxState.On) ticked.ExceptWith(shown);
+			else ticked.UnionWith(shown);
+		}
+
+		using (new TextBlock(TextAnchor.MiddleLeft))
+			Widgets.Label(labelRect, node.cat.LabelCap.ToString().Truncate(labelRect.width));
+		int limited = node.allDefs.Distinct().Count(d => original[d].Length > 0);
+		using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleRight, ColoredText.SubtleGrayColor))
+			Widgets.Label(new Rect(rect.xMax - 140f, rect.y, 136f, rect.height),
+				"addLimitsHeaderCount".Translate(limited, node.allDefs.Distinct().Count()));
+	}
+
+	private void DrawItem(Rect rect, Row row)
+	{
+		ThingDef def = row.def;
+		float x = rect.x + row.depth * IndentWidth;
+		bool allowed = Allowed(def);
+
+		Rect field = new Rect(rect.xMax - FieldWidth, rect.y + 2f, FieldWidth, rect.height - 4f);
+		Rect status = new Rect(field.x - StatusWidth - 8f, rect.y, StatusWidth, rect.height);
+		Rect check = new Rect(x + 22f, rect.y + 3f, 20f, 20f);
+		Rect icon = new Rect(check.xMax + 4f, rect.y + 2f, 22f, 22f);
+		Rect label = new Rect(icon.xMax + 4f, rect.y, status.x - icon.xMax - 8f, rect.height);
+
+		if (Tick(check, ticked.Contains(def) ? MultiCheckboxState.On : MultiCheckboxState.Off))
+			if (!ticked.Remove(def)) ticked.Add(def);
+
+		Widgets.DefIcon(icon, def);
+		string name = def.LabelCap;
+		if (!allowed) name += " " + "addLimitsNotAllowed".Translate();
+		using (new TextBlock(TextAnchor.MiddleLeft, allowed ? Color.white : ColoredText.SubtleGrayColor))
+			Widgets.Label(label, name.Truncate(label.width));
+		TooltipHandler.TipRegion(label, () => allowed ? def.LabelCap.ToString() : def.LabelCap + "\n\n" + "addLimitsNotAllowedTip".Translate().ToString(), def.GetHashCode());
+		if (Widgets.ButtonInvisible(label)) { if (!ticked.Remove(def)) ticked.Add(def); }
+
+		int stored = LimitEngine.StoredCount(storage, def);
+		using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft, ColoredText.SubtleGrayColor))
+			Widgets.Label(status, $"{stored} / {(original[def].Length == 0 ? "—" : original[def])}");
+
+		if (Changed(def)) Widgets.DrawBoxSolid(field.ExpandedBy(1f), new Color(0.9f, 0.75f, 0.2f, 0.45f));
+		string before = text[def];
+		string after = Widgets.TextField(field, before);
+		if (after != before && (after.Length == 0 || IsLimitText(after)))
+		{
+			text[def] = after;
+			if (onlyLimited) rowsDirty = true;
+		}
+		TooltipHandler.TipRegion(field, "addLimitsFieldTip".Translate());
+	}
+
+	private void DrawFooter(Rect rect, bool enter)
+	{
+		// "Set all ticked to [  ] Apply"
+		float y = rect.y;
 		using (new TextBlock(TextAnchor.MiddleLeft))
 		{
-			Widgets.Label(label, "addLimitsLimit".Translate());
-			text = Widgets.TextField(field, text);
-			using (new TextBlock(ColoredText.SubtleGrayColor))
-				Widgets.Label(each, "addLimitsEach".Translate());
+			string lbl = "addLimitsSetTicked".Translate(ticked.Count);
+			float w = Text.CalcSize(lbl).x + 6f;
+			Widgets.Label(new Rect(rect.x, y, w, 30f), lbl);
+			Rect bulk = new Rect(rect.x + w, y + 1f, FieldWidth, 28f);
+			string b = Widgets.TextField(bulk, bulkText);
+			if (b.Length == 0 || IsLimitText(b)) bulkText = b;
+			Rect apply = new Rect(bulk.xMax + 6f, y, 90f, 30f);
+			if (Widgets.ButtonText(apply, "addLimitsApplyTicked".Translate()))
+			{
+				if (ticked.Count == 0) Messages.Message("addLimitsNothingTicked".Translate(), MessageTypeDefOf.RejectInput, false);
+				else foreach (ThingDef def in ticked) text[def] = bulkText.Trim();
+				rowsDirty = true;
+			}
+			TooltipHandler.TipRegion(apply, "addLimitsApplyTickedTip".Translate());
 		}
 
-		Rect apply = new Rect(bottom.x, bottom.y + 36f, bottom.width, 32f);
-		string applyLabel = count == 0 ? "addLimitsNothingPicked".Translate() : "addLimitsApply".Translate(count);
-		if (!Widgets.ButtonText(apply, applyLabel) && !enter) return;
+		y += 40f;
+		int changes = text.Keys.Count(Changed);
+		Rect save = new Rect(rect.xMax - 180f, y, 180f, 34f);
+		Rect cancel = new Rect(save.x - 126f, y, 120f, 34f);
+		if (Widgets.ButtonText(cancel, "CancelButton".Translate())) Close();
+		string saveLabel = changes == 0 ? "addLimitsNoChanges".Translate() : "addLimitsSave".Translate(changes);
+		if (Widgets.ButtonText(save, saveLabel) || enter) Save();
+	}
 
-		if (count == 0)
+	// ---------------------------------------------------------------- tick boxes
+	// Plain boxes with a tick (no red cross): ticking picks rows to fill in, it doesn't allow or forbid anything.
+
+	private static readonly Texture2D TickTex = ContentFinder<Texture2D>.Get("UI/Widgets/CheckOn");
+	private static readonly Texture2D PartialTex = ContentFinder<Texture2D>.Get("UI/Widgets/CheckPartial");
+
+	/// <summary>Draws a tick box; true when clicked.</summary>
+	private static bool Tick(Rect rect, MultiCheckboxState state)
+	{
+		Widgets.DrawBoxSolidWithOutline(rect, new Color(0.1f, 0.1f, 0.1f, 0.6f), new Color(0.6f, 0.6f, 0.6f));
+		if (state == MultiCheckboxState.On) GUI.DrawTexture(rect.ContractedBy(2f), TickTex);
+		else if (state == MultiCheckboxState.Partial) GUI.DrawTexture(rect.ContractedBy(2f), PartialTex);
+		Widgets.DrawHighlightIfMouseover(rect);
+		if (!Widgets.ButtonInvisible(rect)) return false;
+		(state == MultiCheckboxState.On ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
+		return true;
+	}
+
+	/// <summary>Tick box with its label to the right; true when it changed.</summary>
+	private static bool TickLabeled(Rect rect, string label, ref bool value)
+	{
+		Rect box = new Rect(rect.x, rect.y + (rect.height - 20f) / 2f, 20f, 20f);
+		Rect text = new Rect(box.xMax + 6f, rect.y, rect.width - 26f, rect.height);
+		using (new TextBlock(TextAnchor.MiddleLeft)) Widgets.Label(text, label);
+		bool clicked = Tick(box, value ? MultiCheckboxState.On : MultiCheckboxState.Off) || Widgets.ButtonInvisible(text);
+		if (clicked) value = !value;
+		return clicked;
+	}
+
+	// ---------------------------------------------------------------- saving
+
+	private static bool IsLimitText(string s)
+	{
+		s = s.Trim();
+		if (s == "∞" || s == "-") return true;
+		int start = s.StartsWith("-") ? 1 : 0;
+		if (s.Length == start || s.Length > 9) return false;
+		for (int i = start; i < s.Length; i++)
+			if (s[i] < '0' || s[i] > '9') return false;
+		return true;
+	}
+
+	/// <summary>Types a limit into an item's box, as the player would ("" = no limit). For tests.</summary>
+	public void SetText(ThingDef def, string value)
+	{
+		if (text.ContainsKey(def)) text[def] = value;
+	}
+
+	/// <summary>Ticks an item, as the player would. For tests.</summary>
+	public void Tick(ThingDef def) => ticked.Add(def);
+
+	/// <summary>"Set all ticked to <paramref name="value"/>". For tests.</summary>
+	public void ApplyToTicked(string value)
+	{
+		foreach (ThingDef def in ticked) text[def] = value;
+	}
+
+	/// <summary>Whether the item is listed (the storage can hold it).</summary>
+	public bool Lists(ThingDef def) => text.ContainsKey(def);
+
+	/// <summary>Applies every changed box. Limits on items the storage doesn't allow ask whether to allow them too
+	/// (<paramref name="allowDisallowed"/> answers that without asking, for tests).</summary>
+	public void Save(bool? allowDisallowed = null)
+	{
+		var changes = new List<(ThingDef def, int limit)>();
+		foreach (ThingDef def in text.Keys.Where(Changed))
 		{
-			Messages.Message("addLimitsNothingPicked".Translate(), MessageTypeDefOf.RejectInput, false);
+			string s = text[def].Trim();
+			int limit = LimitEngine.Unlimited;
+			if (s.Length > 0 && !SetLimitWindow.TryParseLimit(s, out limit, out string error))
+			{
+				Messages.Message(def.LabelCap + ": " + error, MessageTypeDefOf.RejectInput, false);
+				return;
+			}
+			changes.Add((def, limit));
+		}
+		if (changes.Count == 0)
+		{
+			Close();
 			return;
 		}
-		if (!SetLimitWindow.TryParseLimit(text, out int value, out string error))
+
+		List<ThingDef> notAllowed = changes.Where(c => c.limit != LimitEngine.Unlimited && !Allowed(c.def)).Select(c => c.def).ToList();
+		if (notAllowed.Count == 0 || settings == null)
 		{
-			Messages.Message(error, MessageTypeDefOf.RejectInput, false);
+			Apply(changes, null);
 			return;
 		}
-		LimitSystemHelper.SetLimits(storage, PickedDefs, value);
+		if (allowDisallowed.HasValue)
+		{
+			Apply(changes, allowDisallowed.Value ? notAllowed : null);
+			return;
+		}
+		string names = string.Join(", ", notAllowed.Take(8).Select(d => d.LabelCap.ToString()));
+		if (notAllowed.Count > 8) names += " " + "limitsOverlayMore".Translate(notAllowed.Count - 8);
+		Find.WindowStack.Add(new Dialog_MessageBox(
+			"addLimitsAllowAsk".Translate(names, StorageName(storage)),
+			"addLimitsAllowYes".Translate(), () => Apply(changes, notAllowed),
+			"addLimitsAllowNo".Translate(), () => Apply(changes, null),
+			null, false));
+	}
+
+	private void Apply(List<(ThingDef def, int limit)> changes, List<ThingDef> allow)
+	{
+		if (allow != null)
+			foreach (ThingDef def in allow) settings.filter.SetAllow(def, true);
+		foreach ((ThingDef def, int limit) in changes)
+		{
+			if (limit == LimitEngine.Unlimited) LimitSystemHelper.RemoveLimit(storage, def);
+			else LimitSystemHelper.SetLimits(storage, new[] { def }, limit);
+		}
 		SoundDefOf.Tick_High.PlayOneShotOnCamera();
 		Close();
 	}
+
+	public static string StorageName(ISlotGroupParent storage) =>
+		storage is Zone zone ? zone.label : (storage as Thing)?.LabelCap ?? "";
 }

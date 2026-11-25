@@ -106,11 +106,10 @@ public static class UiTests
 		var inspect = MainButtonDefOf.Inspect.TabWindow as MainTabWindow_Inspect;
 		t.Expect(inspect?.OpenTabType == typeof(ITab_Limits), $"the Limits gizmo opened {inspect?.OpenTabType?.Name ?? "nothing"}");
 
-		// The Storage tab with tags, and the mouse hint popup (normally only on hover).
+		// The Storage tab with tags.
 		InspectPaneUtility.OpenTab(typeof(ITab_Storage));
-		OnGui = MouseHint.Show;
+		t.Expect(!MouseHint.Text().NullOrEmpty(), "the mouse hint text is empty");
 		yield return Wait.DrawnFrames(20);
-		OnGui = null;
 
 		// The windows (not pausing, so the test keeps ticking).
 		var add = new AddLimitsWindow(shelf) { forcePause = false };
@@ -132,5 +131,99 @@ public static class UiTests
 		Find.Selector.ClearSelection();
 		yield return Wait.DrawnFrames(10);
 		t.Info("drew: badges, Limits tab (shelf, stockpile), Storage tab, mouse hint, Add limits, limit window, overlay");
+	}
+
+	[SilTest("ui.set_limits_window", About = "The 'Set limits' window: a number per item, 'fill in' for ticked items, an empty box removes a limit, items the storage doesn't allow are listed and can be allowed on save.")]
+	static IEnumerable<object> SetLimits(TestContext t)
+	{
+		ThingDef wood = ThingDefOf.WoodLog, plasteel = ThingDefOf.Plasteel, gold = ThingDefOf.Gold, silver = ThingDefOf.Silver;
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel, wood, plasteel, gold);
+		Limits.Set(zone, wood, 7);
+
+		// One number per row; another row cleared; two ticked rows filled in at once.
+		var w = new AddLimitsWindow(zone);
+		t.Expect(w.Lists(Steel) && w.Lists(silver), "the window must list allowed and not-allowed items the stockpile can hold");
+		w.SetText(Steel, "30");
+		w.SetText(wood, "");
+		w.Tick(plasteel);
+		w.Tick(gold);
+		w.ApplyToTicked("12");
+		w.Save();
+		t.ExpectEq(30, Limits.Get(zone, Steel), "steel typed in its own box");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(zone, wood), "wood whose box was emptied");
+		t.ExpectEq(12, Limits.Get(zone, plasteel), "plasteel filled in with the ticked rows");
+		t.ExpectEq(12, Limits.Get(zone, gold), "gold filled in with the ticked rows");
+
+		// A not-allowed item: "only set the limit" keeps it disallowed, "allow and limit" allows it.
+		var only = new AddLimitsWindow(zone);
+		only.SetText(silver, "5");
+		only.Save(allowDisallowed: false);
+		t.ExpectEq(5, Limits.Get(zone, silver), "silver limit (only set the limit)");
+		t.Expect(!zone.GetStoreSettings().filter.Allows(silver), "silver must stay disallowed");
+		var allow = new AddLimitsWindow(zone);
+		allow.SetText(silver, "6");
+		allow.Save(allowDisallowed: true);
+		t.ExpectEq(6, Limits.Get(zone, silver), "silver limit (allow and limit)");
+		t.Expect(zone.GetStoreSettings().filter.Allows(silver), "silver must be allowed now");
+
+		// Bad text changes nothing.
+		var bad = new AddLimitsWindow(zone);
+		bad.SetText(Steel, "abc");
+		bad.Save();
+		t.ExpectEq(30, Limits.Get(zone, Steel), "steel after typing letters");
+		yield break;
+	}
+
+	[SilTest("ui.copy_limits_gizmo", About = "'Copy limits' is a toggle next to the game's Copy/Paste settings buttons on stockpiles and shelves.")]
+	static IEnumerable<object> CopyGizmo(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		Building_Storage shelf = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
+		foreach ((string what, StorageSettings s, IEnumerable<Gizmo> gizmos) in new[] { ("stockpile", zone.GetStoreSettings(), zone.GetGizmos()), ("shelf", shelf.GetStoreSettings(), shelf.GetGizmos()) })
+		{
+			var toggle = gizmos.OfType<StorageItemLimiterMod.Source.Patches.Storage.CopyLimitsToggle>().FirstOrDefault();
+			t.Expect(toggle != null, $"{what}: no Copy limits gizmo");
+			if (toggle == null) continue;
+			bool before = toggle.isActive();
+			toggle.toggleAction();
+			t.Expect(toggle.isActive() == !before && StorageSettingsHelper.GetShouldCopyLimitSettings(s) == !before, $"{what}: the toggle didn't switch");
+			toggle.toggleAction();
+		}
+		yield break;
+	}
+
+	[SilTest("ui.limits_grouped_by_category", About = "The Limits tab and the map labels group limits under the top item categories (Foods, Manufactured, Raw resources...).")]
+	static IEnumerable<object> Groups(TestContext t)
+	{
+		foreach (ThingDef def in new[] { Steel, ThingDefOf.MealSimple, ThingDefOf.ComponentIndustrial, ThingDefOf.WoodLog })
+		{
+			ThingCategoryDef top = ITab_Limits.TopCategory(def);
+			t.Expect(top != null && top.parent == ThingCategoryDefOf.Root, $"{def.defName}: top category {top?.defName ?? "none"} is not right under the root");
+		}
+		t.Expect(ITab_Limits.TopCategory(ThingDefOf.MealSimple) != ITab_Limits.TopCategory(Steel), "meals and steel must be in different groups");
+		yield break;
+	}
+
+	static int LiveMessages() =>
+		(HarmonyLib.AccessTools.Field(typeof(Messages), "liveMessages")?.GetValue(null) as System.Collections.IList)?.Count ?? 0;
+
+	[SilTest("ui.linked_strip_and_messages", About = "Linked shelves: the Limits tab knows the group; a shelf joining a group with other limits gets a message that its own limits were replaced.")]
+	static IEnumerable<object> Linked(TestContext t)
+	{
+		Building_Storage a = Storage("Shelf", C(22, 24), StoragePriority.Important, Steel);
+		Building_Storage b = Storage("Shelf", C(22, 27), StoragePriority.Important, Steel);
+		Limits.Set(a, Steel, 10);
+		Limits.Set(b, ThingDefOf.WoodLog, 4);
+		t.Expect(ITab_Limits.LinkedShelves(a) == null, "an unlinked shelf has no linked group");
+		yield return Wait.DrawnFrames(2);
+		int before = LiveMessages();
+		StorageGroup group = CurMap.storageGroups.NewGroup("siltest");
+		group.InitFrom(a);
+		StorageGroupUtility.SetStorageGroup(a, group);
+		StorageGroupUtility.SetStorageGroup(b, group);
+		t.ExpectEq(2, ITab_Limits.LinkedShelves(a)?.Count ?? 0, "shelves in the linked group");
+		t.ExpectEq(10, Limits.Get(b, Steel), "b takes the group's steel limit");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(b, ThingDefOf.WoodLog), "b's own wood limit is replaced");
+		t.Expect(LiveMessages() > before, "no message that b's limits were replaced");
 	}
 }

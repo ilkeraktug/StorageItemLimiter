@@ -12,7 +12,7 @@ namespace StorageItemLimiterMod.Source.Patches.UI;
 /// <summary>
 /// Item rows in a storage tab: the game draws the row as usual; afterwards every item gets a tag after its name
 /// ("3/10", or a faint "∞" when unlimited) that opens the limit window on a left click, hovering the name shows a
-/// small hint with the mouse button to use, and that button on the name opens the limit window too.
+/// tooltip naming the mouse button to use, and that button on the name opens the limit window too.
 /// Rows in other item filters (bills, outfits, food policies, the "Add limits" picker) are untouched.
 /// </summary>
 [HarmonyPatch(typeof(Listing_Tree), "LabelLeft")]
@@ -40,7 +40,7 @@ public static class Listing_Tree_LabelLeft_Patch
 			? "rowTagTipUnlimited".Translate()
 			: "rowLimitStatus".Translate(stored, limit) + "\n" + "rowTagTip".Translate());
 
-		if (Mouse.IsOver(rect) && !Mouse.IsOver(tag)) MouseHint.Show();
+		if (!Mouse.IsOver(tag) && MouseHint.Text() is { } hint) TooltipHandler.TipRegion(rect, hint);
 
 		Event e = Event.current;
 		if (e.type == EventType.MouseDown && e.button == StorageItemLimiterModSettings.OpenMouseButton && Mouse.IsOver(rect))
@@ -71,27 +71,15 @@ public static class Listing_Tree_LabelLeft_Patch
 	}
 }
 
-/// <summary>Small popup next to the cursor over an item row: a mouse with the configured button lit, "set a limit".</summary>
+/// <summary>Tooltip on an item name in a Storage tab: which mouse button opens its limit window.</summary>
 public static class MouseHint
 {
-	private const int WindowId = 0x5113_0001;
-
-	public static void Show()
+	/// <summary>"Middle mouse click: set a limit", or null when the hint is turned off in the settings.</summary>
+	public static string Text()
 	{
-		if (!StorageItemLimiterModSettings.bShowMouseHint) return;
+		if (!StorageItemLimiterModSettings.bShowMouseHint) return null;
 		int button = Mathf.Clamp(StorageItemLimiterModSettings.OpenMouseButton, 0, 2);
-		string text = "mouseHint".Translate(SettingsHelper.GetMouseButtonDisplayName(button));
-		Vector2 mouse = Verse.UI.MousePositionOnUIInverted;
-		float width;
-		using (new TextBlock(GameFont.Tiny)) width = Text.CalcSize(text).x + 36f;
-		var rect = new Rect(mouse.x + 18f, mouse.y - 44f, width, 30f);
-		Find.WindowStack.ImmediateWindow(WindowId, rect, WindowLayer.Super, () =>
-		{
-			var inner = rect.AtZero();
-			GUI.DrawTexture(new Rect(4f, 3f, 24f, 24f), LimitTextures.Mouse[button]);
-			using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft))
-				Widgets.Label(new Rect(32f, 0f, inner.width - 34f, inner.height), text);
-		});
+		return "mouseHint".Translate(SettingsHelper.GetMouseButtonDisplayName(button));
 	}
 }
 

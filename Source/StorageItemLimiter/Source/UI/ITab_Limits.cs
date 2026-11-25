@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using StorageItemLimiterMod.Source.Core.Mod;
 using StorageItemLimiterMod.Source.Helpers;
@@ -10,14 +11,16 @@ namespace StorageItemLimiterMod.Source.UI;
 
 /// <summary>
 /// "Limits" tab next to "Storage": every limit of the selected stockpile or storage building in one list
-/// (stored/limit bar, click the number to change it, × to remove), "Add limits" for several items at once,
-/// "Clear all", and whether copy/paste also copies limits.
+/// grouped by category (stored/limit bar, click the number to change it, × to remove), "Add limits", "Clear all",
+/// and for linked shelves a strip saying they share these limits (click: select them).
 /// </summary>
 [StaticConstructorOnStartup]
 public class ITab_Limits : ITab
 {
 	private const float RowHeight = 28f;
+	private const float HeaderHeight = 26f;
 	private Vector2 scroll;
+	private readonly HashSet<ThingCategoryDef> collapsed = new();
 
 	public ITab_Limits()
 	{
@@ -62,24 +65,7 @@ public class ITab_Limits : ITab
 		}
 		y += 34f;
 
-		string note = SharedNote(storage);
-		if (note != null)
-		{
-			using (new TextBlock(GameFont.Tiny, ColoredText.SubtleGrayColor))
-				Widgets.Label(new Rect(0f, y, inner.width, 18f), note);
-			y += 18f;
-		}
-
-		StorageSettings settings = (storage as IStoreSettingsParent)?.GetStoreSettings();
-		if (settings != null)
-		{
-			bool copy = StorageSettingsHelper.GetShouldCopyLimitSettings(settings);
-			bool before = copy;
-			Widgets.CheckboxLabeled(new Rect(0f, y, inner.width, 24f), "limitsTabCopyWithSettings".Translate(), ref copy);
-			TooltipHandler.TipRegion(new Rect(0f, y, inner.width, 24f), "setShouldCopyLimitSettingsDesc".Translate());
-			if (copy != before) StorageSettingsHelper.ToggleShouldCopyLimitSettings(settings);
-			y += 28f;
-		}
+		y += DrawLinkedStrip(storage, new Rect(0f, y, inner.width, 0f));
 
 		Widgets.DrawLineHorizontal(0f, y, inner.width);
 		y += 6f;
@@ -95,10 +81,24 @@ public class ITab_Limits : ITab
 		}
 		else
 		{
-			Rect view = new Rect(0f, 0f, list.width - 16f, limits.Count * RowHeight);
+			var groups = limits.GroupBy(l => TopCategory(l.def)).OrderBy(g => CategoryOrder(g.Key)).ToList();
+			float height = 0f;
+			foreach (var g in groups) height += HeaderHeight + (collapsed.Contains(g.Key) ? 0 : g.Count() * RowHeight);
+			Rect view = new Rect(0f, 0f, list.width - 16f, height);
 			Widgets.BeginScrollView(list, ref scroll, view);
-			for (int i = 0; i < limits.Count; i++)
-				DrawRow(storage, new Rect(0f, i * RowHeight, view.width, RowHeight), limits[i].def, limits[i].limit, i);
+			float ry = 0f;
+			foreach (var g in groups)
+			{
+				DrawGroupHeader(new Rect(0f, ry, view.width, HeaderHeight), g.Key, g.Count());
+				ry += HeaderHeight;
+				if (collapsed.Contains(g.Key)) continue;
+				int i = 0;
+				foreach ((ThingDef def, int limit) in g)
+				{
+					DrawRow(storage, new Rect(0f, ry, view.width, RowHeight), def, limit, i++);
+					ry += RowHeight;
+				}
+			}
 			Widgets.EndScrollView();
 		}
 
@@ -129,11 +129,11 @@ public class ITab_Limits : ITab
 			Widgets.Label(name, def.LabelCap.ToString().Truncate(name.width));
 			GUI.color = Color.white;
 		}
-		TooltipHandler.TipRegion(name, "rowLimitStatus".Translate(stored, limit));
+		TooltipHandler.TipRegion(name, RowTip(storage, def, stored, limit));
 
 		float fill = limit <= 0 ? (stored > 0 ? 1f : 0f) : Mathf.Clamp01((float)stored / limit);
 		Widgets.FillableBar(bar, fill, over ? OverTex : BarTex, BaseContent.BlackTex, false);
-		TooltipHandler.TipRegion(bar, "rowLimitStatus".Translate(stored, limit));
+		TooltipHandler.TipRegion(bar, RowTip(storage, def, stored, limit));
 
 		if (Widgets.ButtonText(number, limit.ToString()))
 			Find.WindowStack.Add(new SetLimitWindow(storage, def));
@@ -150,14 +150,94 @@ public class ITab_Limits : ITab
 	private static readonly Texture2D BarTex = SolidColorMaterials.NewSolidColorTexture(new Color(0.25f, 0.6f, 0.3f));
 	private static readonly Texture2D OverTex = SolidColorMaterials.NewSolidColorTexture(new Color(0.75f, 0.2f, 0.2f));
 
-	private static string SharedNote(ISlotGroupParent storage)
+	// ---------------------------------------------------------------- groups
+
+	/// <summary>The item's category right below the root ("Foods", "Manufactured", "Raw resources"...).</summary>
+	public static ThingCategoryDef TopCategory(ThingDef def)
 	{
-		if (storage is not Building_Storage { storageGroup: { } group }) return null;
-		int members = group.members?.Count ?? 0;
-		if (members < 2) return null;
-		if (StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage) return "limitsTabSharedCounted".Translate(members);
-		if (StorageItemLimiterModSettings.bShouldShareLimitSettingsWhenLinked) return "limitsTabSharedSettings".Translate(members);
-		return null;
+		ThingCategoryDef cat = def.FirstThingCategory;
+		while (cat?.parent != null && cat.parent != ThingCategoryDefOf.Root) cat = cat.parent;
+		return cat;
+	}
+
+	private static int CategoryOrder(ThingCategoryDef cat)
+	{
+		if (cat == null) return int.MaxValue;
+		int i = ThingCategoryDefOf.Root.childCategories.IndexOf(cat);
+		return i < 0 ? int.MaxValue - 1 : i;
+	}
+
+	private void DrawGroupHeader(Rect rect, ThingCategoryDef cat, int count)
+	{
+		Widgets.DrawHighlightIfMouseover(rect);
+		bool isOpen = !collapsed.Contains(cat);
+		GUI.DrawTexture(new Rect(rect.x + 2f, rect.y + 5f, 16f, 16f), isOpen ? TexButton.Collapse : TexButton.Reveal);
+		string label = (cat?.LabelCap.ToString() ?? "limitsTabOtherGroup".Translate().ToString()) + $" ({count})";
+		using (new TextBlock(TextAnchor.MiddleLeft))
+			Widgets.Label(new Rect(rect.x + 22f, rect.y, rect.width - 22f, rect.height), label);
+		GUI.color = new Color(1f, 1f, 1f, 0.2f);
+		Widgets.DrawLineHorizontal(rect.x, rect.yMax - 1f, rect.width);
+		GUI.color = Color.white;
+		if (Widgets.ButtonInvisible(rect))
+		{
+			if (isOpen) collapsed.Add(cat); else collapsed.Remove(cat);
+			(isOpen ? SoundDefOf.TabClose : SoundDefOf.TabOpen).PlayOneShotOnCamera();
+		}
+	}
+
+	// ---------------------------------------------------------------- linked shelves
+
+	private static readonly Texture2D LinkIcon = ContentFinder<Texture2D>.Get("UI/Commands/LinkStorageSettings", false);
+	private static readonly Color StripColor = new(0.2f, 0.35f, 0.55f, 0.45f);
+
+	/// <summary>The other shelves this one shares limits with (null when it shares with none).</summary>
+	public static List<Building_Storage> LinkedShelves(ISlotGroupParent storage)
+	{
+		if (storage is not Building_Storage { storageGroup.members: { } members }) return null;
+		if (!Patches.Storage.LinkedLimits.Shared) return null;
+		List<Building_Storage> shelves = members.OfType<Building_Storage>().ToList();
+		return shelves.Count < 2 ? null : shelves;
+	}
+
+	/// <summary>"Shared by 3 linked shelves..." strip; click selects them. Returns the height used.</summary>
+	private static float DrawLinkedStrip(ISlotGroupParent storage, Rect rect)
+	{
+		List<Building_Storage> shelves = LinkedShelves(storage);
+		if (shelves == null) return 0f;
+		string text = StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage
+			? "limitsTabSharedCounted".Translate(shelves.Count)
+			: "limitsTabSharedSettings".Translate(shelves.Count);
+		float height;
+		using (new TextBlock(GameFont.Tiny)) height = Mathf.Max(30f, Text.CalcHeight(text, rect.width - 36f) + 8f);
+		rect.height = height;
+		Widgets.DrawBoxSolid(rect, StripColor);
+		Widgets.DrawHighlightIfMouseover(rect);
+		if (LinkIcon != null) GUI.DrawTexture(new Rect(rect.x + 4f, rect.y + (height - 22f) / 2f, 22f, 22f), LinkIcon);
+		using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft))
+			Widgets.Label(new Rect(rect.x + 30f, rect.y, rect.width - 34f, height), text);
+		TooltipHandler.TipRegion(rect, "limitsTabSharedTip".Translate());
+		if (Widgets.ButtonInvisible(rect))
+		{
+			Find.Selector.ClearSelection();
+			foreach (Building_Storage shelf in shelves) Find.Selector.Select(shelf, false, false);
+			SoundDefOf.Click.PlayOneShotOnCamera();
+		}
+		return height + 6f;
+	}
+
+	/// <summary>Tooltip of a row: stored/limit and, for linked shelves counted together, what each shelf holds.</summary>
+	private static string RowTip(ISlotGroupParent storage, ThingDef def, int stored, int limit)
+	{
+		string tip = "rowLimitStatus".Translate(stored, limit);
+		List<Building_Storage> shelves = LinkedShelves(storage);
+		if (shelves == null || !StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage) return tip;
+		int n = 1;
+		foreach (Building_Storage shelf in shelves)
+		{
+			string name = shelf.LabelCap + " #" + n++ + (shelf == storage ? " " + "limitsTabThisShelf".Translate() : "");
+			tip += "\n" + "limitsTabShelfCount".Translate(name, LimitEngine.StoredCountOwnCells(shelf, def));
+		}
+		return tip;
 	}
 
 	private static void AskClearAll(ISlotGroupParent storage)
