@@ -23,10 +23,7 @@ public static class Limits
 				LimitSystemHelper.UpdateThingLimit(zone, Key(def), value);
 				break;
 			case Building_Storage b:
-				LimitSystemHelper.UpdateThingLimit(b, Key(def), value);
-				if (StorageItemLimiterModSettings.bShouldShareLimitSettingsWhenLinked && b.storageGroup?.members != null)
-					foreach (object member in b.storageGroup.members)
-						StorageSettingsHelper.PasteFromObject(b, member as Building_Storage, true);
+				LimitSystemHelper.UpdateThingLimit(b, Key(def), value); // shares to linked shelves itself
 				break;
 			default:
 				throw new System.ArgumentException("unsupported storage " + storage);

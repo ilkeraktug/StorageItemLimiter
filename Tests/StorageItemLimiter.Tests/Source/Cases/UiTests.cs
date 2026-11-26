@@ -174,21 +174,26 @@ public static class UiTests
 		yield break;
 	}
 
-	[SilTest("ui.copy_limits_gizmo", About = "'Copy limits' is a toggle next to the game's Copy/Paste settings buttons on stockpiles and shelves.")]
+	[SilTest("ui.copy_paste_limits_gizmos", About = "'Copy limits' and 'Paste limits' sit next to the game's Copy/Paste settings on stockpiles and shelves; Paste is greyed out until something was copied.")]
 	static IEnumerable<object> CopyGizmo(TestContext t)
 	{
 		Zone_Stockpile zone = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
 		Building_Storage shelf = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
-		foreach ((string what, StorageSettings s, IEnumerable<Gizmo> gizmos) in new[] { ("stockpile", zone.GetStoreSettings(), zone.GetGizmos()), ("shelf", shelf.GetStoreSettings(), shelf.GetGizmos()) })
-		{
-			var toggle = gizmos.OfType<StorageItemLimiterMod.Source.Patches.Storage.CopyLimitsToggle>().FirstOrDefault();
-			t.Expect(toggle != null, $"{what}: no Copy limits gizmo");
-			if (toggle == null) continue;
-			bool before = toggle.isActive();
-			toggle.toggleAction();
-			t.Expect(toggle.isActive() == !before && StorageSettingsHelper.GetShouldCopyLimitSettings(s) == !before, $"{what}: the toggle didn't switch");
-			toggle.toggleAction();
-		}
+		Limits.Set(zone, Steel, 4);
+		LimitsClipboard.Clear();
+		Command_Action Find(IEnumerable<Gizmo> gizmos, string key) =>
+			gizmos.OfType<StorageItemLimiterMod.Source.Patches.Storage.LimitsClipboardCommand>().FirstOrDefault(g => g.defaultLabel == key.Translate());
+
+		Command_Action paste = Find(shelf.GetGizmos(), "pasteLimitsGizmoLabel");
+		t.Expect(paste != null && paste.Disabled, "shelf: Paste limits shown and greyed out before copying");
+		Command_Action copy = Find(zone.GetGizmos(), "copyLimitsGizmoLabel");
+		t.Expect(copy != null, "stockpile: no Copy limits gizmo");
+		copy?.action();
+		paste = Find(shelf.GetGizmos(), "pasteLimitsGizmoLabel");
+		t.Expect(paste != null && !paste.Disabled, "shelf: Paste limits usable after copying");
+		paste?.action();
+		t.ExpectEq(4, Limits.Get(shelf, Steel), "limit pasted onto the shelf via the gizmo");
+		LimitsClipboard.Clear();
 		yield break;
 	}
 

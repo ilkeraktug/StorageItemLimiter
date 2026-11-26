@@ -99,15 +99,19 @@ Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eş
 	<addLimitsNothingTicked>Önce birkaç eşya işaretleyin</addLimitsNothingTicked>
 	<addLimitsNoChanges>Kapat</addLimitsNoChanges>
 	<addLimitsSave>Değişiklikleri kaydet ({0})</addLimitsSave>
-	<addLimitsAllowAsk>{1} şu an bu eşyalara izin vermiyor:
-
-{0}
-
-Limit işe yarasın diye onlara da izin verilsin mi?</addLimitsAllowAsk>
+	<allowItemsTitle>{0} bunlara izin vermiyor</allowItemsTitle>
+	<allowItemsExplain>Eşyaya izin verilene kadar limit hiçbir şey yapmaz.</allowItemsExplain>
 	<addLimitsAllowYes>İzin ver ve limitle</addLimitsAllowYes>
 	<addLimitsAllowNo>Yalnızca limiti belirle</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Fazlayı taşı</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Kolonistler limitin üstündekini şimdi bir kez dışarı taşır. ("Limitin üstündeki eşyaları dışarı taşı" ayarı kapalı, bu yüzden kendiliğinden yapmazlar.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Kolonistler fazlayı zaten taşıyor.</haulExtraOutGizmoBusy>
 	<copyLimitsGizmoLabel>Limitleri kopyala</copyLimitsGizmoLabel>
-	<copyLimitsGizmoDesc>Açıkken Ayarları kopyala/yapıştır bu deponun eşya limitlerini de kopyalar.</copyLimitsGizmoDesc>
+	<copyLimitsGizmoDesc>Yalnızca bu deponun eşya limitlerini kopyalar (izin verdiklerini değil). Başka bir stok alanında ya da rafta Limitleri yapıştır'ı kullanın.</copyLimitsGizmoDesc>
+	<copyLimitsDone>{0} limit kopyalandı</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Limitleri yapıştır</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Bu deponun eşya limitlerini kopyalanan {0} limitle değiştirir. İzin verdikleri değişmez.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Önce bir depodan limitleri kopyalayın.</pasteLimitsNothingCopied>
 	<limitsOverlaySummaryOk>{0} limit, hepsi tamam</limitsOverlaySummaryOk>
 	<limitsOverlaySummaryOver>{0} limit, {1} tanesi aşıldı</limitsOverlaySummaryOver>
 	<limitsOverlayClickTip>Limitler sekmesini açmak için tıklayın.</limitsOverlayClickTip>

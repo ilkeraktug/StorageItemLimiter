@@ -20,6 +20,8 @@ OUT="$PROFILE/SILTests"
 RESULTS="$OUT/results.txt"
 BASELINE="$ROOT/Tests/known-failures.txt"
 TIMEOUT="${TIMEOUT:-1800}"
+# Tests start from the mod's default settings: drop whatever the demo map saved into the shared test profile.
+rm -f "$PROFILE"/Config/Mod_StorageItemLimiter_*.xml
 
 FILTER=""; REPEAT=1; CONTROL=0; UPDATE_BASELINE=0; KEEP_OPEN=0; SEED=1; MAKE_FIXTURES=0
 FIXTURES="$ROOT/Tests/Fixtures"

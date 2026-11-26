@@ -12,7 +12,7 @@ namespace StorageItemLimiterMod.Source.UI;
 /// "Set limits": every item this storage can hold, grouped by category, each row with its own limit box.
 /// Tick rows (or whole categories) and "Set all ticked to N" fills their boxes in one go; "Save" applies every box
 /// that changed (an empty box removes the limit). Items the storage doesn't allow right now are listed greyed out;
-/// saving a limit on one asks whether to allow it too.
+/// saving a limit on one asks whether to allow it too. Tick boxes can be dragged over to tick many.
 /// </summary>
 public class AddLimitsWindow : Window
 {
@@ -229,11 +229,11 @@ public class AddLimitsWindow : Window
 		List<ThingDef> shown = node.allDefs.Where(Shown).Distinct().ToList();
 		int tickedCount = shown.Count(ticked.Contains);
 		MultiCheckboxState state = tickedCount == 0 ? MultiCheckboxState.Off : tickedCount == shown.Count ? MultiCheckboxState.On : MultiCheckboxState.Partial;
-		if (Tick(new Rect(x + 22f, rect.y + 3f, 20f, 20f), state))
+		PaintTick(new Rect(x + 22f, rect.y + 3f, 20f, 20f), state, on =>
 		{
-			if (state == MultiCheckboxState.On) ticked.ExceptWith(shown);
-			else ticked.UnionWith(shown);
-		}
+			if (on) ticked.UnionWith(shown);
+			else ticked.ExceptWith(shown);
+		});
 
 		using (new TextBlock(TextAnchor.MiddleLeft))
 			Widgets.Label(labelRect, node.cat.LabelCap.ToString().Truncate(labelRect.width));
@@ -255,8 +255,11 @@ public class AddLimitsWindow : Window
 		Rect icon = new Rect(check.xMax + 4f, rect.y + 2f, 22f, 22f);
 		Rect label = new Rect(icon.xMax + 4f, rect.y, status.x - icon.xMax - 8f, rect.height);
 
-		if (Tick(check, ticked.Contains(def) ? MultiCheckboxState.On : MultiCheckboxState.Off))
-			if (!ticked.Remove(def)) ticked.Add(def);
+		PaintTick(check, ticked.Contains(def) ? MultiCheckboxState.On : MultiCheckboxState.Off, on =>
+		{
+			if (on) ticked.Add(def);
+			else ticked.Remove(def);
+		});
 
 		Widgets.DefIcon(icon, def);
 		string name = def.LabelCap;
@@ -317,6 +320,36 @@ public class AddLimitsWindow : Window
 
 	private static readonly Texture2D TickTex = ContentFinder<Texture2D>.Get("UI/Widgets/CheckOn");
 	private static readonly Texture2D PartialTex = ContentFinder<Texture2D>.Get("UI/Widgets/CheckPartial");
+
+	private bool painting;
+	private bool paintOn;
+
+	/// <summary>A row's tick box. Like the game's allow list, press on one and drag over others to tick (or untick)
+	/// them all: every box the mouse passes takes the state the first one got.</summary>
+	private void PaintTick(Rect rect, MultiCheckboxState state, System.Action<bool> set)
+	{
+		Widgets.DrawBoxSolidWithOutline(rect, new Color(0.1f, 0.1f, 0.1f, 0.6f), new Color(0.6f, 0.6f, 0.6f));
+		if (state == MultiCheckboxState.On) GUI.DrawTexture(rect.ContractedBy(2f), TickTex);
+		else if (state == MultiCheckboxState.Partial) GUI.DrawTexture(rect.ContractedBy(2f), PartialTex);
+		Widgets.DrawHighlightIfMouseover(rect);
+
+		if (painting && !Input.GetMouseButton(0)) painting = false;
+		if (!Mouse.IsOver(rect)) return;
+		Event e = Event.current;
+		if (e.type == EventType.MouseDown && e.button == 0)
+		{
+			painting = true;
+			paintOn = state != MultiCheckboxState.On;
+			set(paintOn);
+			(paintOn ? SoundDefOf.Checkbox_TurnedOn : SoundDefOf.Checkbox_TurnedOff).PlayOneShotOnCamera();
+			e.Use();
+		}
+		else if (painting && (state == MultiCheckboxState.On) != paintOn)
+		{
+			set(paintOn);
+			(paintOn ? SoundDefOf.Checkbox_TurnedOn : SoundDefOf.Checkbox_TurnedOff).PlayOneShotOnCamera();
+		}
+	}
 
 	/// <summary>Draws a tick box; true when clicked.</summary>
 	private static bool Tick(Rect rect, MultiCheckboxState state)
@@ -405,13 +438,8 @@ public class AddLimitsWindow : Window
 			Apply(changes, allowDisallowed.Value ? notAllowed : null);
 			return;
 		}
-		string names = string.Join(", ", notAllowed.Take(8).Select(d => d.LabelCap.ToString()));
-		if (notAllowed.Count > 8) names += " " + "limitsOverlayMore".Translate(notAllowed.Count - 8);
-		Find.WindowStack.Add(new Dialog_MessageBox(
-			"addLimitsAllowAsk".Translate(names, StorageName(storage)),
-			"addLimitsAllowYes".Translate(), () => Apply(changes, notAllowed),
-			"addLimitsAllowNo".Translate(), () => Apply(changes, null),
-			null, false));
+		Find.WindowStack.Add(new AllowItemsDialog(StorageName(storage), notAllowed,
+			() => Apply(changes, notAllowed), () => Apply(changes, null)));
 	}
 
 	private void Apply(List<(ThingDef def, int limit)> changes, List<ThingDef> allow)

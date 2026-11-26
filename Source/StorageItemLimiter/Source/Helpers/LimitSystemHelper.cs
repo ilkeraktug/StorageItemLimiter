@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
 using StorageItemLimiterMod.Source.Patches.Storage;
-using StorageItemLimiterMod.Source.Trackers.CopyTrackers;
 using StorageItemLimiterMod.Source.Trackers.LimitTrackers;
 using Verse;
 
@@ -182,45 +181,4 @@ public static class LimitSystemHelper
 
     public static bool HasEnoughStorage(Building_Storage __instance, ThingDef thingDef) =>
         __instance == null || LimitEngine.RoomFor(__instance, thingDef, null) > 0;
-}
-
-public static class StorageSettingsHelper
-{
-    /// <summary>Copy/paste of storage settings also copies the limits, between any two storages
-    /// (stockpile ↔ stockpile, shelf ↔ shelf, stockpile ↔ shelf). The target gets its own copy.</summary>
-    public static void PasteFromObject(object sourceObject, object targetObject, bool bFromSetStorages = false)
-    {
-        if (sourceObject == null || targetObject == null || sourceObject == targetObject) return;
-        if (sourceObject is not (Zone_Stockpile or Building_Storage) || targetObject is not (Zone_Stockpile or Building_Storage)) return;
-        if (!bFromSetStorages && sourceObject is IStoreSettingsParent parent && !GetShouldCopyLimitSettings(parent.GetStoreSettings())) return;
-
-        StorageLimitDictionary source = LimitSystemHelper.TableOf(sourceObject);
-        if (source?.m_DataHolder == null || source.m_DataHolder.Count == 0) return;
-
-        var limits = new Dictionary<string, int>(source.m_DataHolder); // snapshot: the source may share the target's group
-        LimitSystemHelper.RemoveLimitSettings(targetObject);
-        foreach (KeyValuePair<string, int> entry in limits)
-        {
-            switch (targetObject)
-            {
-                case Zone_Stockpile zone: LimitSystemHelper.UpdateThingLimit(zone, entry.Key, entry.Value); break;
-                case Building_Storage building: LimitSystemHelper.UpdateThingLimit(building, entry.Key, entry.Value); break;
-            }
-        }
-    }
-
-    public static bool GetShouldCopyLimitSettings(StorageSettings storageSettings)
-    {
-        if (storageSettings != null && StorageCopyTracker.StorageGizmoSettings.TryGetValue(storageSettings, out StorageGizmoSettings gizmo))
-            return gizmo.bShouldCopyLimitSettings;
-        return true;
-    }
-
-    public static void ToggleShouldCopyLimitSettings(StorageSettings storageSettings)
-    {
-        if (StorageCopyTracker.StorageGizmoSettings.TryGetValue(storageSettings, out StorageGizmoSettings gizmo))
-            gizmo.bShouldCopyLimitSettings = !gizmo.bShouldCopyLimitSettings;
-        else
-            StorageCopyTracker.StorageGizmoSettings.Add(storageSettings, new StorageGizmoSettings(false));
-    }
 }

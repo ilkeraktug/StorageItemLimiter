@@ -139,6 +139,14 @@ public static class DemoTests
 		w.SetText(ThingDefOf.ComponentIndustrial, "40");
 		Find.WindowStack.Add(w);
 		foreach (object o in Shot(dir, "5_set_limits")) yield return o;
+
+		// 6. Saving limits on items the stockpile doesn't allow: the "Not allowed" dialog.
+		foreach (ThingDef d in DefDatabase<ThingDef>.AllDefsListForReading
+			         .Where(d => w.Lists(d) && !zone.settings.filter.Allows(d) && d.IsIngestible).Take(5))
+			w.SetText(d, "10");
+		w.Save();
+		foreach (object o in Shot(dir, "6_not_allowed")) yield return o;
+		Find.WindowStack.TryRemove(typeof(StorageItemLimiterMod.Source.UI.AllowItemsDialog), false);
 		w.Close(false);
 
 		// 1. Overlay on, nothing selected (taken last, so the big stockpile's label is there).

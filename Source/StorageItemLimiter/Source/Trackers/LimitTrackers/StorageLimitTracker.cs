@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using RimWorld;
-using StorageItemLimiterMod.Source.Trackers.CopyTrackers;
 using Verse;
 
 namespace StorageItemLimiterMod.Source.Trackers.LimitTrackers;
@@ -22,8 +21,8 @@ public static class StorageLimitTracker
     {
         ThingLimitsByZone = new Dictionary<int, StorageLimitDictionary>();
         ThingLimitsByStorage = new Dictionary<Building_Storage, StorageLimitDictionary>();
-        StorageCopyTracker.StorageGizmoSettings = new Dictionary<StorageSettings, StorageGizmoSettings>();
-        StorageCopyTracker.LastCopiedObject = null;
+        Helpers.LimitsClipboard.Clear();
+        Helpers.LimitEngine.ResetForNewGame();
     }
 }
 

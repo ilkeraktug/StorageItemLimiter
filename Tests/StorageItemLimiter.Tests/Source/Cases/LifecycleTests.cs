@@ -64,14 +64,14 @@ public static class LifecycleTests
 		foreach (object o in ExpectEnforced(t, (Building_Storage)inner, Steel, 4, "reinstalled shelf")) yield return o;
 	}
 
-	[SilTest("lifecycle.copy_paste_zone_limits")]
+	[SilTest("lifecycle.copy_paste_zone_limits", PassesWithoutMod = true /* calls the clipboard directly; ui.copy_paste_limits_gizmos covers the buttons */)]
 	static IEnumerable<object> C1(TestContext t)
 	{
 		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
 		Zone_Stockpile b = Stockpile(R(22, 27, 3, 3), StoragePriority.Important, Steel);
 		Limits.Set(a, Steel, 6);
-		StorageSettingsClipboard.Copy(a.settings);
-		StorageSettingsClipboard.PasteInto(b.settings);
+		LimitsClipboard.Copy(a);
+		LimitsClipboard.PasteInto(b);
 		yield return Wait.Ticks(1);
 		t.ExpectEq(6, Limits.Get(b, Steel), "pasted limit");
 		Limits.Set(a, Steel, 2);
@@ -80,49 +80,76 @@ public static class LifecycleTests
 		t.ExpectEq(2, Limits.Get(a, Steel), "source must not change when the pasted zone changes");
 	}
 
-	[SilTest("lifecycle.copy_paste_shelf_limits")]
+	[SilTest("lifecycle.copy_paste_shelf_limits", PassesWithoutMod = true /* calls the clipboard directly; ui.copy_paste_limits_gizmos covers the buttons */)]
 	static IEnumerable<object> C2(TestContext t)
 	{
 		Building_Storage a = Storage("Shelf", C(22, 24), StoragePriority.Important, Steel);
 		Building_Storage b = Storage("Shelf", C(22, 28), StoragePriority.Important, Steel);
 		Limits.Set(a, Steel, 6);
-		StorageSettingsClipboard.Copy(a.settings);
-		StorageSettingsClipboard.PasteInto(b.settings);
+		LimitsClipboard.Copy(a);
+		LimitsClipboard.PasteInto(b);
 		yield return Wait.Ticks(1);
 		t.ExpectEq(6, Limits.Get(b, Steel), "pasted limit");
 		Limits.Set(a, Steel, 2);
 		t.ExpectEq(6, Limits.Get(b, Steel), "pasted shelf must not change when the source changes later");
 	}
 
-	[SilTest("lifecycle.copy_paste_zone_to_shelf")]
+	[SilTest("lifecycle.copy_paste_zone_to_shelf", PassesWithoutMod = true /* calls the clipboard directly; ui.copy_paste_limits_gizmos covers the buttons */)]
 	static IEnumerable<object> C3(TestContext t)
 	{
 		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
 		Building_Storage b = Storage("Shelf", C(16, 24), StoragePriority.Important, Steel);
 		Limits.Set(a, Steel, 6);
-		StorageSettingsClipboard.Copy(a.settings);
-		StorageSettingsClipboard.PasteInto(b.settings);
+		LimitsClipboard.Copy(a);
+		LimitsClipboard.PasteInto(b);
 		yield return Wait.Ticks(1);
 		t.ExpectEq(6, Limits.Get(b, Steel), "limit pasted from a stockpile onto a shelf");
 	}
 
-	[SilTest("lifecycle.copy_limits_toggle_off")]
+	[SilTest("lifecycle.paste_limits_replaces", PassesWithoutMod = true /* calls the clipboard directly; ui.copy_paste_limits_gizmos covers the buttons */, About = "Paste limits replaces the target's limits (its own extra limits go) and leaves what it allows alone.")]
 	static IEnumerable<object> C4(TestContext t)
+	{
+		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		Zone_Stockpile b = Stockpile(R(22, 27, 3, 3), StoragePriority.Important, Steel, ThingDefOf.WoodLog);
+		Limits.Set(a, Steel, 6);
+		Limits.Set(b, Steel, 1);
+		Limits.Set(b, ThingDefOf.WoodLog, 5);
+		LimitsClipboard.Copy(a);
+		LimitsClipboard.PasteInto(b);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(6, Limits.Get(b, Steel), "pasted limit replaces the target's own");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(b, ThingDefOf.WoodLog), "the target's other limit is gone (replace, not add)");
+		t.Expect(b.settings.filter.Allows(ThingDefOf.WoodLog), "what the target allows is unchanged");
+	}
+
+	[SilTest("lifecycle.game_paste_leaves_limits", PassesWithoutMod = true, About = "The game's Copy/Paste settings copy only what is allowed; limits move only with Copy/Paste limits.")]
+	static IEnumerable<object> C5(TestContext t)
 	{
 		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
 		Zone_Stockpile b = Stockpile(R(22, 27, 3, 3), StoragePriority.Important, Steel);
 		Limits.Set(a, Steel, 6);
-		// positive control: with the toggle ON the paste does copy (so OFF below is meaningful)
-		Zone_Stockpile c = Stockpile(R(28, 22, 3, 3), StoragePriority.Important, Steel);
-		StorageSettingsClipboard.Copy(a.settings);
-		StorageSettingsClipboard.PasteInto(c.settings);
-		t.Require(Limits.Get(c, Steel) == 6, "precondition: paste copies limits while the toggle is on");
-		StorageSettingsHelper.ToggleShouldCopyLimitSettings(a.settings);
-		t.Require(!StorageSettingsHelper.GetShouldCopyLimitSettings(a.settings), "toggle did not switch copying off");
 		StorageSettingsClipboard.Copy(a.settings);
 		StorageSettingsClipboard.PasteInto(b.settings);
 		yield return Wait.Ticks(1);
-		t.ExpectEq(Limits.Unlimited, Limits.Get(b, Steel), "limit must not be pasted when 'copy limits' is off");
+		t.ExpectEq(Limits.Unlimited, Limits.Get(b, Steel), "game paste must not copy limits");
+	}
+
+	[SilTest("lifecycle.paste_limits_linked_group", PassesWithoutMod = true /* calls the clipboard directly; ui.copy_paste_limits_gizmos covers the buttons */, About = "Pasting limits onto a linked shelf that shares limits sets them on the whole group.")]
+	static IEnumerable<object> C6(TestContext t)
+	{
+		Zone_Stockpile a = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
+		Building_Storage s1 = Storage("Shelf", C(14, 24), StoragePriority.Important, Steel);
+		Building_Storage s2 = Storage("Shelf", C(14, 28), StoragePriority.Important, Steel);
+		StorageGroup group = CurMap.storageGroups.NewGroup("siltest");
+		group.InitFrom(s1);
+		StorageGroupUtility.SetStorageGroup(s1, group);
+		StorageGroupUtility.SetStorageGroup(s2, group);
+		Limits.Set(a, Steel, 7);
+		LimitsClipboard.Copy(a);
+		LimitsClipboard.PasteInto(s2);
+		yield return Wait.Ticks(1);
+		t.ExpectEq(7, Limits.Get(s1, Steel), "linked shelf 1");
+		t.ExpectEq(7, Limits.Get(s2, Steel), "linked shelf 2");
 	}
 
 	// ------------------------------------------------------------------ save / load
@@ -219,18 +246,6 @@ public static class LifecycleTests
 		t.ExpectEq(3, Limits.Get(b2, Steel), "changing A after load still updates linked B");
 	}
 
-	[SilTest("persistence.copy_toggle_saved")]
-	static IEnumerable<object> P5(TestContext t)
-	{
-		Zone_Stockpile zone = Stockpile(R(22, 22, 3, 3), StoragePriority.Important, Steel);
-		int id = zone.ID;
-		StorageSettingsHelper.ToggleShouldCopyLimitSettings(zone.settings);
-		t.Require(!StorageSettingsHelper.GetShouldCopyLimitSettings(zone.settings), "toggle did not switch copying off");
-		foreach (object o in SaveAndLoad(t, "siltest_toggle")) yield return o;
-		Zone_Stockpile zone2 = CurMap.zoneManager.AllZones.OfType<Zone_Stockpile>().First(z => z.ID == id);
-		t.Expect(!StorageSettingsHelper.GetShouldCopyLimitSettings(zone2.settings), "'copy limits' switched back on after load");
-	}
-
 	[SilTest("persistence.mod_added_to_existing_save", About = "Code review: adding the mod to a running colony. A save without any of the mod's data must load without errors, and limits set afterwards must work.")]
 	static IEnumerable<object> P8(TestContext t)
 	{
@@ -246,7 +261,7 @@ public static class LifecycleTests
 		string path = GenFilePaths.FilePathForSavedGame(file);
 		var doc = System.Xml.Linq.XDocument.Load(path);
 		var modData = doc.Descendants().Where(e =>
-			e.Name.LocalName == "ThingLimitsByStorage" || e.Name.LocalName == "bShouldCopyLimitSettings" ||
+			e.Name.LocalName == "ThingLimitsByStorage" ||
 			(e.Name.LocalName == "li" && ((string)e.Attribute("Class") ?? "").EndsWith("GameComponent_StorageLimits"))).ToList();
 		t.Require(modData.Count > 0, "test setup: no mod data found in the save");
 		t.Info($"removed {modData.Count} mod nodes from the save");

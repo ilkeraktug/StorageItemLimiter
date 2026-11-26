@@ -205,17 +205,68 @@ public static class LimitEngine
 	}
 
 	/// <summary>True when <paramref name="thing"/> lies in a limited storage that holds more than its limit, so
-	/// colonists should take the extra out (setting "haul extra items out").</summary>
+	/// colonists should take the extra out: always with the setting "haul extra items out", otherwise only after the
+	/// player pressed "Haul extra out" on that storage.</summary>
 	public static bool IsExtra(Thing thing)
 	{
-		if (!StorageItemLimiterModSettings.bHaulExtraOut || thing == null || !thing.Spawned) return false;
+		if (thing == null || !thing.Spawned) return false;
 		ISlotGroupParent storage = StorageAt(thing.Position, thing.Map);
-		return storage != null && IsLimited(storage, thing.def) && ExcessIn(storage, thing.def) > 0;
+		if (storage == null || !IsLimited(storage, thing.def)) return false;
+		if (StorageItemLimiterModSettings.bHaulExtraOut) return ExcessIn(storage, thing.def) > 0;
+		if (!haulOutOnce.Contains((storage, thing.def))) return false;
+		if (ExcessIn(storage, thing.def) > 0) return true;
+		if (StoredCount(storage, thing.def) <= LimitOf(storage, thing.def)) EndHaulOut(storage, thing.def);
+		return false;
 	}
+
+	// ---------------------------------------------------------------- "Haul extra out" (once)
+
+	/// <summary>Storage + item pairs whose extra colonists take out once, while the setting is off. An entry ends
+	/// when the storage is back within that limit, or when its limits change.</summary>
+	private static readonly HashSet<(ISlotGroupParent storage, ThingDef def)> haulOutOnce = new();
+
+	/// <summary>Items this storage (or its linked group) holds more of than its limit.</summary>
+	public static List<ThingDef> OverLimit(ISlotGroupParent storage) =>
+		LimitSystemHelper.LimitsOf(storage).Where(l => StoredCount(storage, l.def) > l.limit).Select(l => l.def).ToList();
+
+	/// <summary>True while colonists are taking out the extra after "Haul extra out" was pressed.</summary>
+	public static bool HaulingExtraOut(ISlotGroupParent storage)
+	{
+		foreach ((ISlotGroupParent s, ThingDef def) in haulOutOnce.ToArray())
+		{
+			if (!SameScope(storage, s)) continue;
+			if (StoredCount(s, def) > LimitOf(s, def)) return true;
+			EndHaulOut(s, def);
+		}
+		return false;
+	}
+
+	/// <summary>"Haul extra out": colonists take out what is over the limit right now, then it stops.</summary>
+	public static void HaulExtraOutOnce(ISlotGroupParent storage)
+	{
+		List<ThingDef> over = OverLimit(storage);
+		foreach (ISlotGroupParent part in Scope(storage).ToArray())
+			foreach (ThingDef def in over)
+				haulOutOnce.Add((part, def));
+		Recalc(storage);
+	}
+
+	private static void EndHaulOut(ISlotGroupParent storage, ThingDef def)
+	{
+		foreach (ISlotGroupParent part in Scope(storage).ToArray()) haulOutOnce.Remove((part, def));
+	}
+
+	public static void ResetForNewGame() => haulOutOnce.Clear();
 
 	/// <summary>After a limit changed: let the haul lister look at the storage's items again right away, so
 	/// extras get picked up without waiting for its slow background pass.</summary>
 	public static void Notify_LimitChanged(ISlotGroupParent storage)
+	{
+		if (storage != null) haulOutOnce.RemoveWhere(e => SameScope(storage, e.storage));
+		Recalc(storage);
+	}
+
+	private static void Recalc(ISlotGroupParent storage)
 	{
 		Invalidate();
 		Map map = storage?.Map;

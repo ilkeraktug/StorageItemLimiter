@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using StorageItemLimiterMod.Source.Helpers;
-using StorageItemLimiterMod.Source.Trackers.CopyTrackers;
 using StorageItemLimiterMod.Source.Trackers.LimitTrackers;
 using UnityEngine;
 using Verse;
@@ -47,19 +46,5 @@ public static class Building_Storage_ExposeData_Patcher
 		Scribe_Collections.Look(ref StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder, "ThingLimitsByStorage", LookMode.Value, LookMode.Value);
 		if (Scribe.mode == LoadSaveMode.LoadingVars)
 			StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder = LimitKeys.ConvertLegacyKeys(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder);
-	}
-}
-
-[HarmonyPatch(typeof(StorageSettings), nameof(StorageSettings.ExposeData), null)]
-public static class StorageSettings_ExposeData_Patcher
-{
-	public static void Postfix(StorageSettings __instance)
-	{
-		if (!StorageCopyTracker.StorageGizmoSettings.ContainsKey(__instance))
-		{
-			StorageCopyTracker.StorageGizmoSettings.Add(__instance, new StorageGizmoSettings());
-		}
-
-		Scribe_Values.Look(ref StorageCopyTracker.StorageGizmoSettings[__instance].bShouldCopyLimitSettings, "bShouldCopyLimitSettings", true, false);
 	}
 }

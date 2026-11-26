@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
+using StorageItemLimiterMod.Source.Core.Mod;
 using StorageItemLimiterMod.Source.Helpers;
 using StorageItemLimiterMod.Source.UI;
 using UnityEngine;
@@ -73,6 +74,25 @@ public static class LimitsGizmoPatches
 		foreach (Gizmo g in gizmos) yield return g;
 		if (storage is Thing { Faction: { } faction } && faction != Faction.OfPlayer) yield break;
 		yield return MakeGizmo(storage);
+		if (!StorageItemLimiterModSettings.bHaulExtraOut && LimitEngine.OverLimit(storage).Count > 0)
+			yield return MakeHaulOutGizmo(storage);
+	}
+
+	private static readonly Texture2D HaulIcon = ContentFinder<Texture2D>.Get("UI/Designators/Haul");
+
+	/// <summary>"Haul extra out": shown on a storage over its limit while the setting "haul extra items out" is
+	/// off. Colonists take the extra out once.</summary>
+	public static Command_Action MakeHaulOutGizmo(ISlotGroupParent storage)
+	{
+		var cmd = new Command_Action
+		{
+			defaultLabel = "haulExtraOutGizmoLabel".Translate(),
+			defaultDesc = "haulExtraOutGizmoDesc".Translate(),
+			icon = HaulIcon,
+			action = () => LimitEngine.HaulExtraOutOnce(storage),
+		};
+		if (LimitEngine.HaulingExtraOut(storage)) cmd.Disable("haulExtraOutGizmoBusy".Translate());
+		return cmd;
 	}
 
 	public static Command_Action MakeGizmo(ISlotGroupParent storage)

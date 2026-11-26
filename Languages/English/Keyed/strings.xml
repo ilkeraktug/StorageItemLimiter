@@ -99,15 +99,19 @@ Use "Set limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
 	<addLimitsNothingTicked>Tick some items first</addLimitsNothingTicked>
 	<addLimitsNoChanges>Close</addLimitsNoChanges>
 	<addLimitsSave>Save changes ({0})</addLimitsSave>
-	<addLimitsAllowAsk>{1} doesn't allow these items right now:
-
-{0}
-
-Allow them too, so the limit can be used?</addLimitsAllowAsk>
+	<allowItemsTitle>Not allowed on {0}</allowItemsTitle>
+	<allowItemsExplain>A limit does nothing until the item is allowed here.</allowItemsExplain>
 	<addLimitsAllowYes>Allow and limit</addLimitsAllowYes>
 	<addLimitsAllowNo>Only set the limit</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Haul extra out</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Colonists take out what is over the limit right now, once. (The setting "Haul extra items out when over the limit" is off, so they don't do it on their own.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Colonists are already hauling the extra out.</haulExtraOutGizmoBusy>
 	<copyLimitsGizmoLabel>Copy limits</copyLimitsGizmoLabel>
-	<copyLimitsGizmoDesc>When on, Copy/Paste settings also copies this storage's item limits.</copyLimitsGizmoDesc>
+	<copyLimitsGizmoDesc>Copies this storage's item limits only (not what it allows). Use Paste limits on another stockpile or shelf.</copyLimitsGizmoDesc>
+	<copyLimitsDone>Copied {0} limits</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Paste limits</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Replaces this storage's item limits with the {0} copied ones. What it allows doesn't change.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Copy limits from a storage first.</pasteLimitsNothingCopied>
 	<limitsOverlaySummaryOk>{0} limits, all ok</limitsOverlaySummaryOk>
 	<limitsOverlaySummaryOver>{0} limits, {1} over</limitsOverlaySummaryOver>
 	<limitsOverlayClickTip>Click to open its Limits tab.</limitsOverlayClickTip>

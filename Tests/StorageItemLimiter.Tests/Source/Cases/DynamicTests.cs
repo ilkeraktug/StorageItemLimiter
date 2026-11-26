@@ -72,6 +72,31 @@ public static class DynamicTests
 		t.ExpectEq(20, Count(overflow, Steel), "steel moved to overflow");
 	}
 
+	[SilTest("dynamic.haul_extra_out_button_once", About = "Setting \"haul extra out\" off: nothing moves until the player presses \"Haul extra out\"; then the extra goes once, and a later lower limit is not hauled out on its own.")]
+	static IEnumerable<object> D1b(TestContext t)
+	{
+		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bHaulExtraOut = false;
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		Zone_Stockpile overflow = Overflow(Steel);
+		Spawn(Steel, 30, C(22, 22));
+		yield return Wait.Ticks(60);
+		t.Require(Count(zone, Steel) == 30, "setup: 30 steel stored");
+		Limits.Set(zone, Steel, 10);
+		yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel));
+		t.ExpectEq(30, Count(zone, Steel), "setting off: steel stays over the limit");
+		t.Expect(StorageItemLimiterMod.Source.Helpers.LimitEngine.OverLimit(zone).Contains(Steel), "stockpile reported over its limit (button shown)");
+
+		StorageItemLimiterMod.Source.Helpers.LimitEngine.HaulExtraOutOnce(zone);
+		yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel));
+		t.ExpectEq(10, Count(zone, Steel), "after the button: steel left in the stockpile");
+		t.ExpectEq(20, Count(overflow, Steel), "after the button: steel moved to overflow");
+		t.Expect(!StorageItemLimiterMod.Source.Helpers.LimitEngine.HaulingExtraOut(zone), "haul-out ended once within the limit");
+
+		Limits.Set(zone, Steel, 5);
+		yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel));
+		t.ExpectEq(10, Count(zone, Steel), "button was once: a later lower limit isn't hauled out");
+	}
+
 	[SilTest("dynamic.lower_limit_shelf_hauls_extra_out")]
 	static IEnumerable<object> D2(TestContext t)
 	{
