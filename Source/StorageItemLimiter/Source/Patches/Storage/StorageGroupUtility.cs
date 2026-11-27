@@ -75,7 +75,9 @@ public static class StorageGroup_RemoveMember_Patches
 }
 
 /// <summary>Gravship takeoff unlinks the shelves on board and links them again on landing.</summary>
+#if !RW_1_5 // no gravships before 1.6: the flag just stays false
 [HarmonyPatch(typeof(Gravship), "CopyStorageGroups")]
+#endif
 public static class Gravship_CopyStorageGroups_Patch
 {
 	public static bool InProgress;

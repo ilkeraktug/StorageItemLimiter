@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!--
       One code base for every supported RimWorld version.
+        dotnet build -c Release -p:GameVersion=1.5   -> ../../1.5/Assemblies  (Unity/Mono, net472, symbol RW_1_5)
         dotnet build -c Release -p:GameVersion=1.6   -> ../../1.6/Assemblies  (Unity/Mono, net472, symbol RW_1_6)
         dotnet build -c Release -p:GameVersion=1.7   -> ../../1.7/Assemblies  (.NET 10 runtime, symbol RW_1_7)
-      Build both with ./build.sh in the repo root. Put version-specific code behind #if RW_1_6 / #if RW_1_7.
+      Build both with ./build.sh in the repo root. Put version-specific code behind #if RW_1_5 / #if RW_1_6 / #if RW_1_7.
     -->
     <PropertyGroup>
         <AssemblyName>StorageItemLimiterMod</AssemblyName>
@@ -21,6 +22,15 @@
         <!-- each version has its own obj/<version>; never compile another version's generated files -->
         <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
     </PropertyGroup>
+
+    <!-- ===== RimWorld 1.5: Unity/Mono, reference assemblies from NuGet ===== -->
+    <PropertyGroup Condition="'$(GameVersion)' == '1.5'">
+        <TargetFramework>net472</TargetFramework>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(GameVersion)' == '1.5'">
+        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.5.4409" />
+        <PackageReference Include="Lib.Harmony" Version="2.3.3" ExcludeAssets="runtime" />
+    </ItemGroup>
 
     <!-- ===== RimWorld 1.6: Unity/Mono, reference assemblies from NuGet ===== -->
     <PropertyGroup Condition="'$(GameVersion)' == '1.6'">

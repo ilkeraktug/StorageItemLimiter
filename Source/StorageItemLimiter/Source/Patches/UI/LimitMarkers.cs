@@ -104,7 +104,11 @@ public static class LimitMarkers
 	{
 		overlay = StorageItemLimiterModSettings.bShowLimitsOverlay;
 		Map map = Find.CurrentMap;
+#if RW_1_5
+		if (map == null || WorldRendererUtility.WorldRenderedNow) return false;
+#else
 		if (map == null || WorldRendererUtility.WorldRendered) return false;
+#endif
 		return overlay || Find.Selector.SelectedObjects.Any(o => o is Zone_Stockpile or Building_Storage);
 	}
 
