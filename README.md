@@ -1,5 +1,6 @@
-# ThingLimiter
-Rimworld ThingLimiter mod
+# Storage Item Limiter
+RimWorld mod: set how many of each item a stockpile or shelf keeps.
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3260714470)
 
 ## Development
 

@@ -78,3 +78,6 @@ Tests/Profile-*/
 Tests/StorageItemLimiter.Tests/1.5/
 Tests/StorageItemLimiter.Tests/1.6/
 Tests/StorageItemLimiter.Tests/1.7/
+
+# local preview of the Steam page
+Steam/preview.html

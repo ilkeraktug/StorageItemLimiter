@@ -1,91 +1,57 @@
-[h1]Storage Item Limiter[/h1]
-[b]Choose how many of each item a stockpile or shelf keeps.[/b]
-"50 steel by the workbench." "8 meals in the dining-room fridge." "10 medicine in each hospital shelf." Colonists stop hauling when the number is reached and fill it up again when it drops. The rest goes to your main storage.
+Set how many of an item a stockpile or shelf should hold. When it has that many, colonists stop bringing more. When some gets used, they top it up again. Everything else goes to your other storage.
 
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/overlay.png[/img]
+I use it for things like 8 meals on the shelf in the prison, 50 steel next to the workbenches, or a small stockpile by the kitchen that always has enough raw food, so cooks don't walk across the map.
 
-[hr][/hr]
-[h2]Big update: rebuilt from the ground up[/h2]
-Most of the mod was rewritten based on your comments here. Thank you to everyone who reported a problem.
+[img]https://raw.githubusercontent.com/ilkeraktug/StorageItemLimiter/main/Steam/img/overlay.png[/img]
+
+[h2]November 2026 update[/h2]
+A lot of you said the limits didn't work, or that you couldn't find where to set them. This update fixes both:
 [list]
-[*][b]Limits really hold now.[/b] Items colonists are already carrying count too, so several haulers no longer overfill a storage together. If you lower a limit, colonists already on the way put down only what still fits.
-[*][b]No more hidden middle-click.[/b] Every storage has a [b]Limits[/b] tab and a [b]Limits[/b] button. (Middle-click on an item in the Storage tab still works if you like it.)
-[*][b]Adaptive Storage Framework is supported.[/b] Limits are tested on every Adaptive Storage building.
-[*][b]Changing the game language no longer deletes your limits.[/b] Old saves are converted automatically.
-[*]Mech haulers, "take to specific stockpile" bills, stack-size mods and gravships respect limits too. Limits stay with the storage after landing.
+[*]Limits actually hold now, also on 1.7. Items a colonist is already carrying to the shelf are counted, so three haulers can't overfill it together.
+[*]You don't need to know about middle-click anymore. Every storage has a Limits button and a Limits tab.
+[*]Works with Adaptive Storage Framework, stack size mods and mech haulers.
+[*]Changing the game language no longer wipes your limits.
+[*]Old saves are converted, you don't need to set anything again.
 [/list]
 
-[hr][/hr]
-[h2]How to use it[/h2]
-[h3]1. Open the Limits tab[/h3]
-Select any stockpile or shelf and click the [b]Limits[/b] button, or open the [b]Limits[/b] tab next to Storage. It lists every limit by category, with a bar that fills up as items come in and turns [b]red[/b] when a storage holds too much. Click a number to change it, or the bin to remove it.
+[h2]How to use[/h2]
+Select a stockpile or shelf and press [b]Limits[/b]. Then [b]Set limits[/b], type a number next to the item, and save. Empty box = no limit.
 
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/limits_tab.png[/img]
+[img]https://raw.githubusercontent.com/ilkeraktug/StorageItemLimiter/main/Steam/img/set_limits.png[/img]
 
-[h3]2. Set limits[/h3]
-Click [b]Set limits[/b]. Type a number next to any item. To give many items the same limit, tick them (or a whole category), type the number once and click [b]Fill in[/b]. An empty box means no limit. Nothing changes until you click [b]Save changes[/b].
+Want the same number on lots of items? Tick them (or a whole category), type it once at the bottom and press Fill in.
+
+The Limits tab shows what's in the storage against each limit. The bar goes red if it's holding too much.
+
+[img]https://raw.githubusercontent.com/ilkeraktug/StorageItemLimiter/main/Steam/img/limits_tab.png[/img]
+
+There's also a map overlay (bottom right, next to the other overlay buttons) that writes the numbers over every limited storage, so you can check the whole base at a glance.
+
+[h2]Things worth knowing[/h2]
 [list]
-[*][b]Search[/b] box, [b]Only allowed here[/b] and [b]Only limited[/b] filters
-[*]"Stored / limit" column shows what is in this storage right now
-[*]Items the storage doesn't accept are greyed out but can still be limited
+[*][b]Lowering a limit:[/b] colonists carry only the extra out, and only if another storage has room. If you'd rather they leave it until it's used up, turn off "Haul extra items out" in the settings. There's a Haul extra out button for when you want it done once.
+[*][b]Linked shelves[/b] share their limits and count together: 8 meals on 3 linked shelves means 8 total. You can make them count separately in the settings.
+[*][b]Copy / Paste limits[/b] buttons copy just the limits. The game's normal copy/paste doesn't touch them.
+[*]If you limit an item the storage doesn't accept, it asks if you want to allow it. A limit on a disallowed item does nothing.
+[*]Middle-click on an item in the Storage tab still opens the limit window, if you're used to it. You can change the button in the settings.
 [/list]
 
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/set_limits.png[/img]
+[h2]Versions and compatibility[/h2]
+[table]
+[tr][th]RimWorld[/th][/tr]
+[tr][td]1.7[/td][/tr]
+[tr][td]1.6[/td][/tr]
+[tr][td]1.5[/td][/tr]
+[/table]
 
-If you set a limit on an item the storage doesn't allow, the mod asks whether to allow it too. A limit does nothing until the item is allowed.
-
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/not_allowed.png[/img]
-
-[h3]3. See your limits on the map[/h3]
-Turn on the new [b]limits overlay[/b] (bottom-right overlay buttons). Every limited storage shows lines like "Steel 50/50". Lines over a limit come first and in red. Storages with many limits show a short summary such as "24 limits, 1 over". Hover for the full list, click to open its Limits tab.
-When you select a storage, any storage that holds too much shows a red [b]![/b] mark.
-
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/over_limit_mark.png[/img]
-
-[h3]4. Buttons on every storage[/h3]
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/gizmos.png[/img]
 [list]
-[*][b]Limits (n)[/b] opens the Limits tab.
-[*][b]Copy limits / Paste limits[/b] copy only the limits, not what the storage allows. Works between stockpiles and shelves. The game's own Copy/Paste settings leave limits alone.
-[*][b]Haul extra out[/b] appears when a storage is over its limit and automatic hauling is turned off. Colonists take the extra out once.
+[*]Needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[*]Safe to add to a running save.
+[*]Works with Adaptive Storage Framework, nutrient paste hoppers, Ideology shelves, mech haulers and stack size mods.
+[*]Bookcases are not supported.
+[*]English and Turkish. Translations welcome.
 [/list]
 
-[hr][/hr]
-[h2]What happens when a storage is over its limit?[/h2]
-For example, you lower steel from 200 to 50. By default colonists move [b]only the extra 150[/b] to other storage that has room. If no storage has room, nothing moves, so your colonists don't get stuck in busy work. Prefer to leave the extra until it gets used? Turn off [i]"Haul extra items out when over the limit"[/i] in the mod settings and use the [b]Haul extra out[/b] button when you want it.
-
-[h2]Linked shelves[/h2]
-[img]https://raw.githubusercontent.com/ilkeraktug/ThingLimiter/main/Steam/img/linked.png[/img]
-Linked shelves always have the same limits. By default the items are [b]counted across all of them[/b]: "8 meals" on 3 linked shelves means 8 in total. Turn off [i]"Count all linked storage buildings as one"[/i] to count each shelf separately instead.
-A shelf that joins a linked group takes the group's limits, and a message tells you so. Click the blue strip in the Limits tab to select the whole group.
-
-[hr][/hr]
-[h2]Ideas[/h2]
-[list]
-[*][b]Kitchen:[/b] a small stockpile next to the stove with 75 raw food and 10 herbal medicine for the doctor.
-[*][b]Workshops:[/b] 50 steel, 30 wood and 10 components by the benches, the rest in the main warehouse.
-[*][b]Dining room:[/b] a shelf with 8 simple meals, so food stays fresh in the freezer.
-[*][b]Bedrooms and hospital:[/b] a little medicine and a few drugs right where they are needed.
-[*][b]Far-away farms:[/b] a nearby storage that stays topped up with exactly what the kitchen uses.
-[/list]
-
-[h2]Mod settings[/h2]
-[list]
-[*]Which mouse button opens the limit window from the Storage tab (middle-click by default)
-[*]Haul extra items out when over the limit (on by default)
-[*]Count linked shelves as one / share limits / keep limits when unlinked
-[*]"Clear all" button and its warning
-[/list]
-
-[h2]Compatibility[/h2]
-[list]
-[*][b]RimWorld 1.6 and 1.7.[/b] The 1.5 version is the old one and is no longer updated.
-[*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
-[*]Safe to add to an existing save. Old saves of this mod are converted automatically.
-[*]Tested: Adaptive Storage Framework (all buildings), mech haulers, stack-size mods, gravships. Pick Up And Haul should work too (it uses the same game checks), but isn't tested yet.
-[*]Languages: English, Turkish. Translations are welcome.
-[/list]
-
-[h2]Bugs and ideas[/h2]
-Found a problem? Please leave a comment with your RimWorld version, what you set, and what happened. A log (Player.log, or HugsLib's log share) helps a lot.
-Source code: [url=https://github.com/ilkeraktug/ThingLimiter]github.com/ilkeraktug/ThingLimiter[/url]
+[h2]Bugs[/h2]
+Leave a comment with your RimWorld version, what limit you set and what happened. A log helps a lot.
+Source: [url=https://github.com/ilkeraktug/StorageItemLimiter]github.com/ilkeraktug/StorageItemLimiter[/url]

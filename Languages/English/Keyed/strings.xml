@@ -32,8 +32,8 @@
 	<bHaulExtraOutTooltip>When a storage holds more than its limit (for example after you lower it), colonists move only the extra to other storage that has room. Turn off to leave the extra where it is until it gets used.</bHaulExtraOutTooltip>
 	<clearLimitSettingsHeadline>Clear Button Settings</clearLimitSettingsHeadline>
 	<!-- Input Settings -->
-	<mouseInputButtonLabel>Thing Limiter Window Open Button</mouseInputButtonLabel>
-	<mouseInputButtonTooltip>When hovered label name, click specified mouse button to open thing limiter window</mouseInputButtonTooltip>
+	<mouseInputButtonLabel>Mouse button that opens the limit window</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>In the Storage tab, hover over an item and click this mouse button to set its limit.</mouseInputButtonTooltip>
 	<leftMouseButton>Left Mouse Click</leftMouseButton>
 	<rightMouseButton>Right Mouse Click</rightMouseButton>
 	<middleMouseButton>Middle Mouse Click</middleMouseButton>

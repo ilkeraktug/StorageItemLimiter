@@ -16,17 +16,13 @@
 			<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
 		</li>
 	</modDependencies>
-	<description>Enables storage units to have limitations on the number of things they can hold.
-		How to use :
-	
-		* Open storage settings and click on item label with specified mouse button in settings to open Limit Window.
-		* Specify the limit for that item.
-		* Type -1 to set unlimited.
-	
-	
-		Things to AVOID:
-	
-		* Do NOT change language if you have any limit settings, otherwise all saved limit settings will be deleted.
-	
-		For more settings, please check mod settings</description>
+	<description>Set how many of an item a stockpile or shelf should hold. When it has that many, colonists stop bringing more. When some gets used, they top it up again.
+
+How to use: select a stockpile or shelf, press Limits, then Set limits. Type a number next to an item and save. Empty box = no limit.
+
+The Limits tab shows what's stored against each limit, and the limits overlay (bottom right) shows the numbers on the map.
+
+Linked shelves share their limits. Copy / Paste limits buttons copy just the limits. More options in the mod settings.
+
+RimWorld 1.5, 1.6 and 1.7. Needs Harmony. Safe to add to a running save. Bookcases are not supported.</description>
 </ModMetaData>
