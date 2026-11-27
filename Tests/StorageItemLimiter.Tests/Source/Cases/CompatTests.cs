@@ -12,6 +12,7 @@ namespace StorageItemLimiterTests.Cases;
 /// <summary>DLC + other-mod interactions.</summary>
 public static class CompatTests
 {
+#if !RW_1_5 // gravships came with 1.6 (Odyssey)
 	// ------------------------------------------------------------------ Odyssey gravship
 
 	/// <summary>Ship floor R(4,4,14,12) with grav engine, thruster and pilot console. Anything placed on it flies along.</summary>
@@ -183,7 +184,9 @@ public static class CompatTests
 			BindTo(map, C(0, 0) + offset);
 			Haulers.Clear();
 			Haulers.Add(hauler);
-			Spawn(Steel, 30, C(30, 37));
+			// On the ship floor, next to the engine. The landing map is freshly generated: a spot further away can be
+			// fogged or walled off (seeds 5 and 8 on 1.6 put it where nobody can haul it).
+			Spawn(Steel, 30, C(9, 14));
 			yield return Wait.Settle(() => Count(zone, Steel) * 10000 + Count(shelf, Steel) * 100 + Count(la, Steel) + Count(lb, Steel));
 			t.ExpectEq(6, Count(zone, Steel), "steel hauled into the landed stockpile");
 			t.ExpectEq(4, Count(shelf, Steel), "steel hauled onto the landed shelf");
@@ -272,6 +275,8 @@ public static class CompatTests
 		foreach (object o in CheckLanded(t, cargo, CurMap, engineCell)) yield return o;
 	}
 
+#endif
+
 	// ------------------------------------------------------------------ Biotech mechs
 
 	[SilTest("compat.mech_hauler_respects_limit", About = "Steam report: items ignored the limit, maybe because mechs did the hauling. A Lifter mech is the only hauler; the limit must hold.")]
@@ -324,11 +329,13 @@ public static class CompatTests
 			Zone_Stockpile overflow = Overflow(Steel);
 			Limits.Set(zone, Steel, 10);
 			Spawn(Steel, 750, C(2, 8));
-			yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel));
+			// One hauler moving 750 steel takes many trips: ~12k ticks on 1.7, close to the default 20k timeout.
+			const int timeout = 60000;
+			yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel), timeoutTicks: timeout);
 			t.ExpectEq(10, Count(zone, Steel), "steel in the limited stockpile (stack of 750, limit 10)");
 			t.ExpectEq(740, Count(overflow, Steel), "steel in overflow");
 			Limits.Set(zone, Steel, 200);
-			yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel));
+			yield return Wait.Settle(() => Count(zone, Steel) * 1000 + Count(overflow, Steel), timeoutTicks: timeout);
 			t.ExpectEq(200, Count(zone, Steel), "steel after raising the limit to 200 (more than a vanilla stack)");
 		}
 		finally

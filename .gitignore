@@ -74,4 +74,7 @@ bin/
 obj/
 # In-game test runner: isolated game profile (saves, logs, caches) + built test mod
 Tests/Profile/
+Tests/Profile-*/
+Tests/StorageItemLimiter.Tests/1.5/
+Tests/StorageItemLimiter.Tests/1.6/
 Tests/StorageItemLimiter.Tests/1.7/

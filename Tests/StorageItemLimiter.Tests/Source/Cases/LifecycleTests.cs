@@ -286,6 +286,9 @@ public static class LifecycleTests
 	{
 		if (!System.IO.File.Exists(System.IO.Path.Combine(GenFilePaths.SavedGamesFolderPath, FixtureTests.LabelFormatSave + ".rws")))
 			t.Skip("fixture save missing (Tests/Fixtures not unpacked)");
+#if RW_1_5
+		t.Skip("fixture save was written by 1.7; 1.5 cannot load newer saves");
+#endif
 		// The fixture is a different game: come back to the run's game afterwards so later tests are unaffected.
 		foreach (object o in Save(t, ResumeSave)) yield return o;
 		foreach (object o in SaveAndLoad(t, FixtureTests.LabelFormatSave, loadOnly: true)) yield return o;
@@ -332,6 +335,9 @@ public static class LifecycleTests
 	{
 		if (!System.IO.File.Exists(System.IO.Path.Combine(GenFilePaths.SavedGamesFolderPath, FixtureTests.LabelFormatSave + ".rws")))
 			t.Skip("fixture save missing (Tests/Fixtures not unpacked)");
+#if RW_1_5
+		t.Skip("fixture save was written by 1.7; 1.5 cannot load newer saves");
+#endif
 		// Leave limited stockpiles behind in this game (low and high zone IDs).
 		for (int i = 0; i < 20; i++)
 		{

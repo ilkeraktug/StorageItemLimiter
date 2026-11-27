@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build the mod + test mod, deploy to RimWorld 1.7, run the in-game tests, compare with the baseline.
+# Build the mod + test mod, deploy to the installed RimWorld, run the in-game tests, compare with the baseline.
+# Works on whatever version Steam has installed (1.5, 1.6 or 1.7: read from the game's Version.txt).
 #
 #   Tests/run-tests.sh                      all tests, compared with Tests/known-failures.txt
 #   Tests/run-tests.sh dynamic.             only tests whose name starts with "dynamic."  (a.,b. = several)
@@ -14,11 +15,21 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GAME_DIR="${RIMWORLD_DIR:-/r/SteamLibrary/steamapps/common/RimWorld}"
-LOG="$(cygpath -u "$USERPROFILE")/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"
-PROFILE="$ROOT/Tests/Profile"
+GAME_VERSION_FULL="$(tr -d '\r\n' < "$GAME_DIR/Version.txt")"   # e.g. "1.6.4871 rev590"
+GV="${GAME_VERSION_FULL:0:3}"                                    # e.g. "1.6"
+case "$GV" in 1.5|1.6|1.7) ;; *) echo "!! unsupported game version '$GAME_VERSION_FULL'"; exit 2 ;; esac
+LOGDIR="$(cygpath -u "$USERPROFILE")/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios"
+# 1.7 (Waylith) writes Logs/Player.log; 1.5/1.6 (Unity) write Player.log next to it
+if [ "$GV" = 1.7 ]; then LOG="$LOGDIR/Logs/Player.log"; else LOG="$LOGDIR/Player.log"; fi
+# 1.7 ships RimWorld.exe; 1.5/1.6 ship the Unity player RimWorldWin64.exe
+if [ "$GV" = 1.7 ]; then GAME_EXE=RimWorld.exe; else GAME_EXE=RimWorldWin64.exe; fi
+# each game version gets its own profile: an older game must not read a newer game's prefs/saves
+if [ "$GV" = 1.7 ]; then PROFILE="$ROOT/Tests/Profile"; else PROFILE="$ROOT/Tests/Profile-$GV"; fi
 OUT="$PROFILE/SILTests"
 RESULTS="$OUT/results.txt"
 BASELINE="$ROOT/Tests/known-failures.txt"
+[ "$GV" != 1.7 ] && [ -f "$ROOT/Tests/known-failures-$GV.txt" ] && BASELINE="$ROOT/Tests/known-failures-$GV.txt"
+echo "== RimWorld $GAME_VERSION_FULL (profile: ${PROFILE#$ROOT/})"
 TIMEOUT="${TIMEOUT:-1800}"
 # Tests start from the mod's default settings: drop whatever the demo map saved into the shared test profile.
 rm -f "$PROFILE"/Config/Mod_StorageItemLimiter_*.xml
@@ -40,21 +51,36 @@ while [ $# -gt 0 ]; do
 done
 
 echo "== build"
-"$ROOT/build.sh" 1.6 1.7 || exit 1   # both versions must compile; tests run on 1.7
-dotnet build -c Release -v q -nologo "$ROOT/Tests/StorageItemLimiter.Tests/Source" | grep -E "error|Warn|Build succeeded" || exit 1
+# 1.5/1.6 compile against NuGet references, so they always build; 1.7 compiles against the installed game,
+# so it only builds while 1.7 is installed.
+BUILD_VERSIONS="1.5 1.6"; [ "$GV" = 1.7 ] && BUILD_VERSIONS="1.5 1.6 1.7"
+build_out=$("$ROOT/build.sh" $BUILD_VERSIONS 2>&1); echo "$build_out"
+echo "$build_out" | grep -q " error " && { echo "!! mod build failed"; exit 1; }
+test_out=$(dotnet build -c Release -v q -nologo -p:GameVersion="$GV" "$ROOT/Tests/StorageItemLimiter.Tests/Source" 2>&1 | grep -E "error|Warn|Build succeeded"); echo "$test_out"
+echo "$test_out" | grep -q " error " && { echo "!! test mod build failed"; exit 1; }
 
 echo "== deploy"
 MOD="$GAME_DIR/Mods/StorageItemLimiter"; TMOD="$GAME_DIR/Mods/StorageItemLimiterTests"
 rm -rf "$MOD" "$TMOD"; mkdir -p "$MOD" "$TMOD"
-cp -r "$ROOT/About" "$ROOT/Languages" "$ROOT/Textures" "$ROOT/1.7" "$MOD/"
-cp -r "$ROOT/Tests/StorageItemLimiter.Tests/About" "$ROOT/Tests/StorageItemLimiter.Tests/1.7" "$TMOD/"
+cp -r "$ROOT/About" "$ROOT/Languages" "$ROOT/Textures" "$ROOT/$GV" "$MOD/"
+cp -r "$ROOT/Tests/StorageItemLimiter.Tests/About" "$ROOT/Tests/StorageItemLimiter.Tests/$GV" "$TMOD/"
 
 # Test-friendly prefs: keep running when unfocused, small window, no cutscenes/autosaves/auto-pause
 P="$PROFILE/Config/Prefs.xml"
+if [ ! -f "$P" ]; then
+  # first run of this profile: the game fills in everything not listed
+  mkdir -p "$PROFILE/Config"
+  printf '<?xml version="1.0" encoding="utf-8"?>\n<PrefsData>\n  <runInBackground>True</runInBackground>\n  <fullscreen>False</fullscreen>\n  <screenWidth>1280</screenWidth>\n  <screenHeight>720</screenHeight>\n  <autosaveIntervalDays>1000</autosaveIntervalDays>\n  <resetModsConfigOnCrash>False</resetModsConfigOnCrash>\n  <pauseOnLoad>False</pauseOnLoad>\n  <automaticPauseMode>Never</automaticPauseMode>\n</PrefsData>\n' > "$P"
+fi
 if [ -f "$P" ]; then
   sed -i -E "s#<runInBackground>[^<]*#<runInBackground>True#; s#<fullscreen>[^<]*#<fullscreen>False#; s#<screenWidth>[^<]*#<screenWidth>1280#; s#<screenHeight>[^<]*#<screenHeight>720#; s#<gravshipCutscenes>[^<]*#<gravshipCutscenes>False#; s#<autosaveIntervalDays>[^<]*#<autosaveIntervalDays>1000#; s#<resetModsConfigOnCrash>[^<]*#<resetModsConfigOnCrash>False#; s#<pauseOnLoad>[^<]*#<pauseOnLoad>False#; s#<automaticPauseMode>[^<]*#<automaticPauseMode>Never#" "$P"
 fi
-mkdir -p "$PROFILE/Config"; cp "$ROOT/Tests/ModsConfig.test.xml" "$PROFILE/Config/ModsConfig.xml"
+mkdir -p "$PROFILE/Config"
+sed "s#<version>[^<]*</version>#<version>$GAME_VERSION_FULL</version>#" "$ROOT/Tests/ModsConfig.test.xml" > "$PROFILE/Config/ModsConfig.xml"
+# Odyssey came with 1.6. Steam keeps its Data folder on the 1.5 branch, and 1.5 hangs trying to load it.
+# Only take it out of activeMods: if it were missing from knownExpansions too, the game would treat it as newly
+# installed and switch it back on.
+[ "$GV" = 1.5 ] && sed -i '/<activeMods>/,/<\/activeMods>/{/ludeon.rimworld.odyssey/d}' "$PROFILE/Config/ModsConfig.xml"
 # reference saves the persistence tests load
 mkdir -p "$PROFILE/Saves"; for f in "$FIXTURES"/*.rws.gz; do [ -f "$f" ] && gunzip -c "$f" > "$PROFILE/Saves/$(basename "$f" .gz)"; done
 
@@ -67,12 +93,12 @@ fi
 run_once() {
   local label="$1"; shift
   echo "== run $label (filter='${FILTER:-*}')"
-  taskkill //F //IM RimWorld.exe >/dev/null 2>&1
+  taskkill //F //IM "$GAME_EXE" >/dev/null 2>&1
   mkdir -p "$OUT"; rm -f "$RESULTS"
   local args=(-quicktest "-savedatafolder=$(cygpath -m "$PROFILE")" "-siltestseed=$SEED" "$@")
   if [ -n "$FILTER" ]; then args+=("-siltest=$FILTER"); else args+=(-siltest); fi
   [ "$KEEP_OPEN" = 1 ] && args+=(-siltestkeepopen)
-  "$GAME_DIR/RimWorld.exe" "${args[@]}" >/dev/null 2>&1 &
+  "$GAME_DIR/$GAME_EXE" "${args[@]}" >/dev/null 2>&1 &
   local start=$(date +%s) ok=0
   while true; do
     sleep 5
@@ -80,13 +106,18 @@ run_once() {
     if grep -qE "Error while instantiating a mod|Could not load type 'HarmonyLib" "$LOG" 2>/dev/null; then
       echo "!! a mod failed to load (see Player.log)"; grep -m3 -E "Error while instantiating a mod|Could not load type" "$LOG" | cut -c1-300; break
     fi
-    if ! tasklist //FI "IMAGENAME eq RimWorld.exe" 2>/dev/null | grep -qi rimworld; then echo "!! game exited before tests finished (crash? see Crashes folder)"; break; fi
+    if ! tasklist //FI "IMAGENAME eq $GAME_EXE" 2>/dev/null | grep -qi rimworld; then echo "!! game exited before tests finished (crash? see Crashes folder)"; break; fi
     if (( $(date +%s) - start > TIMEOUT )); then echo "!! timeout after ${TIMEOUT}s"; break; fi
   done
-  [ "$KEEP_OPEN" = 1 ] && [ "$ok" = 1 ] || taskkill //F //IM RimWorld.exe >/dev/null 2>&1
+  [ "$KEEP_OPEN" = 1 ] && [ "$ok" = 1 ] || taskkill //F //IM "$GAME_EXE" >/dev/null 2>&1
   cp "$RESULTS" "$OUT/$label.txt" 2>/dev/null
   if grep -q "RUNNER CRASH" "$RESULTS" 2>/dev/null; then echo "!! test runner crashed:"; grep -A3 "RUNNER CRASH" "$RESULTS" | cut -c1-200; ok=0; fi
-  grep -E "^[0-9-]+ [0-9:.]+ +(ERROR)" "$LOG" | grep -vE "\[Vulkan|\[GraphicsDevice" | cut -c25-300 | sort | uniq -c | sort -rn | head -10 > "$OUT/$label.game-errors.txt"
+  if [ "$GV" = 1.7 ]; then
+    grep -E "^[0-9-]+ [0-9:.]+ +(ERROR)" "$LOG" | grep -vE "\[Vulkan|\[GraphicsDevice" | cut -c25-300 | sort | uniq -c | sort -rn | head -10 > "$OUT/$label.game-errors.txt"
+  else
+    # Unity's Player.log has no levels: count exception lines instead
+    grep -aE "Exception|^Error |Could not " "$LOG" | grep -avE "^ *at |^\(Filename|SILTest" | cut -c1-280 | sort | uniq -c | sort -rn | head -10 > "$OUT/$label.game-errors.txt"
+  fi
   [ "$ok" = 1 ]
 }
 

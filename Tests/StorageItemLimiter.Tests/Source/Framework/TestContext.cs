@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
+using Verse.AI.Group;
 
 namespace StorageItemLimiterTests.Framework;
 
@@ -32,7 +34,29 @@ public class TestContext
 	public int TicksElapsed => (Find.TickManager?.TicksGame ?? 0) - startTick;
 
 	// ---------- assertions (record + keep going) ----------
-	public void Fail(string msg) => Failures.Add(msg);
+	public void Fail(string msg)
+	{
+		if (Failures.Count == 0) LogHaulers();
+		Failures.Add(msg);
+	}
+
+	/// <summary>On the first failed check: what each hauler is doing and what job it would pick right now, so
+	/// "the mod gave no haul job" can be told apart from "the colonist was busy with something else".</summary>
+	private void LogHaulers()
+	{
+		try
+		{
+			foreach (Pawn p in Arena.Haulers)
+				Info($"hauler {p.LabelShort}: job={p.CurJobDef?.defName ?? "none"} jobAge={(p.CurJob == null ? -1 : Find.TickManager.TicksGame - p.CurJob.startTick)} " +
+				     $"pos={p.Position} drafted={p.Drafted} lord={p.GetLord()?.LordJob?.GetType().Name ?? "none"} " +
+				     $"mental={p.MentalStateDef?.defName ?? "none"} schedule={p.timetable?.CurrentAssignment?.defName ?? "?"} " +
+				     $"wouldDo={Describe(p.thinker?.MainThinkNodeRoot?.TryIssueJobPackage(p, default).Job)} " +
+				     $"haulables={p.Map?.listerHaulables.ThingsPotentiallyNeedingHauling().Count}");
+		}
+		catch (Exception e) { Info("hauler state unavailable: " + e.Message); }
+	}
+
+	private static string Describe(Verse.AI.Job job) => job == null ? "none" : $"{job.def.defName}(A={job.targetA},B={job.targetB},count={job.count})";
 
 	public bool Expect(bool condition, string msg)
 	{

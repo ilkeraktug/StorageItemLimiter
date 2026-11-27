@@ -1,4 +1,4 @@
-# In-game tests (RimWorld 1.7)
+# In-game tests (RimWorld 1.5, 1.6, 1.7)
 
 `StorageItemLimiter.Tests` is a dev-only mod that plays the real game and checks the limiter.
 Never publish it.
@@ -17,6 +17,23 @@ Tests/run-tests.sh --keep-open items.   # leave the game open afterwards to look
 Needs Steam running (Workshop mods only load through Steam). The script builds both mods, copies them
 to `<RimWorld>/Mods`, and starts the game with its own profile in `Tests/Profile` (your saves and mod
 list are never touched). Results: `Tests/Profile/SILTests/run1.txt` (one per run).
+
+### Other game versions
+
+The tests run on whatever version Steam has installed (read from the game's `Version.txt`). To switch:
+
+```bash
+Tests/switch-rimworld-version.sh 1.5    # closes Steam, picks branch version-1.5, waits for the download
+Tests/run-tests.sh
+Tests/switch-rimworld-version.sh 1.7    # back to "unstable"
+```
+
+- 1.5 and 1.6 get their own profile (`Tests/Profile-1.5`, `Tests/Profile-1.6`): an older game must not read
+  a newer game's prefs or saves. Results are in `Tests/Profile-<version>/SILTests/`.
+- 1.7 builds against the installed game, so it only builds while 1.7 is installed; 1.5/1.6 always build.
+- On 1.5: Odyssey is switched off (it came with 1.6, and 1.5 hangs on its leftover Data folder), the gravship
+  tests aren't compiled, and the two tests that load the 1.7 reference save are skipped.
+- A failed check logs what each hauler was doing and what job it would pick right now (`hauler …` lines).
 
 The script ends with **NEW FAILURES** (not in `known-failures.txt`) and **NOW PASSING** lists; exit code 1
 when something needs attention. After fixing a bug, its test moves from the baseline to "now passing".

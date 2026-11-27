@@ -154,12 +154,17 @@ public static class Arena
 			if (p.WorkTypeIsDisabled(w)) continue;
 			p.workSettings.SetPriority(w, haul && w == WorkTypeDefOf.Hauling ? 1 : 0);
 		}
+		// Needs are kept full (KeepPawnsHappy), so in its sleep hours a colonist can't sleep and just wanders instead
+		// of hauling. Which tests hit those hours depends on the game clock, so tests failed at random. Work all day.
+		if (p.timetable != null)
+			for (int hour = 0; hour < 24; hour++)
+				p.timetable.SetAssignment(hour, TimeAssignmentDefOf.Anything);
 	}
 
 	private static IntVec3 ParkingCell()
 	{
 		CellRect keepOut = Rect.ExpandedBy(3);
-		foreach (IntVec3 c in GenRadial.RadialCellsAround(Rect.CenterCell, Rect.Width, 60f))
+		foreach (IntVec3 c in GenRadial.RadialCellsAround(Rect.CenterCell, Rect.Width, Math.Min(60f, GenRadial.MaxRadialPatternRadius - 1f))) // 1.5 stops at ~56
 			if (c.InBounds(CurMap) && !keepOut.Contains(c) && c.Standable(CurMap)) return c;
 		return Rect.Min;
 	}
@@ -197,7 +202,7 @@ public static class Arena
 		// After a save is loaded the arena still points at the old map until the test re-binds; use the live one.
 		Map map = Find.CurrentMap;
 		if (map == null || Find.TickManager.TicksGame % 60 != 0) return;
-		foreach (Pawn p in map.mapPawns.FreeColonistsSpawned)
+		foreach (Pawn p in map.mapPawns.FreeColonistsSpawned.ToList())
 		{
 			if (p.needs == null) continue;
 			foreach (Need n in p.needs.AllNeeds)
@@ -205,6 +210,17 @@ public static class Arena
 				if (n is Need_Mood) continue;
 				try { n.CurLevelPercentage = 1f; } catch { }
 			}
+		}
+		// An idle colonist only looks for work again when its wander ends, and on 1.5 one wander can walk to the far
+		// edge of the map (2000+ ticks). Work that appears meanwhile (a limit lowered, "Haul extra out") then looks
+		// like "nothing gets hauled" and the test fails at random. Cut long wanders short so haulers re-think.
+		// Only colonists of the live map: after a save is loaded, Haulers still holds the old game's pawns.
+		foreach (Pawn p in map.mapPawns.FreeColonistsSpawned.ToList())
+		{
+			if (!Haulers.Contains(p)) continue;
+			Verse.AI.Job job = p.CurJob;
+			if (job == null || (job.def != JobDefOf.GotoWander && job.def != JobDefOf.Wait_Wander)) continue;
+			if (Find.TickManager.TicksGame - job.startTick > 300) p.jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
 		}
 	}
 

@@ -93,6 +93,7 @@ public static class Trace
 
 // Test ships in compat.gravship_* have no working thrusters/console; give them a launch direction so the
 // vanilla Gravship constructor can finish. Only fills in what vanilla would otherwise NRE on.
+#if !RW_1_5
 [HarmonyPatch(typeof(RimWorld.Planet.Gravship), "DetermineLaunchDirection")]
 static class TestShipLaunchDirection
 {
@@ -103,6 +104,7 @@ static class TestShipLaunchDirection
 		return false;
 	}
 }
+#endif
 
 // Any error the game logs while a test runs makes that test ERROR (an exception in the mod must never hide behind a PASS).
 [HarmonyPatch(typeof(Log), nameof(Log.Error), new[] { typeof(string) })]

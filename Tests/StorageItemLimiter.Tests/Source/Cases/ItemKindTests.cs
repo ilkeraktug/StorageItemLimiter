@@ -44,6 +44,14 @@ public static class ItemKindTests
 			t.Info($"parka {p.LabelCap}: forbidden={p.IsForbidden(Faction.OfPlayer)} zoneAccepts={zone.settings.AllowedToAccept(p)} overflowAccepts={overflow.settings.AllowedToAccept(p)} bestCell={(found ? cell.ToString() : "none")} haulable={p.def.EverHaulable} inHaulList={CurMap.listerHaulables.ThingsPotentiallyNeedingHauling().Contains(p)}");
 		}
 		yield return Wait.Settle(() => Count(zone, parka) * 100 + Count(overflow, parka));
+		if (Count(zone, parka) != 3)
+		{
+			foreach (Thing p in CurMap.listerThings.ThingsOfDef(parka))
+				t.Info($"parka {p.LabelCap} at {p.Position} in={(zone.ContainsCell(p.Position) ? "zone" : overflow.ContainsCell(p.Position) ? "overflow" : "loose")} haulList={CurMap.listerHaulables.ThingsPotentiallyNeedingHauling().Contains(p)} validBest={p.IsInValidBestStorage()}");
+			foreach (Pawn w in CurMap.mapPawns.FreeColonistsSpawned)
+				foreach (Apparel a in w.apparel?.WornApparel ?? new List<Apparel>())
+					if (a.def == parka) t.Info($"worn by {w.LabelShort}: {a.LabelCap}");
+		}
 		t.ExpectEq(3, Count(zone, parka), "parkas in limited stockpile");
 		t.ExpectAtMost(total - 3, Count(overflow, parka), "parkas in overflow (colonists may wear some)");
 		t.ExpectEq(Count(zone, parka), Limits.UiCount(zone, parka), "count shown in the limit window");
