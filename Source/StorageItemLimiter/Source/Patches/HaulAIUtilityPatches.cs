@@ -112,6 +112,26 @@ public static class WorkGiver_Merge_JobOnThing_Patch
 	}
 }
 
+/// <summary>
+/// Filling a nutrient paste hopper is its own hauling job: it sends food straight to the hopper's cell without
+/// the storage search above. With the hopper at its limit that became a haul of 1 (see the HaulToCellStorageJob
+/// patch) that the delivery check then refused, so colonists carried the food one grain at a time, forever.
+/// No room left: no hopper job.
+/// </summary>
+[HarmonyPatch(typeof(WorkGiver_CookFillHopper), nameof(WorkGiver_CookFillHopper.JobOnThing))]
+public static class WorkGiver_CookFillHopper_JobOnThing_Patch
+{
+	public static void Postfix(ref Job __result, Pawn pawn)
+	{
+		if (__result == null || pawn?.Map == null || __result.def != JobDefOf.HaulToCell) return;
+		Thing food = __result.targetA.Thing;
+		if (food == null || !__result.targetB.IsValid || __result.targetB.HasThing) return;
+		ISlotGroupParent hopper = LimitEngine.StorageAt(__result.targetB.Cell, pawn.Map);
+		if (hopper == null || !LimitEngine.IsLimited(hopper, food.def)) return;
+		if (LimitEngine.RoomFor(hopper, food.def, pawn) <= 0) __result = null;
+	}
+}
+
 /// <summary>Drops cached counts when hauls start/end or items enter/leave a storage.</summary>
 [HarmonyPatch]
 public static class LimitCacheInvalidation

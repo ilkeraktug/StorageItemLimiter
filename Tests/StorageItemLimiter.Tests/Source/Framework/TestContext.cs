@@ -56,7 +56,9 @@ public class TestContext
 		catch (Exception e) { Info("hauler state unavailable: " + e.Message); }
 	}
 
-	private static string Describe(Verse.AI.Job job) => job == null ? "none" : $"{job.def.defName}(A={job.targetA},B={job.targetB},count={job.count})";
+	private static string Describe(Verse.AI.Job job) => job == null ? "none" : $"{job.def.defName}(A={job.targetA}{Where(job.targetA)},B={job.targetB},count={job.count})";
+
+	private static string Where(Verse.LocalTargetInfo t) => t.HasThing && t.Thing.Spawned ? $" x{t.Thing.stackCount} at {t.Thing.Position}" : "";
 
 	public bool Expect(bool condition, string msg)
 	{

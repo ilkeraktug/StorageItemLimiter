@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using StorageItemLimiterMod.Source.Core.Mod;
 using StorageItemLimiterTests.Framework;
@@ -54,6 +55,36 @@ public static class StorageTypeTests
 
 	[SilTest("smallshelf.limit10")]
 	static IEnumerable<object> B6(TestContext t) => LimitWithOverflow(t, "smallshelf", Steel, 10, 1, 75);
+
+	[SilTest("styledshelf.limit10", About = "Ideology's techist shelf is the plain Shelf def with a style; limits must not care about the look.")]
+	static IEnumerable<object> B7(TestContext t) => LimitWithOverflow(t, "styledshelf", Steel, 10, 1, 75);
+
+	// ---- other vanilla storage buildings
+	[SilTest("hopper.limit10", About = "The nutrient paste hopper is a Building_Storage that only takes raw food.")]
+	static IEnumerable<object> H1(TestContext t) => LimitWithOverflow(t, "hopper", Def("RawRice"), 10, 1, 75);
+
+	[SilTest("bookcase.limit2", About = "Bookcases (1.5+) hold books inside the building instead of on its cells.")]
+	static IEnumerable<object> K1(TestContext t)
+	{
+		ThingDef caseDef = Def("Bookcase");
+		ThingDef novel = Def("Novel");
+		var chain = new List<string>();
+		for (System.Type ty = caseDef.thingClass; ty != null && ty != typeof(object); ty = ty.BaseType) chain.Add(ty.Name);
+		t.Info($"Bookcase class: {string.Join(" <- ", chain)}");
+		if (!typeof(Building_Storage).IsAssignableFrom(caseDef.thingClass))
+			t.Skip($"{caseDef.thingClass.Name} is not a Building_Storage: the mod offers no limits on bookcases");
+
+		UseHaulers(1);
+		var bookcase = (Building_Storage)Storage("Bookcase", C(22, 24), StoragePriority.Important, novel);
+		Zone_Stockpile overflow = Overflow(novel);
+		Limits.Set(bookcase, novel, 2);
+		for (int i = 0; i < 5; i++) Spawn(novel, 1, C(2 + i, 8));
+		int Held() => (bookcase as IThingHolder)?.GetDirectlyHeldThings()?.Where(x => x.def == novel).Sum(x => x.stackCount) ?? 0;
+		int InCase() => Count(bookcase, novel) + Held();
+		yield return Wait.Settle(() => InCase() * 100 + Count(overflow, novel));
+		t.ExpectEq(2, InCase(), "novels in the bookcase (limit 2)");
+		t.ExpectEq(3, Count(overflow, novel), "novels in overflow");
+	}
 
 	// ---- linked shelves (storage groups)
 	static (Building_Storage a, Building_Storage b) LinkedShelves(ThingDef def)

@@ -24,8 +24,20 @@ public static class Scenario
 			case "dumping": return MakeDumping(def, priority);
 			case "shelf": return Storage("Shelf", C(22, 24), priority, def);
 			case "smallshelf": return Storage("ShelfSmall", C(22, 24), priority, def);
+			case "hopper": return Storage("Hopper", C(22, 24), priority, def);
+			case "styledshelf": return StyledShelf(def, priority);
 			default: throw new ArgumentException(kind);
 		}
+	}
+
+	/// <summary>A shelf in Ideology's techist style: same def as the plain shelf, different look.</summary>
+	private static Building_Storage StyledShelf(ThingDef def, StoragePriority priority)
+	{
+		if (!ModsConfig.IdeologyActive) throw new SkipException("Ideology not active");
+		ThingStyleDef style = DefDatabase<ThingStyleDef>.GetNamedSilentFail("Techist_Shelf") ?? throw new SkipException("ThingStyleDef 'Techist_Shelf' not found");
+		Building_Storage shelf = Storage("Shelf", C(22, 24), priority, def);
+		shelf.StyleDef = style;
+		return shelf;
 	}
 
 	private static Zone_Stockpile MakeDumping(ThingDef def, StoragePriority priority)
