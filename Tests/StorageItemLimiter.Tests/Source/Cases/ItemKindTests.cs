@@ -35,6 +35,10 @@ public static class ItemKindTests
 		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, parka);
 		Zone_Stockpile overflow = Overflow(parka);
 		Limits.Set(zone, parka, 3);
+		// Colonists put on parkas lying around (cold map, outfit check), leaving too few to store: no outfit
+		// changes during this test.
+		foreach (Pawn w in CurMap.mapPawns.FreeColonistsSpawned)
+			w.mindState.nextApparelOptimizeTick = Find.TickManager.TicksGame + 60000;
 		int x = 2;
 		foreach (ThingDef s in stuffs) { Spawn(parka, 1, C(x++, 8), s); Spawn(parka, 1, C(x++, 8), s); }
 		int total = CountOnMap(parka);

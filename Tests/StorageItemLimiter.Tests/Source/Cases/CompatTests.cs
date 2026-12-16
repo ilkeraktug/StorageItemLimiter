@@ -411,7 +411,15 @@ public static class CompatTests
 		// Adaptive Storage bug on RimWorld 1.7, in its own drawing code: StorageRenderer.GetColorFromRecipe ->
 		// PooledList calls List.EnsureCapacity, which the 1.7 runtime doesn't have. Not ours; counted below.
 		t.ToleratedErrors.Add("List`1.EnsureCapacity");
-		t.Info($"{buildings.Count} Adaptive Storage building(s): {string.Join(", ", buildings.Select(d => d.defName))}");
+		foreach (object o in EveryBuilding(t, buildings, "Adaptive Storage")) yield return o;
+		if (t.ToleratedErrorCount > 0) t.Note($"Adaptive Storage logged {t.ToleratedErrorCount} drawing error(s) (List.EnsureCapacity, its own 1.7 bug)");
+	}
+
+	/// <summary>Spawns each storage building with its default settings, limits an item it takes to 3, and checks
+	/// colonists stop at 3 (batches of 6 buildings, 12 items each, overflow takes the rest).</summary>
+	public static IEnumerable<object> EveryBuilding(TestContext t, List<ThingDef> buildings, string what)
+	{
+		t.Info($"{buildings.Count} {what} building(s): {string.Join(", ", buildings.Select(d => d.defName))}");
 
 		const int limit = 3, perBuilding = 12, batchSize = 6;
 		int checkedCount = 0;
@@ -463,9 +471,8 @@ public static class CompatTests
 			}
 		}
 		if (skipped.Count > 0) t.Note($"not checked: {string.Join("; ", skipped)}");
-		if (t.ToleratedErrorCount > 0) t.Note($"Adaptive Storage logged {t.ToleratedErrorCount} drawing error(s) (List.EnsureCapacity, its own 1.7 bug)");
 		t.Info($"checked {checkedCount} of {buildings.Count} buildings: {string.Join(", ", passedNames)}");
-		t.Require(checkedCount > 0, "test setup: no Adaptive Storage building could be checked");
+		t.Require(checkedCount > 0, $"test setup: no {what} building could be checked");
 	}
 
 	[SilTest("compat.adaptive_storage_present_keeps_other_limits", About = "Code-review bug: the store-cell prefix gives up (runs vanilla) as soon as it meets an AS slot group, so ALL limits are ignored.")]

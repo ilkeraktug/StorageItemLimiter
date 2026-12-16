@@ -1,3 +1,4 @@
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -45,7 +46,9 @@ static class TraceJobStart
 	static void Postfix(Job newJob, Pawn ___pawn)
 	{
 		TestContext t = TestRunner.Current;
-		if (t == null || !t.Tracing || newJob == null) return;
+		if (t == null || newJob?.def == null) return; // the job may already be back in the pool
+		JobLog.Seen(newJob.def.defName);
+		if (!t.Tracing) return;
 		if (!Arena.IsHaulJob(newJob.def))
 		{
 			if (t.TraceAllJobs && Arena.Haulers.Contains(___pawn)) t.Info($"job {___pawn.LabelShort} {newJob.def.defName} A={newJob.targetA} B={newJob.targetB}");
@@ -66,6 +69,15 @@ static class TraceJobEnd
 		Thing carried = ___pawn.carryTracker?.CarriedThing;
 		t.Info($"JOB END   {___pawn.LabelShort} {job.def.defName} {condition} carrying={(carried == null ? "nothing" : carried.LabelCap)} {Trace.Describe(job, ___pawn)}");
 	}
+}
+
+/// <summary>Which job defs started since the last Clear (any pawn), e.g. to prove another mod's hauling job ran.</summary>
+public static class JobLog
+{
+	public static readonly System.Collections.Generic.Dictionary<string, int> Started = new();
+	public static void Clear() => Started.Clear();
+	public static void Seen(string def) => Started[def] = Started.TryGetValue(def, out int n) ? n + 1 : 1;
+	public static int Count(string def) => Started.TryGetValue(def, out int n) ? n : 0;
 }
 
 public static class Trace
@@ -118,5 +130,44 @@ static class CaptureGameErrors
 			if (text.Contains(known)) { t.ToleratedErrorCount++; return; }
 		string first = text.Split(new[] { '\r', '\n' })[0];
 		t.GameErrors.Add(first.Length > 300 ? first.Substring(0, 300) : first);
+	}
+}
+
+// While tracing: an item that lands in a storage which is then over its limit logs where it came from (call stack).
+[HarmonyPatch(typeof(Thing), nameof(Thing.SpawnSetup))]
+static class TraceOverLimitSpawn
+{
+	static void Postfix(Thing __instance, Map map)
+	{
+		TestContext t = TestRunner.Current;
+		if (t == null || !t.Tracing || map == null || __instance.def.category != ThingCategory.Item) return;
+		var storage = StorageItemLimiterMod.Source.Helpers.LimitEngine.StorageAt(__instance.Position, map);
+		if (storage == null || !StorageItemLimiterMod.Source.Helpers.LimitEngine.IsLimited(storage, __instance.def)) return;
+		int limit = StorageItemLimiterMod.Source.Helpers.LimitEngine.LimitOf(storage, __instance.def);
+		int stored = StorageItemLimiterMod.Source.Helpers.LimitEngine.StoredCount(storage, __instance.def);
+		if (stored <= limit) return;
+		string stack = string.Join(" < ", new System.Diagnostics.StackTrace(1, false).GetFrames()
+			.Select(f => f.GetMethod()).Where(m => m != null).Take(12).Select(m => m.DeclaringType?.Name + "." + m.Name));
+		t.Info($"OVER LIMIT {__instance.def.defName}x{__instance.stackCount} at {__instance.Position}: {storage.SlotYielderLabel()} {stored}/{limit} via {stack}");
+	}
+}
+
+// While tracing: every drop into a limited storage, with what the delivery check sees.
+[HarmonyPatch(typeof(Pawn_CarryTracker), nameof(Pawn_CarryTracker.TryDropCarriedThing),
+	new[] { typeof(IntVec3), typeof(ThingPlaceMode), typeof(Thing), typeof(System.Action<Thing, int>) },
+	new[] { ArgumentType.Normal, ArgumentType.Normal, ArgumentType.Out, ArgumentType.Normal })]
+[HarmonyPriority(Priority.First)]
+static class TraceDrop
+{
+	static void Prefix(Pawn_CarryTracker __instance, IntVec3 __0, ThingPlaceMode __1)
+	{
+		TestContext t = TestRunner.Current;
+		Thing carried = __instance.CarriedThing;
+		Pawn pawn = __instance.pawn;
+		if (t == null || !t.Tracing || carried == null || pawn?.Map == null) return;
+		var storage = StorageItemLimiterMod.Source.Helpers.LimitEngine.StorageAt(__0, pawn.Map);
+		if (storage == null || !StorageItemLimiterMod.Source.Helpers.LimitEngine.IsLimited(storage, carried.def)) return;
+		Job job = pawn.CurJob;
+		t.Info($"DROP {pawn.LabelShort} {carried.def.defName}x{carried.stackCount} mode={__1} -> {storage.SlotYielderLabel()} job={job?.def?.defName} haulMode={job?.haulMode} storageHaul={StorageItemLimiterMod.Source.Helpers.LimitEngine.IsStorageHaul(job)} room={StorageItemLimiterMod.Source.Helpers.LimitEngine.RoomFor(storage, carried.def, pawn)} unloadDef={StorageItemLimiterMod.Source.Patches.PickUpAndHaulCompat.UnloadJob?.defName ?? "null"}");
 	}
 }

@@ -64,17 +64,41 @@ public static class Pawn_CarryTracker_TryDropCarriedThing_Patch
 		Thing carried = __instance.CarriedThing;
 		if (carried == null || pawn?.Map == null) return true;
 		Job job = pawn.CurJob;
-		if (job == null || job.haulMode != HaulMode.ToCellStorage) return true;
+		if (!LimitEngine.IsStorageHaul(job)) return true;
 
 		ISlotGroupParent storage = LimitEngine.StorageAt(__0, pawn.Map);
 		if (storage == null || !LimitEngine.IsLimited(storage, carried.def)) return true;
 
+		LimitEngine.Invalidate(); // count fresh: the stack may have been lifted this very tick
 		int room = LimitEngine.RoomFor(storage, carried.def, pawn);
 		if (room >= carried.stackCount) return true;
 
-		LimitEngine.Invalidate();
 		__2 = null;
 		__result = false;
+
+		// Pick Up And Haul's unload job: a failed drop makes the game look for another cell of the same storage and
+		// "arrive" there at once, so a full storage would loop within the tick until the game crashes (1.5/1.6).
+		// Put down what fits, set the rest outside storage for a later haul, and let the job go on.
+		if (job.def == PickUpAndHaulCompat.UnloadJob)
+		{
+			dropping = true;
+			try
+			{
+				if (room > 0) __instance.TryDropCarriedThing(__0, room, __1, out __2, __3);
+				Thing rest = __instance.CarriedThing;
+				// no free cell outside storage nearby: down at the colonist's feet rather than a failed drop
+				if (rest != null && !PickUpAndHaulCompat.DropOutsideStorage(pawn, __instance.innerContainer, rest, rest.stackCount))
+					__instance.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _);
+				__result = true;
+			}
+			finally
+			{
+				dropping = false;
+				LimitEngine.Invalidate();
+			}
+			return false;
+		}
+
 		if (room <= 0) return false;
 
 		dropping = true;

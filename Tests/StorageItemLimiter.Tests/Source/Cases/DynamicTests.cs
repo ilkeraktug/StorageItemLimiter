@@ -128,7 +128,8 @@ public static class DynamicTests
 	{
 		Zone_Stockpile low = Overflow(Steel);
 		Spawn(Steel, 75, C(32, 2));
-		yield return Wait.Ticks(60);
+		// A spawn can land next to the stockpile when its cell is taken; colonists carry it in first.
+		yield return Wait.Until(() => Count(low, Steel) == 75, "setup: 75 steel stored in the low stockpile", 3000);
 		t.Require(Count(low, Steel) == 75, "setup: 75 steel in the low stockpile");
 		Zone_Stockpile high = Stockpile(R(22, 22, 4, 4), StoragePriority.Critical, Steel);
 		Limits.Set(high, Steel, 10);
@@ -145,7 +146,7 @@ public static class DynamicTests
 		Spawn(Steel, 75, C(32, 2));
 		Spawn(Steel, 75, C(33, 2));
 		Spawn(Steel, 75, C(34, 2));
-		yield return Wait.Ticks(60);
+		yield return Wait.Until(() => Count(low, Steel) == 225, "setup: 225 steel stored in the low stockpile", 3000);
 		t.Require(Count(low, Steel) == 225, $"setup: 225 steel in the low stockpile (got {Count(low, Steel)})");
 
 		Zone_Stockpile high = Stockpile(R(4, 30, 4, 4), StoragePriority.Critical, Steel); // far away: moves take a while

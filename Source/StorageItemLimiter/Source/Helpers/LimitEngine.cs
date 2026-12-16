@@ -69,7 +69,7 @@ public static class LimitEngine
 	}
 
 	/// <summary>The key a storage's shared count is cached under (the linked group, or the storage itself).</summary>
-	private static object ScopeKey(ISlotGroupParent storage) =>
+	internal static object ScopeKey(ISlotGroupParent storage) =>
 		StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage && storage is Building_Storage b && b.storageGroup != null
 			? b.storageGroup
 			: storage;
@@ -106,11 +106,16 @@ public static class LimitEngine
 		return count;
 	}
 
+	/// <summary>A job that carries something into a storage cell: the game's own hauls, and Pick Up And Haul's unload
+	/// job (it carries one inventory stack at a time to targetB but doesn't mark itself as a storage haul).</summary>
+	public static bool IsStorageHaul(Job job) =>
+		job != null && (job.haulMode == HaulMode.ToCellStorage || (job.def != null && job.def == Patches.PickUpAndHaulCompat.UnloadJob));
+
 	/// <summary>How many of <paramref name="def"/> this pawn's current haul is bringing into the storage's scope.</summary>
 	public static int IncomingBy(Pawn pawn, ISlotGroupParent storage, ThingDef def)
 	{
 		Job job = pawn?.CurJob;
-		if (job == null || job.haulMode != HaulMode.ToCellStorage) return 0;
+		if (!IsStorageHaul(job)) return 0;
 		LocalTargetInfo dest = job.targetB;
 		if (!dest.IsValid || dest.HasThing) return 0;
 		Map map = pawn.Map;
@@ -190,7 +195,10 @@ public static class LimitEngine
 		int limit = LimitOf(storage, def);
 		if (limit == Unlimited) return Unlimited;
 		Totals totals = TotalsFor(storage, def);
-		int incoming = totals.incoming - (pawn != null ? IncomingBy(pawn, storage, def) : 0);
+		// Others' hauls only. The totals are cached for the tick, the pawn's own haul is read live: if the pawn
+		// lifted its stack after the totals were made (Pick Up And Haul takes it out of the inventory), its own
+		// count isn't in them yet, and subtracting it would make room out of nothing.
+		int incoming = System.Math.Max(0, totals.incoming - (pawn != null ? IncomingBy(pawn, storage, def) : 0));
 		return limit - totals.stored - incoming;
 	}
 

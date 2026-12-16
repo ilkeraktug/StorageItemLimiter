@@ -36,6 +36,7 @@ public class TestCase
 ///   -quicktest -siltest            run everything
 ///   -siltest=stockpile.            run tests whose name starts with "stockpile."
 ///   -siltestkeepopen               do not quit when finished
+///   -siltesttrace                  trace every test (hauling jobs, all jobs of the haulers)
 ///   -siltestcontrol                remove the limiter's Harmony patches first (tests must then fail)
 ///   -siltestreverse                run tests in reverse order (finds order dependencies)
 ///   -siltestseed=N                 base random seed (default 1); each test seeds Rand from it + its name
@@ -189,6 +190,7 @@ public static class TestRunner
 
 		TestCase c = cases[caseIndex];
 		ctx = new TestContext(c);
+		if (GenCommandLine.CommandLineArgPassed("siltesttrace")) { ctx.StartTrace(); ctx.TraceAllJobs = true; }
 		caseTimer = Stopwatch.StartNew();
 		Write($"=== [{caseIndex + 1}/{cases.Count}] {c.Name}");
 		Log.Message($"[SILTest] START {c.Name}");

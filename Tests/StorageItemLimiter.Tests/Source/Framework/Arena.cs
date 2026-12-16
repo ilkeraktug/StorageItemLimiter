@@ -82,6 +82,7 @@ public static class Arena
 		{
 			p.jobs?.StopAll();
 			p.carryTracker?.DestroyCarriedThing();
+			ClearHauledInventory(p);
 		}
 
 		foreach (Zone z in CurMap.zoneManager.AllZones.ToList())
@@ -108,6 +109,21 @@ public static class Arena
 			if (p.Faction != Faction.OfPlayer && !p.Dead) p.Destroy(DestroyMode.Vanish);
 
 		UseHaulers(1);
+	}
+
+	/// <summary>
+	/// Empties what a colonist carries in its inventory. Pick Up And Haul hauls into the inventory; without this, a load
+	/// picked up in one test would be unloaded in the next and show up as extra items there.
+	/// </summary>
+	public static void ClearHauledInventory(Pawn p)
+	{
+		p.inventory?.innerContainer.ClearAndDestroyContents();
+		foreach (ThingComp comp in p.AllComps)
+			if (comp.GetType().Name == "CompHauledToInventory")
+			{
+				object set = comp.GetType().GetMethod("GetHashSet")?.Invoke(comp, null);
+				set?.GetType().GetMethod("Clear")?.Invoke(set, null);
+			}
 	}
 
 	/// <summary>Exactly <paramref name="n"/> colonists will haul (and nothing else); the rest are drafted and parked outside.</summary>

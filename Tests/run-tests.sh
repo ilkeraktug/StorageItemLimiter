@@ -10,6 +10,8 @@
 #   Tests/run-tests.sh --keep-open x.       leave the game running afterwards (look at the map)
 #   Tests/run-tests.sh --seed 7             different random seed
 #   Tests/run-tests.sh --make-fixtures      write reference saves (fixture.* tests) into Tests/Fixtures
+#   Tests/run-tests.sh --mods a.b,c.d       also load these Workshop mods (packageIds), see run-compat.sh
+#   Tests/run-tests.sh --trace x.           log every haul job of every test (long output)
 #
 # Exit code: 0 = no new failures (and nothing flaky / no control suspects), 1 = something needs attention.
 set -u
@@ -34,7 +36,7 @@ TIMEOUT="${TIMEOUT:-1800}"
 # Tests start from the mod's default settings: drop whatever the demo map saved into the shared test profile.
 rm -f "$PROFILE"/Config/Mod_StorageItemLimiter_*.xml
 
-FILTER=""; REPEAT=1; CONTROL=0; UPDATE_BASELINE=0; KEEP_OPEN=0; SEED=1; MAKE_FIXTURES=0
+FILTER=""; REPEAT=1; CONTROL=0; UPDATE_BASELINE=0; KEEP_OPEN=0; SEED=1; MAKE_FIXTURES=0; EXTRA_MODS=""; TRACE=0
 FIXTURES="$ROOT/Tests/Fixtures"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,6 +46,8 @@ while [ $# -gt 0 ]; do
     --keep-open) KEEP_OPEN=1 ;;
     --seed) SEED="$2"; shift ;;
     --make-fixtures) MAKE_FIXTURES=1 ;;
+    --mods) EXTRA_MODS="$2"; shift ;;
+    --trace) TRACE=1 ;;
     -*) echo "unknown option $1"; exit 2 ;;
     *) FILTER="$1" ;;
   esac
@@ -81,6 +85,13 @@ sed "s#<version>[^<]*</version>#<version>$GAME_VERSION_FULL</version>#" "$ROOT/T
 # Only take it out of activeMods: if it were missing from knownExpansions too, the game would treat it as newly
 # installed and switch it back on.
 [ "$GV" = 1.5 ] && sed -i '/<activeMods>/,/<\/activeMods>/{/ludeon.rimworld.odyssey/d}' "$PROFILE/Config/ModsConfig.xml"
+# Extra Workshop mods for a compatibility run: loaded before this mod, in the order given.
+if [ -n "$EXTRA_MODS" ]; then
+  echo "== extra mods: $EXTRA_MODS"
+  for m in $(echo "$EXTRA_MODS" | tr ',' ' ' | tr 'A-Z' 'a-z'); do
+    sed -i "s#^\(\s*\)<li>ilkeraktug.storageitemlimitermod</li>#\1<li>$m</li>\n&#" "$PROFILE/Config/ModsConfig.xml"
+  done
+fi
 # reference saves the persistence tests load
 mkdir -p "$PROFILE/Saves"; for f in "$FIXTURES"/*.rws.gz; do [ -f "$f" ] && gunzip -c "$f" > "$PROFILE/Saves/$(basename "$f" .gz)"; done
 
@@ -98,6 +109,7 @@ run_once() {
   local args=(-quicktest "-savedatafolder=$(cygpath -m "$PROFILE")" "-siltestseed=$SEED" "$@")
   if [ -n "$FILTER" ]; then args+=("-siltest=$FILTER"); else args+=(-siltest); fi
   [ "$KEEP_OPEN" = 1 ] && args+=(-siltestkeepopen)
+  [ "$TRACE" = 1 ] && args+=(-siltesttrace)
   "$GAME_DIR/$GAME_EXE" "${args[@]}" >/dev/null 2>&1 &
   local start=$(date +%s) ok=0
   while true; do
