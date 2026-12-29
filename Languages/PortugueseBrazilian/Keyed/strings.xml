@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>Tem certeza de que quer apagar todos os limites de: </clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>Você pode desativar este aviso nas opções do mod.</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>Sim</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>Limite para </setLimit>
+	<currentLimitPrefix>Atual / Limite </currentLimitPrefix>
+	<setLimitWindowTip>Digite -1 ou ∞ para não limitar</setLimitWindowTip>
+	<setLimitWindowInvalidText>Digite apenas números (ou '-', '∞')</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Digite um número, ou ∞ para não limitar</setLimitWindowEmpty>
+	<setLimitWindowTooBig>Esse número é grande demais</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(todas as prateleiras vinculadas)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>Sem limite</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} itens (1 pilha = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 pilha = {0}</setLimitWindowStackSize>
+	<limitUnitItems>itens</limitUnitItems>
+	<limitUnitStacks>pilhas</limitUnitStacks>
+	<limitUnitTip>Contar este limite em itens ou em pilhas cheias. Clique para trocar.</limitUnitTip>
+	<limitOneStack>1 pilha</limitOneStack>
+	<limitStacks>{0} pilhas</limitStacks>
+	<limitSetInStacks>Definido como {0} (1 pilha = {1})</limitSetInStacks>
+	<rowLimitStatus>Guardado: {0}, limite: {1}</rowLimitStatus>
+	<limitsOverlayTip>Mostrar os limites de estoque no mapa</limitsOverlayTip>
+	<limitsOverlayMore>+{0}</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>Controles</inputHeadline>
+	<storageBuildingsHeadline>Móveis de armazenamento</storageBuildingsHeadline>
+	<haulingHeadline>Transporte</haulingHeadline>
+	<bHaulExtraOutLabel>Retirar o que passa do limite</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>Quando um estoque tem mais que o limite (por exemplo, depois que você o diminui), os colonos levam só o excesso para outro estoque com espaço. Desative para deixar o excesso onde está até ser usado.</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>Apagar limites</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>Botão do mouse que abre a janela de limite</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>Na aba Estoque, passe o mouse sobre um item e clique com este botão para definir o limite.</mouseInputButtonTooltip>
+	<leftMouseButton>Clique esquerdo</leftMouseButton>
+	<rightMouseButton>Clique direito</rightMouseButton>
+	<middleMouseButton>Clique do meio</middleMouseButton>
+	<unknownMouseButton>Desconhecido</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>Avisar antes de apagar todos os limites</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>Pede confirmação antes de apagar todos os limites de um estoque. É recomendado deixar ativado.</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>Contar móveis vinculados como um só</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>Se ativado, todos os móveis de armazenamento vinculados têm o mesmo limite e seus itens são somados.</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>Compartilhar limites (primeiro desative "Contar móveis vinculados como um só")</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>Primeiro desative "Contar móveis vinculados como um só".</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>Compartilhar limites</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>Se desativado, os móveis de armazenamento não compartilham os limites ao serem vinculados.</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>Manter os limites ao desvincular</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>Se desativado, um móvel de armazenamento perde todos os limites ao ser desvinculado.</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>Manter os limites (primeiro ative "Compartilhar limites")</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>Primeiro ative "Compartilhar limites".</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Limites</limitsTabLabel>
+	<limitsTabTitle>Limites ({0})</limitsTabTitle>
+	<limitsTabClearAll>Limpar</limitsTabClearAll>
+	<limitsTabEmpty>Ainda não há limites.
+
+Use "Definir limites" abaixo, ou {0} em um item na aba Estoque.</limitsTabEmpty>
+	<limitsTabAdd>Definir limites</limitsTabAdd>
+	<limitsTabEditTip>Clique para mudar este limite</limitsTabEditTip>
+	<limitsTabRemoveTip>Remover o limite: {0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>Compartilhados por {0} prateleiras vinculadas. Os itens delas são contados juntos. Clique para selecioná-las.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Copiados para as {0} prateleiras vinculadas. Cada uma conta só os próprios itens. Clique para selecioná-las.</limitsTabSharedSettings>
+	<addLimitsTitle>Definir limites: {0}</addLimitsTitle>
+	<addLimitsHelp>Digite um limite ao lado de um item, em itens ou em pilhas. Marque itens ou categorias inteiras para dar a todos o mesmo número. Campo vazio = sem limite.</addLimitsHelp>
+	<limitsGizmoLabel>Limites</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Limites ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Abre a aba Limites: ver, mudar ou adicionar os limites deste estoque.</limitsGizmoDesc>
+	<limitsInspectLine>Limites: </limitsInspectLine>
+	<rowTagTipUnlimited>Sem limite. Clique para definir um.</rowTagTipUnlimited>
+	<rowTagTip>Clique para mudar o limite.</rowTagTip>
+	<mouseHint>{0}: definir um limite</mouseHint>
+	<bShowMouseHintLabel>Mostrar a dica do mouse sobre os itens da aba Estoque</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>Ao passar o mouse sobre um item na aba Estoque, mostra qual botão do mouse abre a janela de limite.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>Prateleiras vinculadas sempre têm os mesmos limites. Uma prateleira que entra em um grupo recebe os limites do grupo; os dela são substituídos.</limitsTabSharedTip>
+	<limitsTabThisShelf>(esta)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}: {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Outros</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Permitidos aqui</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>Com limite</addLimitsOnlyLimited>
+	<addLimitsColItem>Item</addLimitsColItem>
+	<addLimitsColStored>Tem / limite</addLimitsColStored>
+	<addLimitsColLimit>Limite</addLimitsColLimit>
+	<addLimitsNothingFound>Nenhum item encontrado.</addLimitsNothingFound>
+	<addLimitsHeaderCount>{0} de {1} com limite</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>Este estoque não aceita este item no momento. Ao salvar um limite, será perguntado se você também quer permiti-lo.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>Quantidade máxima guardada aqui. Vazio = sem limite.</addLimitsFieldTip>
+	<addLimitsSetTicked>Itens marcados ({0}):</addLimitsSetTicked>
+	<addLimitsApplyTicked>Preencher</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Coloca este número, em itens ou em pilhas, no campo de cada item marcado. Nada muda até você salvar.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Marque alguns itens primeiro</addLimitsNothingTicked>
+	<addLimitsNoChanges>Salvar</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Ainda não há nada para salvar. Digite um limite ao lado de um item, ou marque itens e use "Preencher".</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 alteração</addLimitsOneChange>
+	<addLimitsChanges>{0} alterações</addLimitsChanges>
+	<addLimitsCancelTip>Fecha sem salvar. Você perde {0}.</addLimitsCancelTip>
+	<addLimitsDiscardAsk>Descartar {0}?</addLimitsDiscardAsk>
+	<addLimitsDiscard>Descartar</addLimitsDiscard>
+	<addLimitsKeepEditing>Continuar editando</addLimitsKeepEditing>
+	<addLimitsSave>Salvar alterações ({0})</addLimitsSave>
+	<allowItemsTitle>Não permitidos: {0}</allowItemsTitle>
+	<allowItemsExplain>Um limite não faz nada até o item ser permitido aqui.</allowItemsExplain>
+	<addLimitsAllowYes>Permitir e limitar</addLimitsAllowYes>
+	<addLimitsAllowNo>Só o limite</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Retirar excesso</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Os colonos retiram agora, uma única vez, o que passa do limite. (A opção "Retirar o que passa do limite" está desativada, então eles não fazem isso sozinhos.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Os colonos já estão retirando o excesso.</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>Copiar limites</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>Copia só os limites deste estoque (não o que ele permite). Use "Colar limites" em outro estoque ou prateleira.</copyLimitsGizmoDesc>
+	<copyLimitsDone>Limites copiados: {0}</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Colar limites</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Substitui os limites deste estoque pelos copiados ({0}). O que ele permite não muda.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Copie primeiro os limites de um estoque.</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>{0} limites, tudo certo</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} limites, {1} acima</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Clique para abrir a aba Limites.</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} agora usa os limites do grupo vinculado ({2}). Limites próprios substituídos: {1}.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0}: vínculo desfeito, limites removidos: {1}. Para mantê-los, ative "Manter os limites ao desvincular" nas opções do mod.</unlinkDroppedLimits>
+</LanguageData>

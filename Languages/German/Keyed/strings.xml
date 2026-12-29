@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>Wirklich alle Limits löschen für: </clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>Diese Warnung lässt sich in den Mod-Einstellungen abschalten.</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>Ja</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>Limit festlegen für </setLimit>
+	<currentLimitPrefix>Aktuell / Limit </currentLimitPrefix>
+	<setLimitWindowTip>-1 oder ∞ eingeben für kein Limit</setLimitWindowTip>
+	<setLimitWindowInvalidText>Nur Ziffern eingeben (oder '-', '∞')</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Zahl eingeben, oder ∞ für kein Limit</setLimitWindowEmpty>
+	<setLimitWindowTooBig>Diese Zahl ist zu groß</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(alle verknüpften Regale)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>Kein Limit</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} Stück (1 Stapel = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 Stapel = {0}</setLimitWindowStackSize>
+	<limitUnitItems>Stück</limitUnitItems>
+	<limitUnitStacks>Stapel</limitUnitStacks>
+	<limitUnitTip>Dieses Limit in Stück oder in vollen Stapeln zählen. Klicken zum Umschalten.</limitUnitTip>
+	<limitOneStack>1 Stapel</limitOneStack>
+	<limitStacks>{0} Stapel</limitStacks>
+	<limitSetInStacks>Festgelegt als {0} (1 Stapel = {1})</limitSetInStacks>
+	<rowLimitStatus>{0} gelagert, Limit {1}</rowLimitStatus>
+	<limitsOverlayTip>Lagerlimits auf der Karte anzeigen</limitsOverlayTip>
+	<limitsOverlayMore>+{0} weitere</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>Eingabe</inputHeadline>
+	<storageBuildingsHeadline>Lagergebäude</storageBuildingsHeadline>
+	<haulingHeadline>Transport</haulingHeadline>
+	<bHaulExtraOutLabel>Überschuss über dem Limit wegtragen</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>Wenn ein Lager mehr enthält als sein Limit (zum Beispiel nachdem du es gesenkt hast), tragen Kolonisten nur den Überschuss in ein anderes Lager mit freiem Platz. Ausschalten, damit der Überschuss liegen bleibt, bis er verbraucht ist.</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>Limits löschen</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>Maustaste, die das Limit-Fenster öffnet</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>Im Reiter „Lager“ auf einen Gegenstand zeigen und mit dieser Maustaste klicken, um sein Limit festzulegen.</mouseInputButtonTooltip>
+	<leftMouseButton>Linksklick</leftMouseButton>
+	<rightMouseButton>Rechtsklick</rightMouseButton>
+	<middleMouseButton>Mittelklick</middleMouseButton>
+	<unknownMouseButton>Unbekannt</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>Vor dem Löschen aller Limits warnen</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>Fragt nach, bevor alle Limits eines Lagers gelöscht werden. Es wird empfohlen, dies eingeschaltet zu lassen.</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>Verknüpfte Lagergebäude als eines zählen</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>Wenn aktiv, haben alle verknüpften Lagergebäude dasselbe Limit und ihre Gegenstände werden zusammengezählt.</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>Limits teilen (zuerst „Verknüpfte Lagergebäude als eines zählen“ ausschalten)</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>Schalte zuerst „Verknüpfte Lagergebäude als eines zählen“ aus.</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>Limits teilen</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>Wenn ausgeschaltet, teilen Lagergebäude beim Verknüpfen ihre Limits nicht.</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>Limits beim Trennen behalten</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>Wenn ausgeschaltet, verliert ein Lagergebäude beim Trennen der Verknüpfung alle Limits.</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>Limits behalten (zuerst „Limits teilen“ einschalten)</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>Schalte zuerst „Limits teilen“ ein.</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Limits</limitsTabLabel>
+	<limitsTabTitle>Limits ({0})</limitsTabTitle>
+	<limitsTabClearAll>Leeren</limitsTabClearAll>
+	<limitsTabEmpty>Noch keine Limits.
+
+Nutze unten „Limits festlegen“ oder {0} auf einen Gegenstand im Reiter „Lager“.</limitsTabEmpty>
+	<limitsTabAdd>Limits festlegen</limitsTabAdd>
+	<limitsTabEditTip>Klicken, um dieses Limit zu ändern</limitsTabEditTip>
+	<limitsTabRemoveTip>Limit für {0} entfernen</limitsTabRemoveTip>
+	<limitsTabSharedCounted>Gilt für {0} verknüpfte Regale gemeinsam. Ihre Gegenstände werden zusammengezählt. Klicken, um sie auszuwählen.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Gilt für alle {0} verknüpften Regale. Jedes zählt nur seine eigenen Gegenstände. Klicken, um sie auszuwählen.</limitsTabSharedSettings>
+	<addLimitsTitle>Limits festlegen: {0}</addLimitsTitle>
+	<addLimitsHelp>Gib neben einem Gegenstand ein Limit ein, in Stück oder in Stapeln. Hake Gegenstände oder ganze Kategorien an, um allen dieselbe Zahl zu geben. Leeres Feld = kein Limit.</addLimitsHelp>
+	<limitsGizmoLabel>Limits</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Limits ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Öffnet den Reiter „Limits“: Limits dieses Lagers ansehen, ändern oder hinzufügen.</limitsGizmoDesc>
+	<limitsInspectLine>Limits: </limitsInspectLine>
+	<rowTagTipUnlimited>Kein Limit. Klicken, um eines festzulegen.</rowTagTipUnlimited>
+	<rowTagTip>Klicken, um das Limit zu ändern.</rowTagTip>
+	<mouseHint>{0}: Limit festlegen</mouseHint>
+	<bShowMouseHintLabel>Maushinweis über Gegenständen im Reiter „Lager“ anzeigen</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>Zeigt beim Überfahren eines Gegenstands im Reiter „Lager“, welche Maustaste sein Limit-Fenster öffnet.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>Verknüpfte Regale haben immer dieselben Limits. Ein Regal, das einer Gruppe beitritt, übernimmt deren Limits; seine eigenen werden ersetzt.</limitsTabSharedTip>
+	<limitsTabThisShelf>(dieses)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}: {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Sonstiges</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Nur hier erlaubte</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>Nur mit Limit</addLimitsOnlyLimited>
+	<addLimitsColItem>Gegenstand</addLimitsColItem>
+	<addLimitsColStored>Bestand / Limit</addLimitsColStored>
+	<addLimitsColLimit>Limit</addLimitsColLimit>
+	<addLimitsNothingFound>Keine passenden Gegenstände.</addLimitsNothingFound>
+	<addLimitsHeaderCount>{0} von {1} mit Limit</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>Dieses Lager nimmt diesen Gegenstand gerade nicht an. Beim Speichern eines Limits wirst du gefragt, ob er erlaubt werden soll.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>So viel lagert hier höchstens. Leer = kein Limit.</addLimitsFieldTip>
+	<addLimitsSetTicked>Alle {0} angehakten auf</addLimitsSetTicked>
+	<addLimitsApplyTicked>Eintragen</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Trägt diese Zahl, in Stück oder Stapeln, bei allen angehakten Gegenständen ein. Bis zum Speichern ändert sich nichts.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Hake zuerst Gegenstände an</addLimitsNothingTicked>
+	<addLimitsNoChanges>Speichern</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Noch nichts zu speichern. Gib neben einem Gegenstand ein Limit ein, oder hake Gegenstände an und nutze „Eintragen“.</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 Änderung</addLimitsOneChange>
+	<addLimitsChanges>{0} Änderungen</addLimitsChanges>
+	<addLimitsCancelTip>Schließt ohne zu speichern ({0}).</addLimitsCancelTip>
+	<addLimitsDiscardAsk>{0} verwerfen?</addLimitsDiscardAsk>
+	<addLimitsDiscard>Verwerfen</addLimitsDiscard>
+	<addLimitsKeepEditing>Weiter bearbeiten</addLimitsKeepEditing>
+	<addLimitsSave>Speichern ({0})</addLimitsSave>
+	<allowItemsTitle>Nicht erlaubt: {0}</allowItemsTitle>
+	<allowItemsExplain>Ein Limit wirkt erst, wenn der Gegenstand hier erlaubt ist.</allowItemsExplain>
+	<addLimitsAllowYes>Erlauben + Limit</addLimitsAllowYes>
+	<addLimitsAllowNo>Nur Limit setzen</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Überschuss wegtragen</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Kolonisten tragen jetzt einmalig weg, was über dem Limit liegt. (Die Einstellung „Überschuss über dem Limit wegtragen“ ist aus, deshalb tun sie es nicht von selbst.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Kolonisten tragen den Überschuss bereits weg.</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>Limits kopieren</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>Kopiert nur die Limits dieses Lagers (nicht, was es erlaubt). Nutze „Limits einfügen“ bei einem anderen Lager oder Regal.</copyLimitsGizmoDesc>
+	<copyLimitsDone>Kopierte Limits: {0}</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Limits einfügen</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Ersetzt die Limits dieses Lagers durch die kopierten ({0}). Was es erlaubt, bleibt gleich.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Kopiere zuerst die Limits eines Lagers.</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>{0} Limits, alles ok</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} Limits, {1} überschritten</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Klicken, um den Reiter „Limits“ zu öffnen.</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} nutzt jetzt die Limits der verknüpften Gruppe ({2}). Eigene Limits ersetzt: {1}.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0} wurde getrennt. Entfernte Limits: {1}. Um sie zu behalten, schalte in den Mod-Einstellungen „Limits beim Trennen behalten“ ein.</unlinkDroppedLimits>
+</LanguageData>

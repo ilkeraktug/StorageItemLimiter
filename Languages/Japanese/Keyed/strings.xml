@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>すべての上限を削除しますか：</clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>この確認はMODの設定でオフにできます。</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>はい</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>上限の設定：</setLimit>
+	<currentLimitPrefix>現在 / 上限 </currentLimitPrefix>
+	<setLimitWindowTip>-1 または ∞ で無制限</setLimitWindowTip>
+	<setLimitWindowInvalidText>数字のみ入力できます（または「-」「∞」）</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>数字を入力してください（∞ で無制限）</setLimitWindowEmpty>
+	<setLimitWindowTooBig>数字が大きすぎます</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>（リンク中の収納すべて）</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>無制限</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} 個（1スタック = {1}）</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1スタック = {0}</setLimitWindowStackSize>
+	<limitUnitItems>個</limitUnitItems>
+	<limitUnitStacks>スタック</limitUnitStacks>
+	<limitUnitTip>上限を個数で数えるか、満杯のスタック数で数えるか。クリックで切り替え。</limitUnitTip>
+	<limitOneStack>1スタック</limitOneStack>
+	<limitStacks>{0}スタック</limitStacks>
+	<limitSetInStacks>{0}で設定（1スタック = {1}）</limitSetInStacks>
+	<rowLimitStatus>保管数 {0} / 上限 {1}</rowLimitStatus>
+	<limitsOverlayTip>保管の上限をマップに表示</limitsOverlayTip>
+	<limitsOverlayMore>他 {0} 件</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>操作設定</inputHeadline>
+	<storageBuildingsHeadline>収納家具の設定</storageBuildingsHeadline>
+	<haulingHeadline>運搬</haulingHeadline>
+	<bHaulExtraOutLabel>上限を超えた分を運び出す</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>保管数が上限を超えている場合（上限を下げた後など）、入植者は超えた分だけを空きのある他の保管場所へ運びます。オフにすると、超えた分は使われるまでその場に残ります。</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>上限の削除</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>上限ウィンドウを開くマウスボタン</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>「保管」タブでアイテムにカーソルを合わせ、このボタンをクリックすると上限を設定できます。</mouseInputButtonTooltip>
+	<leftMouseButton>左クリック</leftMouseButton>
+	<rightMouseButton>右クリック</rightMouseButton>
+	<middleMouseButton>中クリック</middleMouseButton>
+	<unknownMouseButton>不明</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>すべての上限を削除する前に確認する</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>保管場所の上限をすべて削除する前に確認します。オンのままにすることをおすすめします。</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>リンク中の収納を1つとして数える</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>オンにすると、リンク中の収納はすべて同じ上限になり、アイテム数は合計されます。</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>上限を共有する（先に「リンク中の収納を1つとして数える」をオフにしてください）</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>先に「リンク中の収納を1つとして数える」をオフにしてください。</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>上限を共有する</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>オフにすると、収納をリンクしても上限は共有されません。</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>リンク解除後も上限を残す</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>オフにすると、リンクを解除した収納の上限はすべて消えます。</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>上限を残す（先に「上限を共有する」をオンにしてください）</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>先に「上限を共有する」をオンにしてください。</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>上限</limitsTabLabel>
+	<limitsTabTitle>上限（{0}）</limitsTabTitle>
+	<limitsTabClearAll>全削除</limitsTabClearAll>
+	<limitsTabEmpty>上限はまだありません。
+
+下の「上限を設定」を使うか、「保管」タブでアイテムを{0}してください。</limitsTabEmpty>
+	<limitsTabAdd>上限を設定</limitsTabAdd>
+	<limitsTabEditTip>クリックしてこの上限を変更</limitsTabEditTip>
+	<limitsTabRemoveTip>上限を削除：{0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>リンク中の収納 {0} 個で共有。アイテムは合計で数えます。クリックで選択。</limitsTabSharedCounted>
+	<limitsTabSharedSettings>リンク中の収納 {0} 個すべてに適用。それぞれ自分のアイテムだけを数えます。クリックで選択。</limitsTabSharedSettings>
+	<addLimitsTitle>上限を設定：{0}</addLimitsTitle>
+	<addLimitsHelp>アイテムの横に上限を入力します（個数またはスタック数）。アイテムやカテゴリにチェックを入れると、同じ数字をまとめて設定できます。空欄は無制限です。</addLimitsHelp>
+	<limitsGizmoLabel>上限</limitsGizmoLabel>
+	<limitsGizmoLabelCount>上限（{0}）</limitsGizmoLabelCount>
+	<limitsGizmoDesc>「上限」タブを開き、この保管場所の上限を確認・変更・追加します。</limitsGizmoDesc>
+	<limitsInspectLine>上限：</limitsInspectLine>
+	<rowTagTipUnlimited>無制限。クリックで設定。</rowTagTipUnlimited>
+	<rowTagTip>クリックで上限を変更。</rowTagTip>
+	<mouseHint>{0}：上限を設定</mouseHint>
+	<bShowMouseHintLabel>「保管」タブのアイテムにマウスのヒントを表示</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>「保管」タブでアイテムにカーソルを合わせると、どのマウスボタンで上限ウィンドウが開くかを表示します。</bShowMouseHintTooltip>
+	<limitsTabSharedTip>リンク中の収納の上限は常に同じです。グループに加わった収納はグループの上限を使い、元の上限は置き換えられます。</limitsTabSharedTip>
+	<limitsTabThisShelf>（これ）</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}：{1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>その他</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>許可中のみ</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>上限ありのみ</addLimitsOnlyLimited>
+	<addLimitsColItem>アイテム</addLimitsColItem>
+	<addLimitsColStored>保管数 / 上限</addLimitsColStored>
+	<addLimitsColLimit>上限</addLimitsColLimit>
+	<addLimitsNothingFound>一致するアイテムがありません。</addLimitsNothingFound>
+	<addLimitsHeaderCount>{1} 件中 {0} 件に上限</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>この保管場所は現在このアイテムを受け入れません。上限を保存するときに、許可するかどうかを確認します。</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>ここに保管する最大数。空欄 = 無制限。</addLimitsFieldTip>
+	<addLimitsSetTicked>チェックした {0} 件を</addLimitsSetTicked>
+	<addLimitsApplyTicked>入力</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>この数字（個数またはスタック数）を、チェックしたすべてのアイテムの欄に入れます。保存するまで変更されません。</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>先にアイテムにチェックを入れてください</addLimitsNothingTicked>
+	<addLimitsNoChanges>保存</addLimitsNoChanges>
+	<addLimitsNoChangesTip>まだ保存する変更がありません。アイテムの横に上限を入力するか、チェックを入れて「入力」を使ってください。</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 件の変更</addLimitsOneChange>
+	<addLimitsChanges>{0} 件の変更</addLimitsChanges>
+	<addLimitsCancelTip>保存せずに閉じます。{0}が失われます。</addLimitsCancelTip>
+	<addLimitsDiscardAsk>{0}を破棄しますか？</addLimitsDiscardAsk>
+	<addLimitsDiscard>破棄</addLimitsDiscard>
+	<addLimitsKeepEditing>編集を続ける</addLimitsKeepEditing>
+	<addLimitsSave>変更を保存（{0}）</addLimitsSave>
+	<allowItemsTitle>{0}では許可されていません</allowItemsTitle>
+	<allowItemsExplain>ここでアイテムを許可するまで、上限は効果がありません。</allowItemsExplain>
+	<addLimitsAllowYes>許可して設定</addLimitsAllowYes>
+	<addLimitsAllowNo>上限のみ設定</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>超過分を運び出す</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>上限を超えている分を、入植者が今回だけ運び出します。（設定「上限を超えた分を運び出す」がオフのため、自動では行いません。）</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>入植者がすでに超過分を運び出しています。</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>上限をコピー</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>この保管場所の上限だけをコピーします（許可するアイテムは含みません）。他の備蓄ゾーンや収納で「上限をペースト」を使ってください。</copyLimitsGizmoDesc>
+	<copyLimitsDone>上限を {0} 件コピーしました</copyLimitsDone>
+	<pasteLimitsGizmoLabel>上限をペースト</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>この保管場所の上限を、コピーした {0} 件で置き換えます。許可するアイテムは変わりません。</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>先に保管場所の上限をコピーしてください。</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>上限 {0} 件、問題なし</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>上限 {0} 件、超過 {1} 件</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>クリックで「上限」タブを開く。</limitsOverlayClickTip>
+	<linkReplacedLimits>{0}はリンク先グループの上限（{2} 件）を使うようになりました。元の上限 {1} 件は置き換えられました。</linkReplacedLimits>
+	<unlinkDroppedLimits>{0}のリンクが解除され、上限 {1} 件が削除されました。残すには、MODの設定で「リンク解除後も上限を残す」をオンにしてください。</unlinkDroppedLimits>
+</LanguageData>

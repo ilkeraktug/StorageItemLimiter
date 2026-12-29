@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>确定要删除所有上限吗：</clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>可以在模组设置中关闭此提示。</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>是</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>设置上限：</setLimit>
+	<currentLimitPrefix>当前 / 上限 </currentLimitPrefix>
+	<setLimitWindowTip>输入 -1 或 ∞ 表示无上限</setLimitWindowTip>
+	<setLimitWindowInvalidText>只能输入数字（或“-”、“∞”）</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>请输入数字，或输入 ∞ 表示无上限</setLimitWindowEmpty>
+	<setLimitWindowTooBig>数字太大</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>（所有已链接的货架）</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>无上限</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} 个（1 组 = {1}）</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 组 = {0}</setLimitWindowStackSize>
+	<limitUnitItems>个</limitUnitItems>
+	<limitUnitStacks>组</limitUnitStacks>
+	<limitUnitTip>按个数或按整组（满堆叠）计算此上限。点击切换。</limitUnitTip>
+	<limitOneStack>1 组</limitOneStack>
+	<limitStacks>{0} 组</limitStacks>
+	<limitSetInStacks>设置为 {0}（1 组 = {1}）</limitSetInStacks>
+	<rowLimitStatus>已储存 {0}，上限 {1}</rowLimitStatus>
+	<limitsOverlayTip>在地图上显示储存上限</limitsOverlayTip>
+	<limitsOverlayMore>还有 {0} 项</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>操作设置</inputHeadline>
+	<storageBuildingsHeadline>储存建筑设置</storageBuildingsHeadline>
+	<haulingHeadline>搬运</haulingHeadline>
+	<bHaulExtraOutLabel>将超出上限的物品搬走</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>当储存数量超过上限时（例如调低上限之后），殖民者只会把多出的部分搬到其他有空位的储存处。关闭后，多出的部分会留在原处，直到被用掉。</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>清除上限</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>打开上限窗口的鼠标按键</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>在“储存筛选”标签页中，将鼠标悬停在物品上并点击此按键即可设置上限。</mouseInputButtonTooltip>
+	<leftMouseButton>鼠标左键</leftMouseButton>
+	<rightMouseButton>鼠标右键</rightMouseButton>
+	<middleMouseButton>鼠标中键</middleMouseButton>
+	<unknownMouseButton>未知</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>清除所有上限前进行提示</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>清除某个储存处的所有上限前先询问。建议保持开启。</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>将已链接的储存建筑视为一个整体</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>开启后，所有已链接的储存建筑使用同一上限，物品数量合并计算。</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>共享上限（请先关闭“将已链接的储存建筑视为一个整体”）</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>请先关闭“将已链接的储存建筑视为一个整体”。</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>共享上限</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>关闭后，储存建筑链接时不会共享上限。</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>取消链接后保留上限</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>关闭后，储存建筑取消链接时会失去所有上限。</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>保留上限（请先开启“共享上限”）</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>请先开启“共享上限”。</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>上限</limitsTabLabel>
+	<limitsTabTitle>上限（{0}）</limitsTabTitle>
+	<limitsTabClearAll>全部清除</limitsTabClearAll>
+	<limitsTabEmpty>还没有设置上限。
+
+使用下方的“设置上限”，或在“储存筛选”标签页中对物品使用{0}。</limitsTabEmpty>
+	<limitsTabAdd>设置上限</limitsTabAdd>
+	<limitsTabEditTip>点击修改此上限</limitsTabEditTip>
+	<limitsTabRemoveTip>移除上限：{0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>由 {0} 个已链接的货架共享，物品合并计算。点击可选中它们。</limitsTabSharedCounted>
+	<limitsTabSharedSettings>应用于全部 {0} 个已链接的货架，各自只计算自己的物品。点击可选中它们。</limitsTabSharedSettings>
+	<addLimitsTitle>设置上限：{0}</addLimitsTitle>
+	<addLimitsHelp>在物品旁输入上限，可按个或按组。勾选物品或整个类别，可一次设置相同的数字。留空表示无上限。</addLimitsHelp>
+	<limitsGizmoLabel>上限</limitsGizmoLabel>
+	<limitsGizmoLabelCount>上限（{0}）</limitsGizmoLabelCount>
+	<limitsGizmoDesc>打开“上限”标签页：查看、修改或添加此储存处的物品上限。</limitsGizmoDesc>
+	<limitsInspectLine>上限：</limitsInspectLine>
+	<rowTagTipUnlimited>无上限。点击设置。</rowTagTipUnlimited>
+	<rowTagTip>点击修改上限。</rowTagTip>
+	<mouseHint>{0}：设置上限</mouseHint>
+	<bShowMouseHintLabel>在“储存筛选”标签页的物品上显示鼠标提示</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>在“储存筛选”标签页中悬停在物品上时，显示用哪个鼠标按键打开上限窗口。</bShowMouseHintTooltip>
+	<limitsTabSharedTip>已链接的货架上限始终相同。加入链接组的货架会使用该组的上限，自己原有的上限会被替换。</limitsTabSharedTip>
+	<limitsTabThisShelf>（当前）</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}：{1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>其他</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>仅此处允许的</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>仅有上限的</addLimitsOnlyLimited>
+	<addLimitsColItem>物品</addLimitsColItem>
+	<addLimitsColStored>已储存 / 上限</addLimitsColStored>
+	<addLimitsColLimit>上限</addLimitsColLimit>
+	<addLimitsNothingFound>没有匹配的物品。</addLimitsNothingFound>
+	<addLimitsHeaderCount>{1} 项中 {0} 项有上限</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>此储存处目前不接受该物品。保存上限时会询问是否同时允许。</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>此处最多储存的数量。留空 = 无上限。</addLimitsFieldTip>
+	<addLimitsSetTicked>将勾选的 {0} 项设为</addLimitsSetTicked>
+	<addLimitsApplyTicked>填入</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>将此数字（按个或按组）填入每个已勾选物品的输入框。保存前不会生效。</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>请先勾选物品</addLimitsNothingTicked>
+	<addLimitsNoChanges>保存</addLimitsNoChanges>
+	<addLimitsNoChangesTip>还没有可保存的更改。在物品旁输入上限，或勾选物品后使用“填入”。</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 项更改</addLimitsOneChange>
+	<addLimitsChanges>{0} 项更改</addLimitsChanges>
+	<addLimitsCancelTip>不保存并关闭。将丢失 {0}。</addLimitsCancelTip>
+	<addLimitsDiscardAsk>放弃 {0}？</addLimitsDiscardAsk>
+	<addLimitsDiscard>放弃</addLimitsDiscard>
+	<addLimitsKeepEditing>继续编辑</addLimitsKeepEditing>
+	<addLimitsSave>保存更改（{0}）</addLimitsSave>
+	<allowItemsTitle>{0} 不允许以下物品</allowItemsTitle>
+	<allowItemsExplain>在此处允许该物品之前，上限不会起作用。</allowItemsExplain>
+	<addLimitsAllowYes>允许并设置上限</addLimitsAllowYes>
+	<addLimitsAllowNo>仅设置上限</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>搬走多余物品</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>殖民者会立即将超出上限的物品搬走一次。（设置“将超出上限的物品搬走”已关闭，所以他们不会自动这样做。）</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>殖民者正在搬走多余物品。</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>复制上限</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>只复制此储存处的物品上限（不包括允许的物品）。在其他储存区或货架上使用“粘贴上限”。</copyLimitsGizmoDesc>
+	<copyLimitsDone>已复制 {0} 项上限</copyLimitsDone>
+	<pasteLimitsGizmoLabel>粘贴上限</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>用复制的 {0} 项上限替换此储存处的物品上限。允许的物品不变。</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>请先从某个储存处复制上限。</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>{0} 项上限，全部正常</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} 项上限，{1} 项超出</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>点击打开“上限”标签页。</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} 现在使用链接组的上限（{2} 项），自己原有的 {1} 项上限已被替换。</linkReplacedLimits>
+	<unlinkDroppedLimits>{0} 已取消链接，{1} 项上限已移除。如需保留，请在模组设置中开启“取消链接后保留上限”。</unlinkDroppedLimits>
+</LanguageData>

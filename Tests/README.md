@@ -81,6 +81,7 @@ static IEnumerable<object> X(TestContext t)
 | `dynamic.` | limit lowered mid-haul (author's bug), haul extra out, raise limit, priority moves |
 | `linked.` | storage groups: shared counting, share/keep settings, unlink, selection side effects |
 | `stacks.` | limits set in stacks: hauling, stack-size changes, save/load, copy/link, the windows |
+| `languages.` | every translation loads and its texts fit (`demo.languages` saves screenshots of each) |
 | `lifecycle.` `zone.` `clear_limits.` | delete, resize, cut, reinstall, copy/paste, clear button |
 | `persistence.` | save → load keeps limits, no leak between saves, linked groups, copy toggle |
 | `api.` | vanilla storage APIs other mods call (compat) |

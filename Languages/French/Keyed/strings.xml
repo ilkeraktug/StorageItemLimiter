@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>Voulez-vous vraiment supprimer toutes les limites de : </clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>Vous pouvez désactiver cet avertissement dans les options du mod.</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>Oui</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>Limite pour </setLimit>
+	<currentLimitPrefix>Actuel / Limite </currentLimitPrefix>
+	<setLimitWindowTip>Tapez -1 ou ∞ pour ne pas limiter</setLimitWindowTip>
+	<setLimitWindowInvalidText>Chiffres uniquement (ou '-', '∞')</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Tapez un nombre, ou ∞ pour aucune limite</setLimitWindowEmpty>
+	<setLimitWindowTooBig>Ce nombre est trop grand</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(toutes les étagères liées)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>Aucune limite</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} unités (1 pile = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 pile = {0}</setLimitWindowStackSize>
+	<limitUnitItems>unités</limitUnitItems>
+	<limitUnitStacks>piles</limitUnitStacks>
+	<limitUnitTip>Compter cette limite en unités ou en piles pleines. Cliquez pour changer.</limitUnitTip>
+	<limitOneStack>1 pile</limitOneStack>
+	<limitStacks>{0} piles</limitStacks>
+	<limitSetInStacks>Définie sur {0} (1 pile = {1})</limitSetInStacks>
+	<rowLimitStatus>Stocké : {0}, limite : {1}</rowLimitStatus>
+	<limitsOverlayTip>Afficher les limites de stockage sur la carte</limitsOverlayTip>
+	<limitsOverlayMore>+{0} autres</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>Commandes</inputHeadline>
+	<storageBuildingsHeadline>Meubles de stockage</storageBuildingsHeadline>
+	<haulingHeadline>Transport</haulingHeadline>
+	<bHaulExtraOutLabel>Sortir le surplus au-dessus de la limite</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>Quand un stockage contient plus que sa limite (par exemple après l'avoir baissée), les colons déplacent seulement le surplus vers un autre stockage qui a de la place. Désactivez pour laisser le surplus sur place jusqu'à ce qu'il soit utilisé.</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>Suppression des limites</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>Bouton de souris qui ouvre la fenêtre de limite</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>Dans l'onglet Stockage, survolez un objet et cliquez avec ce bouton pour définir sa limite.</mouseInputButtonTooltip>
+	<leftMouseButton>Clic gauche</leftMouseButton>
+	<rightMouseButton>Clic droit</rightMouseButton>
+	<middleMouseButton>Clic molette</middleMouseButton>
+	<unknownMouseButton>Inconnu</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>Avertir avant de supprimer toutes les limites</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>Demande une confirmation avant de supprimer toutes les limites d'un stockage. Il est conseillé de laisser cette option activée.</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>Compter les meubles de stockage liés comme un seul</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>Si activé, tous les meubles de stockage liés ont la même limite et leurs objets sont additionnés.</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>Partager les limites (désactivez d'abord « Compter les meubles de stockage liés comme un seul »)</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>Désactivez d'abord « Compter les meubles de stockage liés comme un seul ».</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>Partager les limites</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>Si désactivé, les meubles de stockage ne partagent pas leurs limites quand ils sont liés.</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>Garder les limites après dissociation</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>Si désactivé, un meuble de stockage dissocié perd toutes ses limites.</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>Garder les limites (activez d'abord « Partager les limites »)</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>Activez d'abord « Partager les limites ».</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Limites</limitsTabLabel>
+	<limitsTabTitle>Limites ({0})</limitsTabTitle>
+	<limitsTabClearAll>Effacer</limitsTabClearAll>
+	<limitsTabEmpty>Aucune limite pour l'instant.
+
+Utilisez « Définir des limites » ci-dessous, ou {0} sur un objet dans l'onglet Stockage.</limitsTabEmpty>
+	<limitsTabAdd>Définir des limites</limitsTabAdd>
+	<limitsTabEditTip>Cliquez pour modifier cette limite</limitsTabEditTip>
+	<limitsTabRemoveTip>Supprimer la limite : {0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>Partagées par {0} étagères liées. Leurs objets sont comptés ensemble. Cliquez pour les sélectionner.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Copiées sur les {0} étagères liées. Chacune ne compte que ses propres objets. Cliquez pour les sélectionner.</limitsTabSharedSettings>
+	<addLimitsTitle>Définir des limites : {0}</addLimitsTitle>
+	<addLimitsHelp>Tapez une limite à côté d'un objet, en unités ou en piles. Cochez des objets ou des catégories entières pour leur donner le même nombre. Case vide = aucune limite.</addLimitsHelp>
+	<limitsGizmoLabel>Limites</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Limites ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Ouvre l'onglet Limites : voir, modifier ou ajouter les limites de ce stockage.</limitsGizmoDesc>
+	<limitsInspectLine>Limites : </limitsInspectLine>
+	<rowTagTipUnlimited>Aucune limite. Cliquez pour en définir une.</rowTagTipUnlimited>
+	<rowTagTip>Cliquez pour modifier la limite.</rowTagTip>
+	<mouseHint>{0} : définir une limite</mouseHint>
+	<bShowMouseHintLabel>Afficher l'aide de la souris sur les objets de l'onglet Stockage</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>Au survol d'un objet dans l'onglet Stockage, indique quel bouton de souris ouvre sa fenêtre de limite.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>Les étagères liées ont toujours les mêmes limites. Une étagère qui rejoint un groupe prend les limites du groupe ; les siennes sont remplacées.</limitsTabSharedTip>
+	<limitsTabThisShelf>(celle-ci)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0} : {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Autres</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Autorisés ici</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>Avec limite</addLimitsOnlyLimited>
+	<addLimitsColItem>Objet</addLimitsColItem>
+	<addLimitsColStored>Stock / limite</addLimitsColStored>
+	<addLimitsColLimit>Limite</addLimitsColLimit>
+	<addLimitsNothingFound>Aucun objet trouvé.</addLimitsNothingFound>
+	<addLimitsHeaderCount>{0} sur {1} avec limite</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>Ce stockage n'accepte pas cet objet pour le moment. En enregistrant une limite, on vous demandera s'il faut aussi l'autoriser.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>Quantité maximale gardée ici. Vide = aucune limite.</addLimitsFieldTip>
+	<addLimitsSetTicked>Objets cochés ({0}) :</addLimitsSetTicked>
+	<addLimitsApplyTicked>Remplir</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Met ce nombre, en unités ou en piles, dans la case de chaque objet coché. Rien ne change avant l'enregistrement.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Cochez d'abord des objets</addLimitsNothingTicked>
+	<addLimitsNoChanges>Enregistrer</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Rien à enregistrer pour l'instant. Tapez une limite à côté d'un objet, ou cochez des objets et utilisez « Remplir ».</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 modification</addLimitsOneChange>
+	<addLimitsChanges>{0} modifications</addLimitsChanges>
+	<addLimitsCancelTip>Ferme sans enregistrer. Vous perdez {0}.</addLimitsCancelTip>
+	<addLimitsDiscardAsk>Abandonner {0} ?</addLimitsDiscardAsk>
+	<addLimitsDiscard>Abandonner</addLimitsDiscard>
+	<addLimitsKeepEditing>Continuer</addLimitsKeepEditing>
+	<addLimitsSave>Enregistrer ({0})</addLimitsSave>
+	<allowItemsTitle>Non autorisés : {0}</allowItemsTitle>
+	<allowItemsExplain>Une limite n'a aucun effet tant que l'objet n'est pas autorisé ici.</allowItemsExplain>
+	<addLimitsAllowYes>Autoriser et limiter</addLimitsAllowYes>
+	<addLimitsAllowNo>Limite seulement</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Sortir le surplus</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Les colons sortent maintenant, une seule fois, ce qui dépasse la limite. (L'option « Sortir le surplus au-dessus de la limite » est désactivée, ils ne le font donc pas d'eux-mêmes.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Les colons sortent déjà le surplus.</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>Copier les limites</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>Copie seulement les limites de ce stockage (pas ce qu'il autorise). Utilisez « Coller les limites » sur une autre zone ou étagère.</copyLimitsGizmoDesc>
+	<copyLimitsDone>Limites copiées : {0}</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Coller les limites</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Remplace les limites de ce stockage par celles copiées ({0}). Ce qu'il autorise ne change pas.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Copiez d'abord les limites d'un stockage.</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>{0} limites, tout va bien</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} limites, {1} en dépassement</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Cliquez pour ouvrir l'onglet Limites.</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} utilise maintenant les limites du groupe lié ({2}). Limites propres remplacées : {1}.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0} : dissociation effectuée, limites supprimées : {1}. Pour les garder, activez « Garder les limites après dissociation » dans les options du mod.</unlinkDroppedLimits>
+</LanguageData>

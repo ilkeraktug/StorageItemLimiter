@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>Точно удалить все лимиты: </clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>Это предупреждение можно отключить в настройках мода.</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>Да</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>Лимит: </setLimit>
+	<currentLimitPrefix>Сейчас / Лимит </currentLimitPrefix>
+	<setLimitWindowTip>Введите -1 или ∞, чтобы снять лимит</setLimitWindowTip>
+	<setLimitWindowInvalidText>Только цифры (или «-», «∞»)</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Введите число или ∞, если лимит не нужен</setLimitWindowEmpty>
+	<setLimitWindowTooBig>Слишком большое число</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(вся группа стеллажей)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>Без лимита</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} шт. (1 стопка = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 стопка = {0}</setLimitWindowStackSize>
+	<limitUnitItems>штуки</limitUnitItems>
+	<limitUnitStacks>стопки</limitUnitStacks>
+	<limitUnitTip>Считать этот лимит в штуках или в полных стопках. Нажмите, чтобы переключить.</limitUnitTip>
+	<limitOneStack>1 стопка</limitOneStack>
+	<limitStacks>стопок: {0}</limitStacks>
+	<limitSetInStacks>Задано в стопках — {0} (1 стопка = {1})</limitSetInStacks>
+	<rowLimitStatus>На складе: {0}, лимит: {1}</rowLimitStatus>
+	<limitsOverlayTip>Показывать лимиты хранения на карте</limitsOverlayTip>
+	<limitsOverlayMore>и ещё {0}</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>Управление</inputHeadline>
+	<storageBuildingsHeadline>Стеллажи и другая мебель для хранения</storageBuildingsHeadline>
+	<haulingHeadline>Переноска</haulingHeadline>
+	<bHaulExtraOutLabel>Уносить излишки сверх лимита</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>Если на складе лежит больше лимита (например, после того как вы его снизили), поселенцы перенесут только излишек на другой склад, где есть место. Выключите, чтобы излишек оставался на месте, пока его не израсходуют.</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>Удаление лимитов</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>Кнопка мыши, открывающая окно лимита</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>Во вкладке «Склад» наведите курсор на предмет и нажмите эту кнопку мыши, чтобы задать лимит.</mouseInputButtonTooltip>
+	<leftMouseButton>Левая кнопка мыши</leftMouseButton>
+	<rightMouseButton>Правая кнопка мыши</rightMouseButton>
+	<middleMouseButton>Средняя кнопка мыши</middleMouseButton>
+	<unknownMouseButton>Неизвестно</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>Предупреждать перед удалением всех лимитов</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>Спрашивает подтверждение перед удалением всех лимитов склада. Рекомендуется оставить включённым.</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>Считать сгруппированные стеллажи одним складом</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>Если включено, у всей группы общий лимит, а предметы на всех её стеллажах складываются.</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>Общие лимиты (сначала выключите «Считать сгруппированные стеллажи одним складом»)</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>Сначала выключите «Считать сгруппированные стеллажи одним складом».</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>Общие лимиты</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>Если выключено, стеллажи не делятся лимитами при группировке.</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>Сохранять лимиты при отмене группировки</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>Если выключено, стеллаж теряет все лимиты при выходе из группы.</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>Сохранять лимиты (сначала включите «Общие лимиты»)</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>Сначала включите «Общие лимиты».</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Лимиты</limitsTabLabel>
+	<limitsTabTitle>Лимиты ({0})</limitsTabTitle>
+	<limitsTabClearAll>Очистить</limitsTabClearAll>
+	<limitsTabEmpty>Лимитов пока нет.
+
+Нажмите «Задать лимиты» ниже или используйте кнопку на предмете во вкладке «Склад»: {0}.</limitsTabEmpty>
+	<limitsTabAdd>Задать лимиты</limitsTabAdd>
+	<limitsTabEditTip>Нажмите, чтобы изменить этот лимит</limitsTabEditTip>
+	<limitsTabRemoveTip>Убрать лимит: {0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>Общие лимиты группы, стеллажей: {0}. Предметы на них считаются вместе. Нажмите, чтобы выбрать их.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Одинаковые лимиты для группы, стеллажей: {0}. Каждый считает только свои предметы. Нажмите, чтобы выбрать их.</limitsTabSharedSettings>
+	<addLimitsTitle>Задать лимиты: {0}</addLimitsTitle>
+	<addLimitsHelp>Введите лимит рядом с предметом, в штуках или в стопках. Отметьте предметы или целые категории, чтобы задать всем одно число. Пустое поле — без лимита.</addLimitsHelp>
+	<limitsGizmoLabel>Лимиты</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Лимиты ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Открывает вкладку «Лимиты»: посмотреть, изменить или добавить лимиты этого склада.</limitsGizmoDesc>
+	<limitsInspectLine>Лимиты: </limitsInspectLine>
+	<rowTagTipUnlimited>Без лимита. Нажмите, чтобы задать.</rowTagTipUnlimited>
+	<rowTagTip>Нажмите, чтобы изменить лимит.</rowTagTip>
+	<mouseHint>{0}: задать лимит</mouseHint>
+	<bShowMouseHintLabel>Подсказка о кнопке мыши над предметами во вкладке «Склад»</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>При наведении на предмет во вкладке «Склад» показывает, какая кнопка мыши открывает окно лимита.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>У сгруппированных стеллажей всегда одинаковые лимиты. Стеллаж, который входит в группу, получает её лимиты, а его собственные заменяются.</limitsTabSharedTip>
+	<limitsTabThisShelf>(этот)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}: {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Прочее</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Разрешённые</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>С лимитом</addLimitsOnlyLimited>
+	<addLimitsColItem>Предмет</addLimitsColItem>
+	<addLimitsColStored>Есть / лимит</addLimitsColStored>
+	<addLimitsColLimit>Лимит</addLimitsColLimit>
+	<addLimitsNothingFound>Ничего не найдено.</addLimitsNothingFound>
+	<addLimitsHeaderCount>с лимитом: {0} из {1}</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>Сейчас этот склад не принимает этот предмет. При сохранении лимита вас спросят, разрешить ли его.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>Сколько хранить здесь самое большее. Пусто — без лимита.</addLimitsFieldTip>
+	<addLimitsSetTicked>Для отмеченных ({0}):</addLimitsSetTicked>
+	<addLimitsApplyTicked>Вписать</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Вписывает это число, в штуках или стопках, всем отмеченным предметам. До сохранения ничего не изменится.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Сначала отметьте предметы</addLimitsNothingTicked>
+	<addLimitsNoChanges>Сохранить</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Сохранять пока нечего. Введите лимит рядом с предметом или отметьте предметы и нажмите «Вписать».</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 изменение</addLimitsOneChange>
+	<addLimitsChanges>изменений: {0}</addLimitsChanges>
+	<addLimitsCancelTip>Закрыть без сохранения ({0}).</addLimitsCancelTip>
+	<addLimitsDiscardAsk>Закрыть без сохранения? ({0})</addLimitsDiscardAsk>
+	<addLimitsDiscard>Не сохранять</addLimitsDiscard>
+	<addLimitsKeepEditing>Продолжить</addLimitsKeepEditing>
+	<addLimitsSave>Сохранить ({0})</addLimitsSave>
+	<allowItemsTitle>Не разрешено: {0}</allowItemsTitle>
+	<allowItemsExplain>Лимит не действует, пока предмет здесь не разрешён.</allowItemsExplain>
+	<addLimitsAllowYes>Разрешить и задать</addLimitsAllowYes>
+	<addLimitsAllowNo>Только лимит</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Унести излишки</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Поселенцы один раз унесут то, что сейчас сверх лимита. (Настройка «Уносить излишки сверх лимита» выключена, поэтому сами они этого не делают.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Поселенцы уже уносят излишки.</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>Копировать лимиты</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>Копирует только лимиты этого склада (не список разрешённого). Затем нажмите «Вставить лимиты» на другом складе или стеллаже.</copyLimitsGizmoDesc>
+	<copyLimitsDone>Скопировано лимитов: {0}</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Вставить лимиты</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Заменяет лимиты этого склада скопированными ({0}). Список разрешённого не меняется.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Сначала скопируйте лимиты с другого склада.</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>Лимитов: {0}, всё в порядке</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>Лимитов: {0}, превышено: {1}</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Нажмите, чтобы открыть вкладку «Лимиты».</limitsOverlayClickTip>
+	<linkReplacedLimits>{0}: теперь действуют лимиты группы ({2}). Заменено собственных лимитов: {1}.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0}: группировка отменена, удалено лимитов: {1}. Чтобы они сохранялись, включите в настройках мода «Сохранять лимиты при отмене группировки».</unlinkDroppedLimits>
+</LanguageData>

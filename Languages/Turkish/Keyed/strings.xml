@@ -67,7 +67,7 @@
 	<!-- Limits tab, picker, gizmo, hints -->
 	<limitsTabLabel>Limitler</limitsTabLabel>
 	<limitsTabTitle>Limitler ({0})</limitsTabTitle>
-	<limitsTabClearAll>Hepsini temizle</limitsTabClearAll>
+	<limitsTabClearAll>Temizle</limitsTabClearAll>
 	<limitsTabEmpty>Henüz limit yok.
 
 Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eşyada {0} yapın.</limitsTabEmpty>
@@ -94,7 +94,7 @@ Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eş
 	<addLimitsOnlyAllowed>Yalnızca izin verilenler</addLimitsOnlyAllowed>
 	<addLimitsOnlyLimited>Yalnızca limitliler</addLimitsOnlyLimited>
 	<addLimitsColItem>Eşya</addLimitsColItem>
-	<addLimitsColStored>Depoda / şimdiki limit</addLimitsColStored>
+	<addLimitsColStored>Depoda / limit</addLimitsColStored>
 	<addLimitsColLimit>Limit</addLimitsColLimit>
 	<addLimitsNothingFound>Eşleşen eşya yok.</addLimitsNothingFound>
 	<addLimitsHeaderCount>{1} eşyadan {0} limitli</addLimitsHeaderCount>

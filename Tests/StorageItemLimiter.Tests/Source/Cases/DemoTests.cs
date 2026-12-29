@@ -348,6 +348,45 @@ public static class DemoTests
 		t.Info("screenshots in " + dir);
 	}
 
+	[SilTest("demo.languages", PassesWithoutMod = true, About = "The mod's windows in every language it ships; saves screenshots to SILTests/shots/languages.")]
+	static IEnumerable<object> Languages(TestContext t)
+	{
+		foreach (object o in Colony(t)) yield return o;
+		HideMouseover = true;
+		string dir = System.IO.Path.Combine(TestRunner.OutputDir, "shots", "languages");
+		System.IO.Directory.CreateDirectory(dir);
+		KeepModWindows = true;
+		StorageItemLimiterMod.Source.Helpers.LimitSystemHelper.SetLimit(kitchen, "RawRice", 2, true);
+		StorageItemLimiterMod.Source.Helpers.LimitSystemHelper.SetLimit(workshopShelf, ThingDefOf.ComponentIndustrial.defName, 3, true);
+		Find.Selector.ClearSelection();
+		Find.Selector.Select(kitchen, false, false);
+		RimWorld.InspectPaneUtility.OpenTab(typeof(StorageItemLimiterMod.Source.UI.ITab_Limits));
+		LoadedLanguage before = LanguageDatabase.activeLanguage;
+		try
+		{
+			foreach ((string folder, LoadedLanguage lang) in LanguageTests.Shipped())
+			{
+				if (lang == null) continue;
+				LanguageDatabase.activeLanguage = lang;
+				var one = new StorageItemLimiterMod.Source.UI.SetLimitWindow(kitchen, Def("RawRice")) { forcePause = false };
+				Find.WindowStack.Add(one);
+				foreach (object o in Shot(dir, folder + "_1")) yield return o;
+				one.Close(false);
+				var w = new StorageItemLimiterMod.Source.UI.AddLimitsWindow(workshopShelf) { forcePause = false };
+				w.Tick(ThingDefOf.Chemfuel);
+				w.ApplyToTicked("2", stacks: true);
+				Find.WindowStack.Add(w);
+				foreach (object o in Shot(dir, folder + "_2")) yield return o;
+				w.Discard();
+			}
+		}
+		finally
+		{
+			LanguageDatabase.activeLanguage = before;
+			HideMouseover = false;
+		}
+	}
+
 	static void ExactlyOnCell(ThingDef def, int count, int x, int z)
 	{
 		foreach (IntVec3 c in new[] { C(x, z), C(x + 1, z) })

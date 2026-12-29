@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>確定要刪除所有上限嗎：</clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>可以在模組設定中關閉此提示。</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>是</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>設定上限：</setLimit>
+	<currentLimitPrefix>目前 / 上限 </currentLimitPrefix>
+	<setLimitWindowTip>輸入 -1 或 ∞ 表示無上限</setLimitWindowTip>
+	<setLimitWindowInvalidText>只能輸入數字（或「-」、「∞」）</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>請輸入數字，或輸入 ∞ 表示無上限</setLimitWindowEmpty>
+	<setLimitWindowTooBig>數字太大</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>（所有已連結的置物架）</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>無上限</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} 個（1 組 = {1}）</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 組 = {0}</setLimitWindowStackSize>
+	<limitUnitItems>個</limitUnitItems>
+	<limitUnitStacks>組</limitUnitStacks>
+	<limitUnitTip>以個數或整組（堆疊滿）計算此上限。點擊切換。</limitUnitTip>
+	<limitOneStack>1 組</limitOneStack>
+	<limitStacks>{0} 組</limitStacks>
+	<limitSetInStacks>設定為 {0}（1 組 = {1}）</limitSetInStacks>
+	<rowLimitStatus>已儲存 {0}，上限 {1}</rowLimitStatus>
+	<limitsOverlayTip>在地圖上顯示儲存上限</limitsOverlayTip>
+	<limitsOverlayMore>還有 {0} 項</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>操作設定</inputHeadline>
+	<storageBuildingsHeadline>儲存建築設定</storageBuildingsHeadline>
+	<haulingHeadline>運送</haulingHeadline>
+	<bHaulExtraOutLabel>將超出上限的物品搬走</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>當儲存數量超過上限時（例如調低上限之後），殖民者只會把多出的部分搬到其他有空位的儲存處。關閉後，多出的部分會留在原處，直到被用掉。</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>清除上限</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>開啟上限視窗的滑鼠按鍵</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>在「儲存」分頁中，將滑鼠移到物品上並點擊此按鍵即可設定上限。</mouseInputButtonTooltip>
+	<leftMouseButton>滑鼠左鍵</leftMouseButton>
+	<rightMouseButton>滑鼠右鍵</rightMouseButton>
+	<middleMouseButton>滑鼠中鍵</middleMouseButton>
+	<unknownMouseButton>未知</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>清除所有上限前先提示</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>清除某個儲存處的所有上限前先詢問。建議保持開啟。</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>將已連結的儲存建築視為一個整體</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>開啟後，所有已連結的儲存建築使用同一上限，物品數量合併計算。</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>共用上限（請先關閉「將已連結的儲存建築視為一個整體」）</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>請先關閉「將已連結的儲存建築視為一個整體」。</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>共用上限</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>關閉後，儲存建築連結時不會共用上限。</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>解除連結後保留上限</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>關閉後，儲存建築解除連結時會失去所有上限。</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>保留上限（請先開啟「共用上限」）</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>請先開啟「共用上限」。</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>上限</limitsTabLabel>
+	<limitsTabTitle>上限（{0}）</limitsTabTitle>
+	<limitsTabClearAll>全部清除</limitsTabClearAll>
+	<limitsTabEmpty>還沒有設定上限。
+
+使用下方的「設定上限」，或在「儲存」分頁中對物品使用{0}。</limitsTabEmpty>
+	<limitsTabAdd>設定上限</limitsTabAdd>
+	<limitsTabEditTip>點擊修改此上限</limitsTabEditTip>
+	<limitsTabRemoveTip>移除上限：{0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>由 {0} 個已連結的置物架共用，物品合併計算。點擊可選取它們。</limitsTabSharedCounted>
+	<limitsTabSharedSettings>套用於全部 {0} 個已連結的置物架，各自只計算自己的物品。點擊可選取它們。</limitsTabSharedSettings>
+	<addLimitsTitle>設定上限：{0}</addLimitsTitle>
+	<addLimitsHelp>在物品旁輸入上限，可用個數或組數。勾選物品或整個類別，可一次設定相同的數字。留空表示無上限。</addLimitsHelp>
+	<limitsGizmoLabel>上限</limitsGizmoLabel>
+	<limitsGizmoLabelCount>上限（{0}）</limitsGizmoLabelCount>
+	<limitsGizmoDesc>開啟「上限」分頁：查看、修改或新增此儲存處的物品上限。</limitsGizmoDesc>
+	<limitsInspectLine>上限：</limitsInspectLine>
+	<rowTagTipUnlimited>無上限。點擊設定。</rowTagTipUnlimited>
+	<rowTagTip>點擊修改上限。</rowTagTip>
+	<mouseHint>{0}：設定上限</mouseHint>
+	<bShowMouseHintLabel>在「儲存」分頁的物品上顯示滑鼠提示</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>在「儲存」分頁中移到物品上時，顯示用哪個滑鼠按鍵開啟上限視窗。</bShowMouseHintTooltip>
+	<limitsTabSharedTip>已連結的置物架上限永遠相同。加入連結群組的置物架會使用該群組的上限，自己原有的上限會被取代。</limitsTabSharedTip>
+	<limitsTabThisShelf>（目前）</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}：{1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>其他</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>僅此處允許的</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>僅有上限的</addLimitsOnlyLimited>
+	<addLimitsColItem>物品</addLimitsColItem>
+	<addLimitsColStored>已儲存 / 上限</addLimitsColStored>
+	<addLimitsColLimit>上限</addLimitsColLimit>
+	<addLimitsNothingFound>沒有符合的物品。</addLimitsNothingFound>
+	<addLimitsHeaderCount>{1} 項中 {0} 項有上限</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>此儲存處目前不接受該物品。儲存上限時會詢問是否一併允許。</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>此處最多存放的數量。留空 = 無上限。</addLimitsFieldTip>
+	<addLimitsSetTicked>將勾選的 {0} 項設為</addLimitsSetTicked>
+	<addLimitsApplyTicked>填入</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>將此數字（個數或組數）填入每個已勾選物品的輸入框。保存前不會生效。</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>請先勾選物品</addLimitsNothingTicked>
+	<addLimitsNoChanges>保存</addLimitsNoChanges>
+	<addLimitsNoChangesTip>還沒有可保存的變更。在物品旁輸入上限，或勾選物品後使用「填入」。</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 項變更</addLimitsOneChange>
+	<addLimitsChanges>{0} 項變更</addLimitsChanges>
+	<addLimitsCancelTip>不保存並關閉。將失去 {0}。</addLimitsCancelTip>
+	<addLimitsDiscardAsk>放棄 {0}？</addLimitsDiscardAsk>
+	<addLimitsDiscard>放棄</addLimitsDiscard>
+	<addLimitsKeepEditing>繼續編輯</addLimitsKeepEditing>
+	<addLimitsSave>保存變更（{0}）</addLimitsSave>
+	<allowItemsTitle>{0} 不允許以下物品</allowItemsTitle>
+	<allowItemsExplain>在此處允許該物品之前，上限不會起作用。</allowItemsExplain>
+	<addLimitsAllowYes>允許並設定上限</addLimitsAllowYes>
+	<addLimitsAllowNo>僅設定上限</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>搬走多餘物品</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>殖民者會立即將超出上限的物品搬走一次。（設定「將超出上限的物品搬走」已關閉，所以他們不會自動這樣做。）</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>殖民者正在搬走多餘物品。</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>複製上限</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>只複製此儲存處的物品上限（不包括允許的物品）。在其他儲存區或置物架上使用「貼上上限」。</copyLimitsGizmoDesc>
+	<copyLimitsDone>已複製 {0} 項上限</copyLimitsDone>
+	<pasteLimitsGizmoLabel>貼上上限</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>用複製的 {0} 項上限取代此儲存處的物品上限。允許的物品不變。</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>請先從某個儲存處複製上限。</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>{0} 項上限，全部正常</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>{0} 項上限，{1} 項超出</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>點擊開啟「上限」分頁。</limitsOverlayClickTip>
+	<linkReplacedLimits>{0} 現在使用連結群組的上限（{2} 項），自己原有的 {1} 項上限已被取代。</linkReplacedLimits>
+	<unlinkDroppedLimits>{0} 已解除連結，{1} 項上限已移除。如需保留，請在模組設定中開啟「解除連結後保留上限」。</unlinkDroppedLimits>
+</LanguageData>

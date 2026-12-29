@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<!-- Storage Tab-->
+	<!-- Warning Window-->
+	<clearItemLimitsWarningLabel>Na pewno usunąć wszystkie limity: </clearItemLimitsWarningLabel>
+	<clearItemLimitsWarningTip>To ostrzeżenie można wyłączyć w opcjach moda.</clearItemLimitsWarningTip>
+	<clearItemLimitsWarningYesButton>Tak</clearItemLimitsWarningYesButton>
+	
+	<!-- Set Limit Window -->
+	<setLimit>Limit: </setLimit>
+	<currentLimitPrefix>Obecnie / Limit </currentLimitPrefix>
+	<setLimitWindowTip>Wpisz -1 lub ∞, aby nie było limitu</setLimitWindowTip>
+	<setLimitWindowInvalidText>Wpisz tylko cyfry (lub '-', '∞')</setLimitWindowInvalidText>
+	<setLimitWindowEmpty>Wpisz liczbę lub ∞, jeśli bez limitu</setLimitWindowEmpty>
+	<setLimitWindowTooBig>Ta liczba jest za duża</setLimitWindowTooBig>
+	<setLimitWindowLinkedNote>(wszystkie połączone regały)</setLimitWindowLinkedNote>
+	<setLimitNoLimitButton>Bez limitu</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} szt. (1 stos = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 stos = {0}</setLimitWindowStackSize>
+	<limitUnitItems>sztuki</limitUnitItems>
+	<limitUnitStacks>stosy</limitUnitStacks>
+	<limitUnitTip>Licz ten limit w sztukach lub w pełnych stosach. Kliknij, aby przełączyć.</limitUnitTip>
+	<limitOneStack>1 stos</limitOneStack>
+	<limitStacks>stosy: {0}</limitStacks>
+	<limitSetInStacks>Ustawiono w stosach – {0} (1 stos = {1})</limitSetInStacks>
+	<rowLimitStatus>W składzie: {0}, limit: {1}</rowLimitStatus>
+	<limitsOverlayTip>Pokaż limity składowania na mapie</limitsOverlayTip>
+	<limitsOverlayMore>+{0}</limitsOverlayMore>
+
+	<!-- Storage Gizmos -->
+
+	<!-- Settings -->
+	<!-- Headlines -->
+	<inputHeadline>Sterowanie</inputHeadline>
+	<storageBuildingsHeadline>Meble do składowania</storageBuildingsHeadline>
+	<haulingHeadline>Transport</haulingHeadline>
+	<bHaulExtraOutLabel>Wynoś nadmiar ponad limit</bHaulExtraOutLabel>
+	<bHaulExtraOutTooltip>Gdy w składzie jest więcej, niż pozwala limit (na przykład po jego obniżeniu), koloniści przeniosą tylko nadmiar do innego składu, w którym jest miejsce. Wyłącz, aby nadmiar został na miejscu, dopóki nie zostanie zużyty.</bHaulExtraOutTooltip>
+	<clearLimitSettingsHeadline>Usuwanie limitów</clearLimitSettingsHeadline>
+	<!-- Input Settings -->
+	<mouseInputButtonLabel>Przycisk myszy otwierający okno limitu</mouseInputButtonLabel>
+	<mouseInputButtonTooltip>W zakładce Skład najedź na przedmiot i kliknij tym przyciskiem myszy, aby ustawić limit.</mouseInputButtonTooltip>
+	<leftMouseButton>Lewy przycisk myszy</leftMouseButton>
+	<rightMouseButton>Prawy przycisk myszy</rightMouseButton>
+	<middleMouseButton>Środkowy przycisk myszy</middleMouseButton>
+	<unknownMouseButton>Nieznany</unknownMouseButton>
+	<!-- Clear Item Settings -->
+	<bShowWarningWhenClearLimitSettingsClicked>Ostrzegaj przed usunięciem wszystkich limitów</bShowWarningWhenClearLimitSettingsClicked>
+	<bShowWarningWhenClearLimitSettingsClickedTooltip>Pyta o potwierdzenie przed usunięciem wszystkich limitów składu. Zaleca się zostawić włączone.</bShowWarningWhenClearLimitSettingsClickedTooltip>
+	<!-- Storage Settings -->
+	<shouldCountThingsAsOneLinkedStorageLabel>Licz połączone meble jako jeden skład</shouldCountThingsAsOneLinkedStorageLabel>
+	<shouldCountThingsAsOneLinkedStorageTooltip>Gdy włączone, wszystkie połączone meble do składowania mają ten sam limit, a ich przedmioty są sumowane.</shouldCountThingsAsOneLinkedStorageTooltip>
+	<shouldShareLimitSettingsWhenLinkedFalseLabel>Wspólne limity (najpierw wyłącz „Licz połączone meble jako jeden skład”)</shouldShareLimitSettingsWhenLinkedFalseLabel>
+	<shouldShareLimitSettingsWhenLinkedFalseTooltip>Najpierw wyłącz „Licz połączone meble jako jeden skład”.</shouldShareLimitSettingsWhenLinkedFalseTooltip>
+	<shouldShareLimitSettingsWhenLinkedLabel>Wspólne limity</shouldShareLimitSettingsWhenLinkedLabel>
+	<shouldShareLimitSettingsWhenLinkedTooltip>Gdy wyłączone, meble do składowania nie dzielą się limitami po połączeniu.</shouldShareLimitSettingsWhenLinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinked>Zachowaj limity po odłączeniu</shouldKeepLimitSettingsWhenUnlinked>
+	<shouldKeepLimitSettingsWhenUnlinkedTooltip>Gdy wyłączone, odłączony mebel traci wszystkie limity.</shouldKeepLimitSettingsWhenUnlinkedTooltip>
+	<shouldKeepLimitSettingsWhenUnlinkedFalse>Zachowaj limity (najpierw włącz „Wspólne limity”)</shouldKeepLimitSettingsWhenUnlinkedFalse>
+	<shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>Najpierw włącz „Wspólne limity”.</shouldKeepLimitSettingsWhenUnlinkedFalseTooltip>
+
+	<!-- Limits tab, picker, gizmo, hints -->
+	<limitsTabLabel>Limity</limitsTabLabel>
+	<limitsTabTitle>Limity ({0})</limitsTabTitle>
+	<limitsTabClearAll>Wyczyść</limitsTabClearAll>
+	<limitsTabEmpty>Nie ma jeszcze limitów.
+
+Użyj „Ustaw limity” poniżej albo kliknij przedmiot w zakładce Skład ({0}).</limitsTabEmpty>
+	<limitsTabAdd>Ustaw limity</limitsTabAdd>
+	<limitsTabEditTip>Kliknij, aby zmienić ten limit</limitsTabEditTip>
+	<limitsTabRemoveTip>Usuń limit: {0}</limitsTabRemoveTip>
+	<limitsTabSharedCounted>Wspólne dla połączonych regałów: {0}. Ich przedmioty są liczone razem. Kliknij, aby je zaznaczyć.</limitsTabSharedCounted>
+	<limitsTabSharedSettings>Takie same dla połączonych regałów: {0}. Każdy liczy tylko swoje przedmioty. Kliknij, aby je zaznaczyć.</limitsTabSharedSettings>
+	<addLimitsTitle>Ustaw limity: {0}</addLimitsTitle>
+	<addLimitsHelp>Wpisz limit obok przedmiotu, w sztukach lub w stosach. Zaznacz przedmioty lub całe kategorie, aby dać im tę samą liczbę. Puste pole = bez limitu.</addLimitsHelp>
+	<limitsGizmoLabel>Limity</limitsGizmoLabel>
+	<limitsGizmoLabelCount>Limity ({0})</limitsGizmoLabelCount>
+	<limitsGizmoDesc>Otwiera zakładkę Limity: zobacz, zmień lub dodaj limity tego składu.</limitsGizmoDesc>
+	<limitsInspectLine>Limity: </limitsInspectLine>
+	<rowTagTipUnlimited>Bez limitu. Kliknij, aby ustawić.</rowTagTipUnlimited>
+	<rowTagTip>Kliknij, aby zmienić limit.</rowTagTip>
+	<mouseHint>{0}: ustaw limit</mouseHint>
+	<bShowMouseHintLabel>Pokazuj podpowiedź myszy nad przedmiotami w zakładce Skład</bShowMouseHintLabel>
+	<bShowMouseHintTooltip>Po najechaniu na przedmiot w zakładce Skład pokazuje, który przycisk myszy otwiera okno limitu.</bShowMouseHintTooltip>
+	<limitsTabSharedTip>Połączone regały mają zawsze te same limity. Regał dołączający do grupy przejmuje jej limity, a jego własne są zastępowane.</limitsTabSharedTip>
+	<limitsTabThisShelf>(ten)</limitsTabThisShelf>
+	<limitsTabShelfCount>{0}: {1}</limitsTabShelfCount>
+	<limitsTabOtherGroup>Inne</limitsTabOtherGroup>
+	<addLimitsOnlyAllowed>Dozwolone tutaj</addLimitsOnlyAllowed>
+	<addLimitsOnlyLimited>Z limitem</addLimitsOnlyLimited>
+	<addLimitsColItem>Przedmiot</addLimitsColItem>
+	<addLimitsColStored>Jest / limit</addLimitsColStored>
+	<addLimitsColLimit>Limit</addLimitsColLimit>
+	<addLimitsNothingFound>Brak pasujących przedmiotów.</addLimitsNothingFound>
+	<addLimitsHeaderCount>z limitem: {0} z {1}</addLimitsHeaderCount>
+	<addLimitsNotAllowedTip>Ten skład nie przyjmuje teraz tego przedmiotu. Przy zapisywaniu limitu pojawi się pytanie, czy go też dozwolić.</addLimitsNotAllowedTip>
+	<addLimitsFieldTip>Ile najwyżej ma tu leżeć. Puste = bez limitu.</addLimitsFieldTip>
+	<addLimitsSetTicked>Dla zaznaczonych ({0}):</addLimitsSetTicked>
+	<addLimitsApplyTicked>Wypełnij</addLimitsApplyTicked>
+	<addLimitsApplyTickedTip>Wpisuje tę liczbę, w sztukach lub stosach, przy każdym zaznaczonym przedmiocie. Nic się nie zmieni, dopóki nie zapiszesz.</addLimitsApplyTickedTip>
+	<addLimitsNothingTicked>Najpierw zaznacz przedmioty</addLimitsNothingTicked>
+	<addLimitsNoChanges>Zapisz</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Nie ma jeszcze czego zapisać. Wpisz limit obok przedmiotu albo zaznacz przedmioty i użyj „Wypełnij”.</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 zmiana</addLimitsOneChange>
+	<addLimitsChanges>liczba zmian: {0}</addLimitsChanges>
+	<addLimitsCancelTip>Zamknij bez zapisywania ({0}).</addLimitsCancelTip>
+	<addLimitsDiscardAsk>Zamknąć bez zapisywania? ({0})</addLimitsDiscardAsk>
+	<addLimitsDiscard>Nie zapisuj</addLimitsDiscard>
+	<addLimitsKeepEditing>Edytuj dalej</addLimitsKeepEditing>
+	<addLimitsSave>Zapisz zmiany ({0})</addLimitsSave>
+	<allowItemsTitle>Niedozwolone: {0}</allowItemsTitle>
+	<allowItemsExplain>Limit nic nie robi, dopóki przedmiot nie jest tu dozwolony.</allowItemsExplain>
+	<addLimitsAllowYes>Zezwól i ustaw</addLimitsAllowYes>
+	<addLimitsAllowNo>Tylko limit</addLimitsAllowNo>
+	<haulExtraOutGizmoLabel>Wynieś nadmiar</haulExtraOutGizmoLabel>
+	<haulExtraOutGizmoDesc>Koloniści jednorazowo wyniosą to, co teraz przekracza limit. (Opcja „Wynoś nadmiar ponad limit” jest wyłączona, więc sami tego nie robią.)</haulExtraOutGizmoDesc>
+	<haulExtraOutGizmoBusy>Koloniści już wynoszą nadmiar.</haulExtraOutGizmoBusy>
+	<copyLimitsGizmoLabel>Kopiuj limity</copyLimitsGizmoLabel>
+	<copyLimitsGizmoDesc>Kopiuje tylko limity tego składu (nie to, co jest w nim dozwolone). Użyj „Wklej limity” na innym składzie lub regale.</copyLimitsGizmoDesc>
+	<copyLimitsDone>Skopiowane limity: {0}</copyLimitsDone>
+	<pasteLimitsGizmoLabel>Wklej limity</pasteLimitsGizmoLabel>
+	<pasteLimitsGizmoDesc>Zastępuje limity tego składu skopiowanymi ({0}). To, co jest dozwolone, się nie zmienia.</pasteLimitsGizmoDesc>
+	<pasteLimitsNothingCopied>Najpierw skopiuj limity z jakiegoś składu.</pasteLimitsNothingCopied>
+	<limitsOverlaySummaryOk>Limity: {0}, wszystko w porządku</limitsOverlaySummaryOk>
+	<limitsOverlaySummaryOver>Limity: {0}, przekroczone: {1}</limitsOverlaySummaryOver>
+	<limitsOverlayClickTip>Kliknij, aby otworzyć zakładkę Limity.</limitsOverlayClickTip>
+	<linkReplacedLimits>{0}: teraz obowiązują limity połączonej grupy ({2}). Zastąpione własne limity: {1}.</linkReplacedLimits>
+	<unlinkDroppedLimits>{0}: odłączono, usunięte limity: {1}. Aby je zachowywać, włącz w opcjach moda „Zachowaj limity po odłączeniu”.</unlinkDroppedLimits>
+</LanguageData>
