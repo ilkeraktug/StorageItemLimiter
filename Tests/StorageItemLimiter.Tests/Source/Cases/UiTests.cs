@@ -93,7 +93,8 @@ public static class UiTests
 		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
 		Limits.Set(shelf, Steel, 3);
 		Limits.Set(shelf, ThingDefOf.WoodLog, 4);
-		Limits.Set(zone, Steel, 6);
+		LimitSystemHelper.SetLimit(zone, LimitKeys.Of(Steel), 2, inStacks: true);
+		LimitSystemHelper.SetLimit(shelf, LimitKeys.Of(ThingDefOf.WoodLog), 1, inStacks: true);
 		Spawn(Steel, 10, C(16, 24));
 		KeepModWindows = true;
 		yield return Wait.Ticks(2);

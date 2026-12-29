@@ -305,6 +305,32 @@ public static class DemoTests
 		Find.WindowStack.TryRemove(typeof(StorageItemLimiterMod.Source.UI.AllowItemsDialog), false);
 		w.Close(false);
 
+		// 7-9. Limits in stacks: the tab, the limit window and "Set limits".
+		foreach (var (d, n) in new[] { ("RawRice", 2), ("RawPotatoes", 1) })
+			StorageItemLimiterMod.Source.Helpers.LimitSystemHelper.SetLimit(kitchen, d, n, true);
+		RimWorld.InspectPaneUtility.OpenTab(typeof(StorageItemLimiterMod.Source.UI.ITab_Limits));
+		foreach (object o in Shot(dir, "7_tab_stacks")) yield return o;
+		var one = new StorageItemLimiterMod.Source.UI.SetLimitWindow(kitchen, Def("RawRice")) { forcePause = false };
+		Find.WindowStack.Add(one);
+		foreach (object o in Shot(dir, "8_limit_window_stacks")) yield return o;
+		one.SwitchUnit(); // the box is focused here: it must show the new number
+		foreach (object o in Shot(dir, "8b_limit_window_switched")) yield return o;
+		one.Close(false);
+		w = new StorageItemLimiterMod.Source.UI.AddLimitsWindow(kitchen) { forcePause = false };
+		typeof(StorageItemLimiterMod.Source.UI.AddLimitsWindow).GetField("onlyAllowed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(w, true);
+		w.Tick(Def("RawCorn"));
+		w.Tick(Def("Meat_Cow"));
+		w.ApplyToTicked("2", stacks: true);
+		Find.WindowStack.Add(w);
+		foreach (object o in Shot(dir, "9_set_limits_stacks")) yield return o;
+		w.Close(false);
+		// A linked shelf: its count line wraps, the window must still show both buttons.
+		StorageItemLimiterMod.Source.Helpers.LimitSystemHelper.SetLimit(diningShelf, ThingDefOf.MealSimple.defName, 12, true);
+		one = new StorageItemLimiterMod.Source.UI.SetLimitWindow(diningShelf, ThingDefOf.MealSimple) { forcePause = false };
+		Find.WindowStack.Add(one);
+		foreach (object o in Shot(dir, "10_limit_window_linked")) yield return o;
+		one.Close(false);
+
 		StorageItemLimiterMod.Source.Core.Mod.StorageItemLimiterModSettings.bHaulExtraOut = true;
 		Prefs.AdaptiveTrainingEnabled = helper;
 		HideMouseover = false;

@@ -154,7 +154,7 @@ public static class LifecycleTests
 
 	// ------------------------------------------------------------------ save / load
 
-	static IEnumerable<object> SaveAndLoad(TestContext t, string file, bool loadOnly = false)
+	internal static IEnumerable<object> SaveAndLoad(TestContext t, string file, bool loadOnly = false)
 	{
 		Game old = Current.Game;
 		if (!loadOnly)

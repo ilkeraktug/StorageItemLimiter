@@ -16,6 +16,14 @@
 	<setLimitWindowTooBig>That number is too big</setLimitWindowTooBig>
 	<setLimitWindowLinkedNote>(all linked shelves)</setLimitWindowLinkedNote>
 	<setLimitNoLimitButton>No limit</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} items (1 stack = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 stack = {0}</setLimitWindowStackSize>
+	<limitUnitItems>items</limitUnitItems>
+	<limitUnitStacks>stacks</limitUnitStacks>
+	<limitUnitTip>Count this limit in items or in full stacks. Click to switch.</limitUnitTip>
+	<limitOneStack>1 stack</limitOneStack>
+	<limitStacks>{0} stacks</limitStacks>
+	<limitSetInStacks>Set as {0} (1 stack = {1})</limitSetInStacks>
 	<rowLimitHint>{0}: set a storage limit for this item</rowLimitHint>
 	<rowLimitStatus>Stored {0} of limit {1}</rowLimitStatus>
 	<limitsOverlayTip>Show storage limits on the map</limitsOverlayTip>
@@ -69,7 +77,7 @@ Use "Set limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
 	<limitsTabSharedCounted>Shared by {0} linked shelves. Items are counted across all of them. Click to select them.</limitsTabSharedCounted>
 	<limitsTabSharedSettings>Copied to all {0} linked shelves. Each shelf counts only its own items. Click to select them.</limitsTabSharedSettings>
 	<addLimitsTitle>Set limits: {0}</addLimitsTitle>
-	<addLimitsHelp>Type a limit next to any item. Tick items or whole categories to give them all the same number. An empty box means no limit.</addLimitsHelp>
+	<addLimitsHelp>Type a limit next to any item, in items or in stacks. Tick items or whole categories to give them all the same number. An empty box means no limit.</addLimitsHelp>
 	<limitsGizmoLabel>Limits</limitsGizmoLabel>
 	<limitsGizmoLabelCount>Limits ({0})</limitsGizmoLabelCount>
 	<limitsGizmoDesc>Open the Limits tab: see, change or add item limits for this storage.</limitsGizmoDesc>
@@ -95,7 +103,7 @@ Use "Set limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
 	<addLimitsFieldTip>Maximum this storage keeps. Empty = no limit.</addLimitsFieldTip>
 	<addLimitsSetTicked>Set all {0} ticked to</addLimitsSetTicked>
 	<addLimitsApplyTicked>Fill in</addLimitsApplyTicked>
-	<addLimitsApplyTickedTip>Puts this number in the box of every ticked item. Nothing changes until you save.</addLimitsApplyTickedTip>
+	<addLimitsApplyTickedTip>Puts this number, in items or stacks, in the box of every ticked item. Nothing changes until you save.</addLimitsApplyTickedTip>
 	<addLimitsNothingTicked>Tick some items first</addLimitsNothingTicked>
 	<addLimitsNoChanges>Close</addLimitsNoChanges>
 	<addLimitsSave>Save changes ({0})</addLimitsSave>

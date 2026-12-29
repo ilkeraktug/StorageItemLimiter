@@ -47,6 +47,20 @@ public static class ModCompatTests
 		t.ExpectEq(4, Count(zone, Steel), "steel in the only (limited) stockpile");
 	}
 
+	[SilTest("modcompat.pickupandhaul_limit_used_up_mid_plan", About = "Pick Up And Haul: the first two stacks of a trip fill the limit exactly. The third must not be planned as a haul of 0 items ('Invalid count: 0' error, one item carried for nothing).")]
+	static IEnumerable<object> PuahExact(TestContext t)
+	{
+		if (!AnyActive(PickUpAndHaul)) t.Skip("Pick Up And Haul not active");
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		Limits.Set(zone, Steel, 40);
+		for (int i = 0; i < 4; i++) Spawn(Steel, 20, C(2 + i, 8));
+		JobLog.Clear();
+		yield return Wait.Settle(() => Count(zone, Steel) * 1000 + InInventories(Steel));
+		t.Require(JobLog.Count("HaulToInventory") > 0, "test setup: Pick Up And Haul's HaulToInventory job never ran");
+		t.ExpectEq(40, Count(zone, Steel), "steel in the stockpile (limit 40)");
+		t.ExpectEq(0, InInventories(Steel), "nothing left in colonists' inventories");
+	}
+
 	static IEnumerable<object> PuahCase(TestContext t, int haulers)
 	{
 		if (!AnyActive(PickUpAndHaul)) t.Skip("Pick Up And Haul not active");

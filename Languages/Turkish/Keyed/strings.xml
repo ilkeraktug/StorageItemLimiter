@@ -16,6 +16,14 @@
 	<setLimitWindowTooBig>Bu sayı çok büyük</setLimitWindowTooBig>
 	<setLimitWindowLinkedNote>(tüm bağlı raflar)</setLimitWindowLinkedNote>
 	<setLimitNoLimitButton>Limitsiz</setLimitNoLimitButton>
+	<setLimitWindowStacksAre>= {0} adet (1 yığın = {1})</setLimitWindowStacksAre>
+	<setLimitWindowStackSize>1 yığın = {0}</setLimitWindowStackSize>
+	<limitUnitItems>adet</limitUnitItems>
+	<limitUnitStacks>yığın</limitUnitStacks>
+	<limitUnitTip>Bu limiti adet ya da tam yığın olarak say. Değiştirmek için tıklayın.</limitUnitTip>
+	<limitOneStack>1 yığın</limitOneStack>
+	<limitStacks>{0} yığın</limitStacks>
+	<limitSetInStacks>{0} olarak belirlendi (1 yığın = {1})</limitSetInStacks>
 	<rowLimitHint>{0}: bu eşya için depo limiti belirle</rowLimitHint>
 	<rowLimitStatus>Depoda {0}, limit {1}</rowLimitStatus>
 	<limitsOverlayTip>Depo limitlerini haritada göster</limitsOverlayTip>
@@ -69,7 +77,7 @@ Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eş
 	<limitsTabSharedCounted>{0} bağlı raf paylaşır. Eşyalar hepsinde birlikte sayılır. Seçmek için tıklayın.</limitsTabSharedCounted>
 	<limitsTabSharedSettings>{0} bağlı rafın hepsine kopyalanır. Her raf yalnızca kendi eşyalarını sayar. Seçmek için tıklayın.</limitsTabSharedSettings>
 	<addLimitsTitle>Limit belirle: {0}</addLimitsTitle>
-	<addLimitsHelp>Herhangi bir eşyanın yanına limit yazın. Aynı sayıyı vermek için eşyaları ya da tüm kategorileri işaretleyin. Boş kutu limitsiz demektir.</addLimitsHelp>
+	<addLimitsHelp>Herhangi bir eşyanın yanına adet ya da yığın olarak limit yazın. Aynı sayıyı vermek için eşyaları ya da tüm kategorileri işaretleyin. Boş kutu limitsiz demektir.</addLimitsHelp>
 	<limitsGizmoLabel>Limitler</limitsGizmoLabel>
 	<limitsGizmoLabelCount>Limitler ({0})</limitsGizmoLabelCount>
 	<limitsGizmoDesc>Limitler sekmesini açar: bu deponun eşya limitlerini görün, değiştirin ya da ekleyin.</limitsGizmoDesc>
@@ -95,7 +103,7 @@ Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eş
 	<addLimitsFieldTip>Bu deponun tutacağı en fazla miktar. Boş = limit yok.</addLimitsFieldTip>
 	<addLimitsSetTicked>İşaretli {0} eşyanın hepsine</addLimitsSetTicked>
 	<addLimitsApplyTicked>Doldur</addLimitsApplyTicked>
-	<addLimitsApplyTickedTip>Bu sayıyı işaretli her eşyanın kutusuna yazar. Kaydedene kadar hiçbir şey değişmez.</addLimitsApplyTickedTip>
+	<addLimitsApplyTickedTip>Bu sayıyı, adet ya da yığın olarak, işaretli her eşyanın kutusuna yazar. Kaydedene kadar hiçbir şey değişmez.</addLimitsApplyTickedTip>
 	<addLimitsNothingTicked>Önce birkaç eşya işaretleyin</addLimitsNothingTicked>
 	<addLimitsNoChanges>Kapat</addLimitsNoChanges>
 	<addLimitsSave>Değişiklikleri kaydet ({0})</addLimitsSave>

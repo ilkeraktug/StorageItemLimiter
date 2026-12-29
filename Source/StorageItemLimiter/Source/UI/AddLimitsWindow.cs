@@ -11,7 +11,8 @@ namespace StorageItemLimiterMod.Source.UI;
 /// <summary>
 /// "Set limits": every item this storage can hold, grouped by category, each row with its own limit box.
 /// Tick rows (or whole categories) and "Set all ticked to N" fills their boxes in one go; "Save" applies every box
-/// that changed (an empty box removes the limit). Items the storage doesn't allow right now are listed greyed out;
+/// that changed (an empty box removes the limit). A switch next to each box says whether its number is items or
+/// stacks. Items the storage doesn't allow right now are listed greyed out;
 /// saving a limit on one asks whether to allow it too. Tick boxes can be dragged over to tick many.
 /// </summary>
 public class AddLimitsWindow : Window
@@ -19,7 +20,10 @@ public class AddLimitsWindow : Window
 	private const float RowHeight = 26f;
 	private const float IndentWidth = 14f;
 	private const float FieldWidth = 64f;
-	private const float StatusWidth = 96f;
+	private const float StatusWidth = 112f;
+	private const float UnitWidth = 62f;
+	private const float ItemsWidth = 58f;
+	private const float RightWidth = FieldWidth + 4f + UnitWidth + 4f + ItemsWidth; // box, items/stacks, "= 150"
 
 	private class Node
 	{
@@ -43,16 +47,19 @@ public class AddLimitsWindow : Window
 	private readonly HashSet<ThingDef> ticked = new();
 	private readonly Dictionary<ThingDef, string> original = new();
 	private readonly Dictionary<ThingDef, string> text = new();
+	private readonly HashSet<ThingDef> originalInStacks = new();
+	private readonly HashSet<ThingDef> inStacks = new();
 	private readonly QuickSearchWidget search = new();
 	private readonly List<Row> rows = new();
 	private bool onlyAllowed;
 	private bool onlyLimited;
 	private string bulkText = "";
+	private bool bulkInStacks;
 	private Vector2 scroll;
 	private bool rowsDirty = true;
 	private string lastSearch = "";
 
-	public override Vector2 InitialSize => new Vector2(580f, 720f);
+	public override Vector2 InitialSize => new Vector2(660f, 720f);
 
 	public AddLimitsWindow(ISlotGroupParent storage)
 	{
@@ -80,7 +87,13 @@ public class AddLimitsWindow : Window
 		foreach (ThingDef def in seen)
 		{
 			int limit = LimitEngine.LimitOf(storage, def);
-			string s = limit == LimitEngine.Unlimited ? "" : limit.ToString();
+			bool stacked = LimitSystemHelper.IsInStacks(storage, def, out int stacks);
+			string s = limit == LimitEngine.Unlimited ? "" : (stacked ? stacks : limit).ToString();
+			if (stacked)
+			{
+				originalInStacks.Add(def);
+				inStacks.Add(def);
+			}
 			original[def] = s;
 			text[def] = s;
 		}
@@ -118,7 +131,12 @@ public class AddLimitsWindow : Window
 
 	private bool Allowed(ThingDef def) => settings?.filter == null || settings.filter.Allows(def);
 
-	private bool Changed(ThingDef def) => text[def].Trim() != original[def];
+	/// <summary>Another number, or the same number in the other unit (an empty box has no unit).</summary>
+	private bool Changed(ThingDef def)
+	{
+		string s = text[def].Trim();
+		return s != original[def] || (s.Length > 0 && inStacks.Contains(def) != originalInStacks.Contains(def));
+	}
 
 	private bool Shown(ThingDef def)
 	{
@@ -175,8 +193,8 @@ public class AddLimitsWindow : Window
 		{
 			float right = inRect.xMax - 16f;
 			Widgets.Label(new Rect(inRect.x + 52f, y, 200f, 18f), "addLimitsColItem".Translate());
-			Widgets.Label(new Rect(right - FieldWidth - StatusWidth - 8f, y, StatusWidth, 18f), "addLimitsColStored".Translate());
-			Widgets.Label(new Rect(right - FieldWidth, y, FieldWidth, 18f), "addLimitsColLimit".Translate());
+			Widgets.Label(new Rect(right - RightWidth - StatusWidth - 8f, y, StatusWidth, 18f), "addLimitsColStored".Translate());
+			Widgets.Label(new Rect(right - RightWidth, y, FieldWidth, 18f), "addLimitsColLimit".Translate());
 		}
 		y += 20f;
 
@@ -249,7 +267,9 @@ public class AddLimitsWindow : Window
 		float x = rect.x + row.depth * IndentWidth;
 		bool allowed = Allowed(def);
 
-		Rect field = new Rect(rect.xMax - FieldWidth, rect.y + 2f, FieldWidth, rect.height - 4f);
+		Rect field = new Rect(rect.xMax - RightWidth, rect.y + 2f, FieldWidth, rect.height - 4f);
+		Rect unit = new Rect(field.xMax + 4f, rect.y + 1f, UnitWidth, rect.height - 2f);
+		Rect items = new Rect(unit.xMax + 4f, rect.y, ItemsWidth, rect.height);
 		Rect status = new Rect(field.x - StatusWidth - 8f, rect.y, StatusWidth, rect.height);
 		Rect check = new Rect(x + 22f, rect.y + 3f, 20f, 20f);
 		Rect icon = new Rect(check.xMax + 4f, rect.y + 2f, 22f, 22f);
@@ -270,8 +290,9 @@ public class AddLimitsWindow : Window
 		if (Widgets.ButtonInvisible(label)) { if (!ticked.Remove(def)) ticked.Add(def); }
 
 		int stored = LimitEngine.StoredCount(storage, def);
+		int limitNow = LimitEngine.LimitOf(storage, def);
 		using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft, ColoredText.SubtleGrayColor))
-			Widgets.Label(status, $"{stored} / {(original[def].Length == 0 ? "—" : original[def])}");
+			Widgets.Label(status, $"{stored} / {(limitNow == LimitEngine.Unlimited ? "—" : limitNow.ToString())}");
 
 		if (Changed(def)) Widgets.DrawBoxSolid(field.ExpandedBy(1f), new Color(0.9f, 0.75f, 0.2f, 0.45f));
 		string before = text[def];
@@ -282,11 +303,20 @@ public class AddLimitsWindow : Window
 			if (onlyLimited) rowsDirty = true;
 		}
 		TooltipHandler.TipRegion(field, "addLimitsFieldTip".Translate());
+
+		// Only the unit changes, never the number: here the player is filling in new numbers.
+		if (LimitUnit.Button(unit, inStacks.Contains(def)) && !inStacks.Remove(def)) inStacks.Add(def);
+		if (inStacks.Contains(def) && SetLimitWindow.TryParseLimit(text[def], def, true, out int n, out _) && n != LimitEngine.Unlimited)
+		{
+			using (new TextBlock(GameFont.Tiny, TextAnchor.MiddleLeft, ColoredText.SubtleGrayColor))
+				Widgets.Label(items, ("= " + LimitSystemHelper.ItemsIn(def, n)).Truncate(items.width));
+			TooltipHandler.TipRegion(items, "setLimitWindowStacksAre".Translate(LimitSystemHelper.ItemsIn(def, n), LimitSystemHelper.StackSize(def)));
+		}
 	}
 
 	private void DrawFooter(Rect rect, bool enter)
 	{
-		// "Set all ticked to [  ] Apply"
+		// "Set all ticked to [  ] [items] Fill in"
 		float y = rect.y;
 		using (new TextBlock(TextAnchor.MiddleLeft))
 		{
@@ -296,11 +326,13 @@ public class AddLimitsWindow : Window
 			Rect bulk = new Rect(rect.x + w, y + 1f, FieldWidth, 28f);
 			string b = Widgets.TextField(bulk, bulkText);
 			if (b.Length == 0 || IsLimitText(b)) bulkText = b;
-			Rect apply = new Rect(bulk.xMax + 6f, y, 90f, 30f);
+			Rect unit = new Rect(bulk.xMax + 4f, y + 1f, UnitWidth, 28f);
+			if (LimitUnit.Button(unit, bulkInStacks)) bulkInStacks = !bulkInStacks;
+			Rect apply = new Rect(unit.xMax + 6f, y, 90f, 30f);
 			if (Widgets.ButtonText(apply, "addLimitsApplyTicked".Translate()))
 			{
 				if (ticked.Count == 0) Messages.Message("addLimitsNothingTicked".Translate(), MessageTypeDefOf.RejectInput, false);
-				else foreach (ThingDef def in ticked) text[def] = bulkText.Trim();
+				else ApplyToTicked(bulkText.Trim(), bulkInStacks);
 				rowsDirty = true;
 			}
 			TooltipHandler.TipRegion(apply, "addLimitsApplyTickedTip".Translate());
@@ -393,13 +425,24 @@ public class AddLimitsWindow : Window
 		if (text.ContainsKey(def)) text[def] = value;
 	}
 
+	/// <summary>Sets an item's items/stacks switch. For tests.</summary>
+	public void SetUnit(ThingDef def, bool stacks)
+	{
+		if (stacks) inStacks.Add(def);
+		else inStacks.Remove(def);
+	}
+
 	/// <summary>Ticks an item, as the player would. For tests.</summary>
 	public void Tick(ThingDef def) => ticked.Add(def);
 
-	/// <summary>"Set all ticked to <paramref name="value"/>". For tests.</summary>
-	public void ApplyToTicked(string value)
+	/// <summary>"Set all ticked to <paramref name="value"/>", in items or in stacks.</summary>
+	public void ApplyToTicked(string value, bool stacks = false)
 	{
-		foreach (ThingDef def in ticked) text[def] = value;
+		foreach (ThingDef def in ticked)
+		{
+			text[def] = value;
+			SetUnit(def, stacks);
+		}
 	}
 
 	/// <summary>Whether the item is listed (the storage can hold it).</summary>
@@ -414,7 +457,7 @@ public class AddLimitsWindow : Window
 		{
 			string s = text[def].Trim();
 			int limit = LimitEngine.Unlimited;
-			if (s.Length > 0 && !SetLimitWindow.TryParseLimit(s, out limit, out string error))
+			if (s.Length > 0 && !SetLimitWindow.TryParseLimit(s, def, inStacks.Contains(def), out limit, out string error))
 			{
 				Messages.Message(def.LabelCap + ": " + error, MessageTypeDefOf.RejectInput, false);
 				return;
@@ -449,7 +492,7 @@ public class AddLimitsWindow : Window
 		foreach ((ThingDef def, int limit) in changes)
 		{
 			if (limit == LimitEngine.Unlimited) LimitSystemHelper.RemoveLimit(storage, def);
-			else LimitSystemHelper.SetLimits(storage, new[] { def }, limit);
+			else LimitSystemHelper.SetLimit(storage, LimitKeys.Of(def), limit, inStacks.Contains(def));
 		}
 		SoundDefOf.Tick_High.PlayOneShotOnCamera();
 		Close();

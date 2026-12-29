@@ -115,7 +115,11 @@ public static class LinkedLimits
 		StorageLimitTracker.ThingLimitsByStorage.TryGetValue(b, out StorageLimitDictionary tb);
 		var da = ta?.m_DataHolder?.Where(e => e.Value != int.MaxValue).ToDictionary(e => e.Key, e => e.Value) ?? new();
 		var db = tb?.m_DataHolder?.Where(e => e.Value != int.MaxValue).ToDictionary(e => e.Key, e => e.Value) ?? new();
-		return da.Count == db.Count && da.All(e => db.TryGetValue(e.Key, out int v) && v == e.Value);
+		if (da.Count != db.Count || !da.All(e => db.TryGetValue(e.Key, out int v) && v == e.Value)) return false;
+		// The same limits, but some in stacks on one shelf and in items on the other, also count as different.
+		var sa = ta?.m_Stacks ?? new();
+		var sb = tb?.m_Stacks ?? new();
+		return sa.Count == sb.Count && sa.All(e => sb.TryGetValue(e.Key, out int v) && v == e.Value);
 	}
 
 	private static int toldTick = -1;

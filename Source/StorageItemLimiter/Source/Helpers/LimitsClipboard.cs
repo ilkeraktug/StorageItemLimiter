@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
+using StorageItemLimiterMod.Source.Trackers.LimitTrackers;
 using Verse;
 
 namespace StorageItemLimiterMod.Source.Helpers;
@@ -11,21 +12,18 @@ namespace StorageItemLimiterMod.Source.Helpers;
 /// </summary>
 public static class LimitsClipboard
 {
-	private static Dictionary<string, int> copied;
+	private static StorageLimitDictionary copied;
 
 	public static bool HasCopy => copied != null;
 
 	/// <summary>How many limits are on the clipboard.</summary>
-	public static int Count => copied?.Count ?? 0;
+	public static int Count => copied?.m_DataHolder.Count ?? 0;
 
 	/// <summary>Takes a snapshot of the storage's limits (later changes to it don't change the copy).</summary>
 	public static void Copy(object storage)
 	{
-		copied = new Dictionary<string, int>();
-		Dictionary<string, int> table = LimitSystemHelper.TableOf(Owner(storage))?.m_DataHolder;
-		if (table == null) return;
-		foreach (KeyValuePair<string, int> entry in table)
-			if (entry.Value != int.MaxValue) copied[entry.Key] = entry.Value;
+		copied = LimitSystemHelper.TableOf(Owner(storage))?.Copy() ?? new StorageLimitDictionary();
+		copied.m_DataHolder.RemoveAll(e => e.Value == int.MaxValue);
 	}
 
 	/// <summary>Replaces the storage's limits with the copied ones (a linked shelf that shares limits: its whole group).</summary>
@@ -33,15 +31,11 @@ public static class LimitsClipboard
 	{
 		storage = Owner(storage);
 		if (copied == null || storage is not (Zone_Stockpile or Building_Storage)) return;
-		var limits = new Dictionary<string, int>(copied);
 		LimitSystemHelper.RemoveLimitSettings(storage);
-		foreach (KeyValuePair<string, int> entry in limits)
+		foreach (KeyValuePair<string, int> entry in copied.m_DataHolder)
 		{
-			switch (storage)
-			{
-				case Zone_Stockpile zone: LimitSystemHelper.UpdateThingLimit(zone, entry.Key, entry.Value); break;
-				case Building_Storage building: LimitSystemHelper.UpdateThingLimit(building, entry.Key, entry.Value); break;
-			}
+			bool inStacks = copied.m_Stacks.TryGetValue(entry.Key, out int stacks);
+			LimitSystemHelper.SetLimit(storage, entry.Key, inStacks ? stacks : entry.Value, inStacks);
 		}
 	}
 

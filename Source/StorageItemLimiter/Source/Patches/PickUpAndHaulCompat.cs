@@ -11,11 +11,12 @@ namespace StorageItemLimiterMod.Source.Patches;
 /// <summary>
 /// Pick Up And Haul (Mehni's original and the "Continued" fork) hauls into the colonist's inventory: it plans a
 /// whole trip at once, sizing each storage cell by its free stack space, and unloads later with its own job.
-/// Two things keep limits there:
+/// Three things keep limits there:
 /// - planning: a cell of a limited storage offers no more than the room left, shared by every cell of that storage
 ///   within one plan (otherwise each cell would offer the full room again);
 /// - unloading: its unload job counts as a haul into storage, so the delivery check and the "already on the way"
-///   count cover it (<see cref="LimitEngine.IsStorageHaul"/>).
+///   count cover it (<see cref="LimitEngine.IsStorageHaul"/>);
+/// - starting: a stack the plan found no room for is taken off the trip (<see cref="PickUpAndHaul_StartJob_Patch"/>).
 /// Nothing here runs without Pick Up And Haul.
 /// </summary>
 public static class PickUpAndHaulCompat
@@ -34,6 +35,40 @@ public static class PickUpAndHaulCompat
 				unloadLooked = unloadJob != null || DefDatabase<JobDef>.AllDefsListForReading.Count > 0;
 			}
 			return unloadJob;
+		}
+	}
+
+	private static JobDef haulJob;
+	private static bool haulLooked;
+
+	/// <summary>Pick Up And Haul's "haul to inventory" job, or null when the mod isn't loaded.</summary>
+	private static JobDef HaulJob
+	{
+		get
+		{
+			if (!haulLooked)
+			{
+				haulJob = DefDatabase<JobDef>.GetNamedSilentFail("HaulToInventory");
+				haulLooked = haulJob != null || DefDatabase<JobDef>.AllDefsListForReading.Count > 0;
+			}
+			return haulJob;
+		}
+	}
+
+	/// <summary>
+	/// Removes the stacks a trip would take 0 of. When the first stacks use up a limit exactly, the plan still queues
+	/// the next one with a count of 0; the game then logs "Invalid count: 0" and the colonist takes 1 for nothing.
+	/// The cells the plan queued stay: reserving them keeps the colonist's other hauls out of the full storage.
+	/// </summary>
+	internal static void DropEmptyStops(Job job)
+	{
+		if (job?.def == null || job.def != HaulJob || job.countQueue == null || job.targetQueueA == null) return;
+		if (job.countQueue.Count != job.targetQueueA.Count) return;
+		for (int i = job.countQueue.Count - 1; i >= 0 && job.countQueue.Count > 1; i--)
+		{
+			if (job.countQueue[i] > 0) continue;
+			job.countQueue.RemoveAt(i);
+			job.targetQueueA.RemoveAt(i);
 		}
 	}
 
@@ -90,6 +125,14 @@ public static class PickUpAndHaulCompat
 			map.designationManager.AddDesignation(new Designation(dropped, DesignationDefOf.Haul));
 		return true;
 	}
+}
+
+[HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob))]
+public static class PickUpAndHaul_StartJob_Patch
+{
+	public static bool Prepare() => PickUpAndHaulCompat.WorkGiverType != null;
+
+	public static void Prefix(Job newJob) => PickUpAndHaulCompat.DropEmptyStops(newJob);
 }
 
 [HarmonyPatch]

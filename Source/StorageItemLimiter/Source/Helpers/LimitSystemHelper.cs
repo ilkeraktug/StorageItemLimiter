@@ -68,7 +68,28 @@ public static class LimitSystemHelper
     {
         if (storage == null || thingKey == null) return int.MaxValue;
         StorageLimitDictionary table = TableOf(storage);
-        return table?.m_DataHolder != null && table.m_DataHolder.TryGetValue(thingKey, out int limit) ? limit : int.MaxValue;
+        return table != null && table.TryGetLimit(thingKey, out int limit) ? limit : int.MaxValue;
+    }
+
+    // ---------------------------------------------------------------- limits in stacks
+
+    /// <summary>How many items <paramref name="stacks"/> full stacks are (kept below "no limit").</summary>
+    public static int ItemsIn(ThingDef def, int stacks) =>
+        (int)System.Math.Min((long)stacks * StackSize(def), int.MaxValue - 1);
+
+    /// <summary>The stacks needed for <paramref name="items"/> items, rounded up: a limit never gets smaller by
+    /// switching it to stacks.</summary>
+    public static int StacksFor(ThingDef def, int items) =>
+        (int)(((long)items + StackSize(def) - 1) / StackSize(def));
+
+    public static int StackSize(ThingDef def) => System.Math.Max(1, def.stackLimit);
+
+    /// <summary>True when the player set this item's limit in stacks; <paramref name="stacks"/> is how many.</summary>
+    public static bool IsInStacks(object storage, ThingDef def, out int stacks)
+    {
+        stacks = 0;
+        StorageLimitDictionary table = def == null ? null : TableOf(storage);
+        return table != null && table.m_Stacks.TryGetValue(LimitKeys.Of(def), out stacks);
     }
 
     public static void UpdateThingLimit(Zone_Stockpile __instance, ThingDef thingDef, int Limit) =>
@@ -81,24 +102,26 @@ public static class LimitSystemHelper
     public static void UpdateThingLimit(Building_Storage __instance, string thingDef, int Limit, bool bFirstTime = true) =>
         SetLimit(__instance, thingDef, Limit);
 
-    private static void SetLimit(object storage, string thingKey, int limit)
+    /// <summary>Sets one item's limit as a number of items, or of stacks when <paramref name="inStacks"/>
+    /// (int.MaxValue: no limit). Linked shelves that share limits all get it.</summary>
+    public static void SetLimit(object storage, string thingKey, int limit, bool inStacks = false)
     {
         if (storage == null || thingKey == null) return;
         foreach (object target in SharingGroup(storage))
         {
-            Dictionary<string, int> limits = TableOrNew(target).m_DataHolder;
+            StorageLimitDictionary limits = TableOrNew(target);
             if (limit == int.MaxValue) limits.Remove(thingKey);
-            else limits[thingKey] = limit;
+            else limits.Set(thingKey, limit, inStacks);
         }
         LimitEngine.Notify_LimitChanged(storage as ISlotGroupParent);
     }
 
     /// <summary>Sets the same limit on several items at once (the "Add limits" picker; "each", not a combined total).</summary>
-    public static void SetLimits(object storage, IEnumerable<ThingDef> defs, int limit)
+    public static void SetLimits(object storage, IEnumerable<ThingDef> defs, int limit, bool inStacks = false)
     {
         if (storage == null || defs == null) return;
         foreach (ThingDef def in defs)
-            if (def != null) SetLimit(storage, LimitKeys.Of(def), limit);
+            if (def != null) SetLimit(storage, LimitKeys.Of(def), limit, inStacks);
     }
 
     /// <summary>Removes one item's limit (the × in the Limits tab).</summary>
@@ -107,17 +130,17 @@ public static class LimitSystemHelper
         if (storage != null && def != null) SetLimit(storage, LimitKeys.Of(def), int.MaxValue);
     }
 
-    /// <summary>The storage's limits as (item, limit), sorted by item name; unknown items (mod removed) left out.</summary>
+    /// <summary>The storage's limits as (item, limit in items), sorted by item name; unknown items (mod removed) left out.</summary>
     public static List<(ThingDef def, int limit)> LimitsOf(object storage)
     {
         var result = new List<(ThingDef, int)>();
-        Dictionary<string, int> table = TableOf(storage)?.m_DataHolder;
-        if (table == null) return result;
-        foreach (KeyValuePair<string, int> entry in table)
+        StorageLimitDictionary table = TableOf(storage);
+        if (table?.m_DataHolder == null) return result;
+        foreach (string key in table.m_DataHolder.Keys)
         {
-            if (entry.Value == int.MaxValue) continue;
-            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.Key);
-            if (def != null) result.Add((def, entry.Value));
+            if (!table.TryGetLimit(key, out int limit) || limit == int.MaxValue) continue;
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(key);
+            if (def != null) result.Add((def, limit));
         }
         result.Sort((a, b) => string.Compare(a.Item1.label, b.Item1.label, System.StringComparison.OrdinalIgnoreCase));
         return result;

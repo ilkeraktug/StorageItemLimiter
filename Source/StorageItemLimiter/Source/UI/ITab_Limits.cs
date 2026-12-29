@@ -24,7 +24,7 @@ public class ITab_Limits : ITab
 
 	public ITab_Limits()
 	{
-		size = new Vector2(320f, 480f);
+		size = new Vector2(344f, 480f);
 		labelKey = "limitsTabLabel";
 	}
 
@@ -119,8 +119,8 @@ public class ITab_Limits : ITab
 		Widgets.DefIcon(icon, def);
 
 		Rect remove = new Rect(row.xMax - 24f, row.y + 4f, 20f, 20f);
-		Rect number = new Rect(remove.x - 52f, row.y + 2f, 48f, 24f);
-		Rect bar = new Rect(number.x - 66f, row.y + 9f, 60f, 10f);
+		Rect number = new Rect(remove.x - 72f, row.y + 2f, 68f, 24f);
+		Rect bar = new Rect(number.x - 60f, row.y + 9f, 54f, 10f);
 		Rect name = new Rect(icon.xMax + 4f, row.y, bar.x - icon.xMax - 8f, row.height);
 
 		using (new TextBlock(TextAnchor.MiddleLeft))
@@ -135,7 +135,12 @@ public class ITab_Limits : ITab
 		Widgets.FillableBar(bar, fill, over ? OverTex : BarTex, BaseContent.BlackTex, false);
 		TooltipHandler.TipRegion(bar, RowTip(storage, def, stored, limit));
 
-		if (Widgets.ButtonText(number, limit.ToString()))
+		// As the player set it: "150" or "2 stacks".
+		string numberText = LimitSystemHelper.IsInStacks(storage, def, out int stacks) ? LimitUnit.StacksText(stacks) : limit.ToString();
+		bool edit;
+		using (new TextBlock(Text.CalcSize(numberText).x > number.width - 6f ? GameFont.Tiny : GameFont.Small))
+			edit = Widgets.ButtonText(number, numberText);
+		if (edit)
 			Find.WindowStack.Add(new SetLimitWindow(storage, def));
 		TooltipHandler.TipRegion(number, "limitsTabEditTip".Translate());
 
@@ -229,6 +234,7 @@ public class ITab_Limits : ITab
 	private static string RowTip(ISlotGroupParent storage, ThingDef def, int stored, int limit)
 	{
 		string tip = "rowLimitStatus".Translate(stored, limit);
+		if (LimitUnit.Tip(storage, def) is { } inStacks) tip += "\n" + inStacks;
 		List<Building_Storage> shelves = LinkedShelves(storage);
 		if (shelves == null || !StorageItemLimiterModSettings.bShouldCountThingsAsOneLinkedStorage) return tip;
 		int n = 1;

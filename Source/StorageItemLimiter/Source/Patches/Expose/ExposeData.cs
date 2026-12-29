@@ -43,8 +43,11 @@ public static class Building_Storage_ExposeData_Patcher
 			StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder = new();
 		}
 		
-		Scribe_Collections.Look(ref StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder, "ThingLimitsByStorage", LookMode.Value, LookMode.Value);
+		StorageLimitDictionary table = StorageLimitTracker.ThingLimitsByStorage[__instance];
+		table.RefreshItemNumbers();
+		Scribe_Collections.Look(ref table.m_DataHolder, "ThingLimitsByStorage", LookMode.Value, LookMode.Value);
 		if (Scribe.mode == LoadSaveMode.LoadingVars)
-			StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder = LimitKeys.ConvertLegacyKeys(StorageLimitTracker.ThingLimitsByStorage[__instance].m_DataHolder);
+			table.m_DataHolder = LimitKeys.ConvertLegacyKeys(table.m_DataHolder);
+		table.ExposeStacks("ThingLimitsByStorageStacks");
 	}
 }

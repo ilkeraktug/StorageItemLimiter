@@ -198,7 +198,12 @@ public static class LimitMarkers
 			string title = (group.Key?.LabelCap.ToString() ?? "limitsTabOtherGroup".Translate().ToString()) + $" ({group.Count()})";
 			sb.AppendLine(title.Colorize(ColoredText.SubtleGrayColor));
 			foreach (var line in group.OrderByDescending(l => l.over).ThenBy(l => l.def.label))
-				sb.AppendLine("  " + (line.over ? line.text.Colorize(ColorLibrary.RedReadable) : line.text));
+			{
+				string text = line.over ? line.text.Colorize(ColorLibrary.RedReadable) : line.text;
+				if (LimitSystemHelper.IsInStacks(storage, line.def, out int stacks))
+					text += $" ({LimitUnit.StacksText(stacks)})".Colorize(ColoredText.SubtleGrayColor);
+				sb.AppendLine("  " + text);
+			}
 		}
 		sb.AppendLine();
 		sb.Append("limitsOverlayClickTip".Translate().ToString().Colorize(ColoredText.SubtleGrayColor));

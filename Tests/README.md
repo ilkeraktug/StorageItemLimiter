@@ -80,6 +80,7 @@ static IEnumerable<object> X(TestContext t)
 | `items.` | quality, stuff, meat types, meals, corpses, the count in the limit window |
 | `dynamic.` | limit lowered mid-haul (author's bug), haul extra out, raise limit, priority moves |
 | `linked.` | storage groups: shared counting, share/keep settings, unlink, selection side effects |
+| `stacks.` | limits set in stacks: hauling, stack-size changes, save/load, copy/link, the windows |
 | `lifecycle.` `zone.` `clear_limits.` | delete, resize, cut, reinstall, copy/paste, clear button |
 | `persistence.` | save → load keeps limits, no leak between saves, linked groups, copy toggle |
 | `api.` | vanilla storage APIs other mods call (compat) |

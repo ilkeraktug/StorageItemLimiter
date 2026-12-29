@@ -38,7 +38,7 @@ public static class Listing_Tree_LabelLeft_Patch
 			Find.WindowStack.Add(new SetLimitWindow(storage, def));
 		TooltipHandler.TipRegion(tag, limit == LimitEngine.Unlimited
 			? "rowTagTipUnlimited".Translate()
-			: "rowLimitStatus".Translate(stored, limit) + "\n" + "rowTagTip".Translate());
+			: "rowLimitStatus".Translate(stored, limit) + (LimitUnit.Tip(storage, def) is { } inStacks ? "\n" + inStacks : "") + "\n" + "rowTagTip".Translate());
 
 		if (!Mouse.IsOver(tag) && MouseHint.Text() is { } hint) TooltipHandler.TipRegion(rect, hint);
 
