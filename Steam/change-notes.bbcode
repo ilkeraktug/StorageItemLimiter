@@ -1,17 +1,20 @@
-[b]Pick Up And Haul fix[/b]
+[b]Limits in stacks[/b]
+
+You can now set a limit in stacks instead of a number of items. 2 stacks of steel means 150, 2 stacks of simple meals means 20.
 
 [list]
-[*]Colonists using Pick Up And Haul now respect your limits. Before, they could fill a stockpile or shelf past its limit.
-[*]Fixed an endless loop (and on 1.5/1.6 a game crash) when a Pick Up And Haul colonist unloaded into a stockpile that was already full. What fits goes in; the rest is set down outside storage and hauled later.
+[*]Click the "items" button next to the number to switch it to "stacks". It's in the small limit window and on every row of Set limits.
+[*]To do many items at once: tick them, type 2, switch to stacks and press Fill in. Each item uses its own stack size.
+[*]If a mod changes stack sizes, the limit follows. 2 stacks stay 2 stacks.
+[*]It counts items, not slots. 150 steel lying in three small piles is still within a limit of 2 stacks.
+[*]Your existing limits stay as they are.
 [/list]
 
-Tested in game on RimWorld 1.5, 1.6 and 1.7 together with:
+[b]Fixed[/b]
 [list]
-[*]Pick Up And Haul (1.5, 1.6) and Pick Up And Haul - Continued (1.7)
-[*]Ogre Stack (1.5, 1.6, 1.7) and Increased Stack (1.5, 1.6)
-[*]Vanilla Expanded - Recycling (1.5, 1.6, 1.7)
-[*]LWM's Deep Storage (1.5)
-[*]Adaptive Storage Framework modules (1.5, 1.6, 1.7)
+[*]With Pick Up And Haul, a trip that filled a limit exactly could log an "Invalid count: 0" error, and the colonist picked up one extra item for nothing.
 [/list]
 
-Thanks for the report!
+Tested in game on RimWorld 1.5, 1.6 and 1.7, also together with Pick Up And Haul and Ogre Stack.
+
+Thanks to Jolly Boy John for the idea!

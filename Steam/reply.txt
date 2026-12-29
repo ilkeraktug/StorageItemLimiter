@@ -1,0 +1,1 @@
+Thanks! Good idea, so I added it. There's now an "items" button next to the number, click it and it switches to "stacks". So you can just set 2 stacks of steel instead of 150. You can also tick a bunch of items in Set limits and give them all 2 stacks at once, each one uses its own stack size. Let me know how it works for you!
