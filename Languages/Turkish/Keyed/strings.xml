@@ -98,14 +98,20 @@ Aşağıdaki "Limit belirle" düğmesini kullanın ya da Depo sekmesinde bir eş
 	<addLimitsColLimit>Limit</addLimitsColLimit>
 	<addLimitsNothingFound>Eşleşen eşya yok.</addLimitsNothingFound>
 	<addLimitsHeaderCount>{1} eşyadan {0} limitli</addLimitsHeaderCount>
-	<addLimitsNotAllowed>(burada izinli değil)</addLimitsNotAllowed>
 	<addLimitsNotAllowedTip>Bu depo şu an bu eşyayı kabul etmiyor. Limit kaydederken izin verilip verilmeyeceği sorulur.</addLimitsNotAllowedTip>
 	<addLimitsFieldTip>Bu deponun tutacağı en fazla miktar. Boş = limit yok.</addLimitsFieldTip>
 	<addLimitsSetTicked>İşaretli {0} eşyanın hepsine</addLimitsSetTicked>
 	<addLimitsApplyTicked>Doldur</addLimitsApplyTicked>
 	<addLimitsApplyTickedTip>Bu sayıyı, adet ya da yığın olarak, işaretli her eşyanın kutusuna yazar. Kaydedene kadar hiçbir şey değişmez.</addLimitsApplyTickedTip>
 	<addLimitsNothingTicked>Önce birkaç eşya işaretleyin</addLimitsNothingTicked>
-	<addLimitsNoChanges>Kapat</addLimitsNoChanges>
+	<addLimitsNoChanges>Kaydet</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Henüz kaydedilecek bir şey yok. Bir eşyanın yanına limit yazın ya da eşyaları işaretleyip Doldur'u kullanın.</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 değişiklik</addLimitsOneChange>
+	<addLimitsChanges>{0} değişiklik</addLimitsChanges>
+	<addLimitsCancelTip>Kaydetmeden kapatır. {0} kaybolur.</addLimitsCancelTip>
+	<addLimitsDiscardAsk>{0} silinsin mi?</addLimitsDiscardAsk>
+	<addLimitsDiscard>Sil</addLimitsDiscard>
+	<addLimitsKeepEditing>Düzenlemeye devam et</addLimitsKeepEditing>
 	<addLimitsSave>Değişiklikleri kaydet ({0})</addLimitsSave>
 	<allowItemsTitle>{0} bunlara izin vermiyor</allowItemsTitle>
 	<allowItemsExplain>Eşyaya izin verilene kadar limit hiçbir şey yapmaz.</allowItemsExplain>

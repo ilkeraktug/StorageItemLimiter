@@ -175,6 +175,55 @@ public static class UiTests
 		yield break;
 	}
 
+	[SilTest("ui.set_limits_unsaved_changes", PassesWithoutMod = true /* checks how the window closes, no patch involved */, About = "'Set limits' with unsaved changes: the X / Escape ask first and keep the window open, Discard closes it without saving, saving closes it without asking. Without changes it just closes.")]
+	static IEnumerable<object> Unsaved(TestContext t)
+	{
+		Zone_Stockpile zone = Stockpile(R(22, 22, 4, 4), StoragePriority.Important, Steel);
+		Limits.Set(zone, Steel, 10);
+		KeepModWindows = true;
+		Dialog_MessageBox Question() => Find.WindowStack.WindowOfType<Dialog_MessageBox>();
+		AddLimitsWindow Open()
+		{
+			var window = new AddLimitsWindow(zone) { forcePause = false };
+			Find.WindowStack.Add(window);
+			return window;
+		}
+
+		AddLimitsWindow w = Open();
+		yield return Wait.DrawnFrames(3);
+		t.ExpectEq(0, w.ChangeCount, "changes in a window just opened");
+		w.Save();
+		t.Expect(Find.WindowStack.IsOpen(w), "saving nothing must leave the window open");
+		w.Close();
+		t.Expect(!Find.WindowStack.IsOpen(w) && Question() == null, "no changes: closes without a question");
+
+		w = Open();
+		w.SetText(Steel, "25");
+		t.ExpectEq(1, w.ChangeCount, "changes after typing one number");
+		UnityEngine.Event outer = UnityEngine.Event.current;
+		UnityEngine.Event.current = new UnityEngine.Event { type = UnityEngine.EventType.KeyDown, keyCode = UnityEngine.KeyCode.Escape };
+		try { w.OnCancelKeyPressed(); }
+		finally { UnityEngine.Event.current = outer; }
+		Dialog_MessageBox question = Question();
+		t.Expect(Find.WindowStack.IsOpen(w) && question != null, "Escape with a change: the window stays and asks");
+		question?.Close(false); // keep editing
+		t.Expect(Find.WindowStack.IsOpen(w), "keep editing: still open");
+		t.ExpectEq(1, w.ChangeCount, "keep editing: the change is still there");
+		w.Close();
+		question = Question();
+		t.Expect(question?.buttonAAction != null, "the X asks too");
+		question?.buttonAAction?.Invoke();
+		question?.Close(false);
+		t.Expect(!Find.WindowStack.IsOpen(w), "discard closes the window");
+		t.ExpectEq(10, Limits.Get(zone, Steel), "discard saves nothing");
+
+		w = Open();
+		w.SetText(Steel, "25");
+		w.Save();
+		t.Expect(!Find.WindowStack.IsOpen(w) && Question() == null, "saving closes without a question");
+		t.ExpectEq(25, Limits.Get(zone, Steel), "the saved limit");
+	}
+
 	[SilTest("ui.copy_paste_limits_gizmos", About = "'Copy limits' and 'Paste limits' sit next to the game's Copy/Paste settings on stockpiles and shelves; Paste is greyed out until something was copied.")]
 	static IEnumerable<object> CopyGizmo(TestContext t)
 	{

@@ -303,7 +303,7 @@ public static class DemoTests
 		w.Save();
 		foreach (object o in Shot(dir, "6_not_allowed")) yield return o;
 		Find.WindowStack.TryRemove(typeof(StorageItemLimiterMod.Source.UI.AllowItemsDialog), false);
-		w.Close(false);
+		w.Discard();
 
 		// 7-9. Limits in stacks: the tab, the limit window and "Set limits".
 		foreach (var (d, n) in new[] { ("RawRice", 2), ("RawPotatoes", 1) })
@@ -323,7 +323,18 @@ public static class DemoTests
 		w.ApplyToTicked("2", stacks: true);
 		Find.WindowStack.Add(w);
 		foreach (object o in Shot(dir, "9_set_limits_stacks")) yield return o;
-		w.Close(false);
+		w.Discard();
+		// Nothing changed yet, every item listed: grey Save and Fill in, full names of items not allowed here.
+		w = new StorageItemLimiterMod.Source.UI.AddLimitsWindow(workshopShelf) { forcePause = false };
+		Find.WindowStack.Add(w);
+		foreach (object o in Shot(dir, "11_set_limits_no_changes")) yield return o;
+		w.SetText(Steel, "2");
+		w.Close(); // the X: asks
+		var ask = Find.WindowStack.WindowOfType<StorageItemLimiterMod.Source.UI.AddLimitsWindow.DiscardQuestion>();
+		if (ask != null) ask.forcePause = false;
+		foreach (object o in Shot(dir, "12_discard_question")) yield return o;
+		ask?.Close(false);
+		w.Discard();
 		// A linked shelf: its count line wraps, the window must still show both buttons.
 		StorageItemLimiterMod.Source.Helpers.LimitSystemHelper.SetLimit(diningShelf, ThingDefOf.MealSimple.defName, 12, true);
 		one = new StorageItemLimiterMod.Source.UI.SetLimitWindow(diningShelf, ThingDefOf.MealSimple) { forcePause = false };

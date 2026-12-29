@@ -98,14 +98,20 @@ Use "Set limits" below, or {0} on an item in the Storage tab.</limitsTabEmpty>
 	<addLimitsColLimit>Limit</addLimitsColLimit>
 	<addLimitsNothingFound>No items match.</addLimitsNothingFound>
 	<addLimitsHeaderCount>{0} of {1} limited</addLimitsHeaderCount>
-	<addLimitsNotAllowed>(not allowed here)</addLimitsNotAllowed>
 	<addLimitsNotAllowedTip>This storage doesn't accept this item right now. Saving a limit for it asks whether to allow it too.</addLimitsNotAllowedTip>
 	<addLimitsFieldTip>Maximum this storage keeps. Empty = no limit.</addLimitsFieldTip>
 	<addLimitsSetTicked>Set all {0} ticked to</addLimitsSetTicked>
 	<addLimitsApplyTicked>Fill in</addLimitsApplyTicked>
 	<addLimitsApplyTickedTip>Puts this number, in items or stacks, in the box of every ticked item. Nothing changes until you save.</addLimitsApplyTickedTip>
 	<addLimitsNothingTicked>Tick some items first</addLimitsNothingTicked>
-	<addLimitsNoChanges>Close</addLimitsNoChanges>
+	<addLimitsNoChanges>Save</addLimitsNoChanges>
+	<addLimitsNoChangesTip>Nothing to save yet. Type a limit next to an item, or tick items and use Fill in.</addLimitsNoChangesTip>
+	<addLimitsOneChange>1 change</addLimitsOneChange>
+	<addLimitsChanges>{0} changes</addLimitsChanges>
+	<addLimitsCancelTip>Closes without saving. You lose {0}.</addLimitsCancelTip>
+	<addLimitsDiscardAsk>Discard {0}?</addLimitsDiscardAsk>
+	<addLimitsDiscard>Discard</addLimitsDiscard>
+	<addLimitsKeepEditing>Keep editing</addLimitsKeepEditing>
 	<addLimitsSave>Save changes ({0})</addLimitsSave>
 	<allowItemsTitle>Not allowed on {0}</allowItemsTitle>
 	<allowItemsExplain>A limit does nothing until the item is allowed here.</allowItemsExplain>

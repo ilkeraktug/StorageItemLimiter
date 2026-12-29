@@ -14,6 +14,7 @@ namespace StorageItemLimiterMod.Source.UI;
 /// that changed (an empty box removes the limit). A switch next to each box says whether its number is items or
 /// stacks. Items the storage doesn't allow right now are listed greyed out;
 /// saving a limit on one asks whether to allow it too. Tick boxes can be dragged over to tick many.
+/// Closing with unsaved changes by the X or Escape asks first; Cancel doesn't, its red text and tooltip say so.
 /// </summary>
 public class AddLimitsWindow : Window
 {
@@ -136,6 +137,44 @@ public class AddLimitsWindow : Window
 	{
 		string s = text[def].Trim();
 		return s != original[def] || (s.Length > 0 && inStacks.Contains(def) != originalInStacks.Contains(def));
+	}
+
+	/// <summary>How many boxes differ from what is saved.</summary>
+	public int ChangeCount => text.Keys.Count(Changed);
+
+	private static string ChangesText(int changes) =>
+		changes == 1 ? "addLimitsOneChange".Translate() : "addLimitsChanges".Translate(changes);
+
+	private bool closeWithoutAsking;
+
+	/// <summary>The X and Escape come here directly: with unsaved changes, ask before throwing them away.</summary>
+	public override void Close(bool doCloseSound = true)
+	{
+		int changes = closeWithoutAsking ? 0 : ChangeCount;
+		if (changes == 0)
+		{
+			base.Close(doCloseSound);
+			return;
+		}
+		Find.WindowStack.Add(new DiscardQuestion(ChangesText(changes), Discard));
+	}
+
+	/// <summary>"Discard 6 changes?" The game's own question box, sized for its one line.</summary>
+	public class DiscardQuestion : Dialog_MessageBox
+	{
+		public DiscardQuestion(string changes, System.Action discard)
+			: base("addLimitsDiscardAsk".Translate(changes), "addLimitsDiscard".Translate(), discard, "addLimitsKeepEditing".Translate(), null, null, true)
+		{
+		}
+
+		public override Vector2 InitialSize => new Vector2(420f, 140f);
+	}
+
+	/// <summary>Closes the window; unsaved changes are lost.</summary>
+	public void Discard()
+	{
+		closeWithoutAsking = true;
+		Close();
 	}
 
 	private bool Shown(ThingDef def)
@@ -282,8 +321,7 @@ public class AddLimitsWindow : Window
 		});
 
 		Widgets.DefIcon(icon, def);
-		string name = def.LabelCap;
-		if (!allowed) name += " " + "addLimitsNotAllowed".Translate();
+		string name = def.LabelCap; // not allowed here: greyed, the tooltip says why
 		using (new TextBlock(TextAnchor.MiddleLeft, allowed ? Color.white : ColoredText.SubtleGrayColor))
 			Widgets.Label(label, name.Truncate(label.width));
 		TooltipHandler.TipRegion(label, () => allowed ? def.LabelCap.ToString() : def.LabelCap + "\n\n" + "addLimitsNotAllowedTip".Translate().ToString(), def.GetHashCode());
@@ -329,22 +367,49 @@ public class AddLimitsWindow : Window
 			Rect unit = new Rect(bulk.xMax + 4f, y + 1f, UnitWidth, 28f);
 			if (LimitUnit.Button(unit, bulkInStacks)) bulkInStacks = !bulkInStacks;
 			Rect apply = new Rect(unit.xMax + 6f, y, 90f, 30f);
-			if (Widgets.ButtonText(apply, "addLimitsApplyTicked".Translate()))
+			if (ticked.Count == 0) DisabledButton(apply, "addLimitsApplyTicked".Translate(), "addLimitsNothingTicked".Translate());
+			else
 			{
-				if (ticked.Count == 0) Messages.Message("addLimitsNothingTicked".Translate(), MessageTypeDefOf.RejectInput, false);
-				else ApplyToTicked(bulkText.Trim(), bulkInStacks);
-				rowsDirty = true;
+				TooltipHandler.TipRegion(apply, "addLimitsApplyTickedTip".Translate());
+				if (Widgets.ButtonText(apply, "addLimitsApplyTicked".Translate()))
+				{
+					ApplyToTicked(bulkText.Trim(), bulkInStacks);
+					rowsDirty = true;
+				}
 			}
-			TooltipHandler.TipRegion(apply, "addLimitsApplyTickedTip".Translate());
 		}
 
 		y += 40f;
-		int changes = text.Keys.Count(Changed);
+		int changes = ChangeCount;
 		Rect save = new Rect(rect.xMax - 180f, y, 180f, 34f);
 		Rect cancel = new Rect(save.x - 126f, y, 120f, 34f);
-		if (Widgets.ButtonText(cancel, "CancelButton".Translate())) Close();
-		string saveLabel = changes == 0 ? "addLimitsNoChanges".Translate() : "addLimitsSave".Translate(changes);
-		if (Widgets.ButtonText(save, saveLabel) || enter) Save();
+		string cancelLabel = "CancelButton".Translate();
+		if (changes == 0)
+		{
+			if (Widgets.ButtonText(cancel, cancelLabel)) Close();
+			DisabledButton(save, "addLimitsNoChanges".Translate(), "addLimitsNoChangesTip".Translate());
+			return;
+		}
+		TooltipHandler.TipRegion(cancel, "addLimitsCancelTip".Translate(ChangesText(changes)));
+		if (Widgets.ButtonText(cancel, cancelLabel.Colorize(LosesChangesColor)))
+		{
+			Discard();
+			return;
+		}
+		if (Widgets.ButtonText(save, "addLimitsSave".Translate(changes)) || enter) Save();
+	}
+
+	private static readonly Color LosesChangesColor = new(1f, 0.55f, 0.5f);
+
+	/// <summary>A greyed button that does nothing; its tooltip says what is missing.</summary>
+	private static void DisabledButton(Rect rect, string label, string tip)
+	{
+		GUI.color = new Color(0.55f, 0.55f, 0.55f, 0.7f);
+		Widgets.DrawAtlas(rect, Widgets.ButtonBGAtlas);
+		using (new TextBlock(GameFont.Small, TextAnchor.MiddleCenter, new Color(0.6f, 0.6f, 0.6f)))
+			Widgets.Label(rect, label);
+		GUI.color = Color.white;
+		TooltipHandler.TipRegion(rect, tip);
 	}
 
 	// ---------------------------------------------------------------- tick boxes
@@ -466,8 +531,7 @@ public class AddLimitsWindow : Window
 		}
 		if (changes.Count == 0)
 		{
-			Close();
-			return;
+			return; // nothing to save: the Save button is grey, Enter does nothing
 		}
 
 		List<ThingDef> notAllowed = changes.Where(c => c.limit != LimitEngine.Unlimited && !Allowed(c.def)).Select(c => c.def).ToList();
@@ -495,6 +559,7 @@ public class AddLimitsWindow : Window
 			else LimitSystemHelper.SetLimit(storage, LimitKeys.Of(def), limit, inStacks.Contains(def));
 		}
 		SoundDefOf.Tick_High.PlayOneShotOnCamera();
+		closeWithoutAsking = true;
 		Close();
 	}
 
