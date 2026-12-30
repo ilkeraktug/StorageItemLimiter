@@ -21,11 +21,12 @@
 Gallery screenshots: `gallery/`, upload in file-name order with "Add/edit images":
 
 1. `1_overlay.png` - the whole base with the limits overlay on
-2. `2_set_limits.png` - Set limits on the kitchen stockpile
+2. `2_set_limits.png` - Set limits on the kitchen stockpile, in stacks
 3. `3_limits_tab.png` - Limits tab of the workshop shelf, steel over its limit
 4. `4_buttons.png` - red "!" and the Limits / Copy / Paste / Haul extra out buttons
 5. `5_linked_shelves.png` - the two linked dining shelves share one limit
 6. `6_not_allowed.png` - limiting items the stockpile doesn't take
+7. `7_limit_in_stacks.png` - the small limit window, 2 stacks of rice
 
 Regenerate them with `Tests/run-tests.sh demo.screenshots` (builds the small colony from `demo.colony`,
 1280x720, saves to `Tests/Profile/SILTests/shots/`), copy them into `gallery/` under the names above, and crop
