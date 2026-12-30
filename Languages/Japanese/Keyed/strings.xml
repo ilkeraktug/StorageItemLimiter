@@ -69,8 +69,8 @@
 	<limitsTabAdd>上限を設定</limitsTabAdd>
 	<limitsTabEditTip>クリックしてこの上限を変更</limitsTabEditTip>
 	<limitsTabRemoveTip>上限を削除：{0}</limitsTabRemoveTip>
-	<limitsTabSharedCounted>リンク中の収納 {0} 個で共有。アイテムは合計で数えます。クリックで選択。</limitsTabSharedCounted>
-	<limitsTabSharedSettings>リンク中の収納 {0} 個すべてに適用。それぞれ自分のアイテムだけを数えます。クリックで選択。</limitsTabSharedSettings>
+	<limitsTabSharedCounted>リンク中の収納{0}個で共有。アイテムは合計で数えます。クリックで選択。</limitsTabSharedCounted>
+	<limitsTabSharedSettings>リンク中の収納{0}個すべてに適用。それぞれ自分のアイテムだけを数えます。クリックで選択。</limitsTabSharedSettings>
 	<addLimitsTitle>上限を設定：{0}</addLimitsTitle>
 	<addLimitsHelp>アイテムの横に上限を入力します（個数またはスタック数）。アイテムやカテゴリにチェックを入れると、同じ数字をまとめて設定できます。空欄は無制限です。</addLimitsHelp>
 	<limitsGizmoLabel>上限</limitsGizmoLabel>

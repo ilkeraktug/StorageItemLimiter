@@ -69,8 +69,8 @@
 	<limitsTabAdd>設定上限</limitsTabAdd>
 	<limitsTabEditTip>點擊修改此上限</limitsTabEditTip>
 	<limitsTabRemoveTip>移除上限：{0}</limitsTabRemoveTip>
-	<limitsTabSharedCounted>由 {0} 個已連結的置物架共用，物品合併計算。點擊可選取它們。</limitsTabSharedCounted>
-	<limitsTabSharedSettings>套用於全部 {0} 個已連結的置物架，各自只計算自己的物品。點擊可選取它們。</limitsTabSharedSettings>
+	<limitsTabSharedCounted>由{0}個已連結的置物架共用，物品合併計算。點擊可選取它們。</limitsTabSharedCounted>
+	<limitsTabSharedSettings>套用於全部{0}個已連結的置物架，各自只計算自己的物品。點擊可選取它們。</limitsTabSharedSettings>
 	<addLimitsTitle>設定上限：{0}</addLimitsTitle>
 	<addLimitsHelp>在物品旁輸入上限，可用個數或組數。勾選物品或整個類別，可一次設定相同的數字。留空表示無上限。</addLimitsHelp>
 	<limitsGizmoLabel>上限</limitsGizmoLabel>

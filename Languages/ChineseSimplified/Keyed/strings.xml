@@ -69,8 +69,8 @@
 	<limitsTabAdd>设置上限</limitsTabAdd>
 	<limitsTabEditTip>点击修改此上限</limitsTabEditTip>
 	<limitsTabRemoveTip>移除上限：{0}</limitsTabRemoveTip>
-	<limitsTabSharedCounted>由 {0} 个已链接的货架共享，物品合并计算。点击可选中它们。</limitsTabSharedCounted>
-	<limitsTabSharedSettings>应用于全部 {0} 个已链接的货架，各自只计算自己的物品。点击可选中它们。</limitsTabSharedSettings>
+	<limitsTabSharedCounted>由{0}个已链接的货架共享，物品合并计算。点击可选中它们。</limitsTabSharedCounted>
+	<limitsTabSharedSettings>应用于全部{0}个已链接的货架，各自只计算自己的物品。点击可选中它们。</limitsTabSharedSettings>
 	<addLimitsTitle>设置上限：{0}</addLimitsTitle>
 	<addLimitsHelp>在物品旁输入上限，可按个或按组。勾选物品或整个类别，可一次设置相同的数字。留空表示无上限。</addLimitsHelp>
 	<limitsGizmoLabel>上限</limitsGizmoLabel>
